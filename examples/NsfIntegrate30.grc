@@ -515,7 +515,7 @@
     </param>
     <param>
       <key>_coordinate</key>
-      <value>(608, 584)</value>
+      <value>(712, 608)</value>
     </param>
     <param>
       <key>gui_hint</key>
@@ -558,7 +558,7 @@
     </param>
     <param>
       <key>_coordinate</key>
-      <value>(960, 476)</value>
+      <value>(920, 632)</value>
     </param>
     <param>
       <key>_rotation</key>
@@ -601,7 +601,7 @@
     </param>
     <param>
       <key>_coordinate</key>
-      <value>(728, 584)</value>
+      <value>(752, 632)</value>
     </param>
     <param>
       <key>gui_hint</key>
@@ -644,7 +644,7 @@
     </param>
     <param>
       <key>_coordinate</key>
-      <value>(984, 512)</value>
+      <value>(944, 664)</value>
     </param>
     <param>
       <key>_rotation</key>
@@ -687,7 +687,7 @@
     </param>
     <param>
       <key>_coordinate</key>
-      <value>(848, 584)</value>
+      <value>(792, 656)</value>
     </param>
     <param>
       <key>gui_hint</key>
@@ -722,7 +722,7 @@
     </param>
     <param>
       <key>value</key>
-      <value>14.</value>
+      <value>15</value>
     </param>
     <param>
       <key>_enabled</key>
@@ -730,7 +730,7 @@
     </param>
     <param>
       <key>_coordinate</key>
-      <value>(1008, 536)</value>
+      <value>(968, 688)</value>
     </param>
     <param>
       <key>_rotation</key>
@@ -965,7 +965,7 @@
     </param>
     <param>
       <key>_coordinate</key>
-      <value>(448, 676)</value>
+      <value>(288, 680)</value>
     </param>
     <param>
       <key>gui_hint</key>
@@ -1542,7 +1542,7 @@
     </param>
     <param>
       <key>_coordinate</key>
-      <value>(632, 676)</value>
+      <value>(448, 680)</value>
     </param>
     <param>
       <key>gui_hint</key>
@@ -1645,7 +1645,7 @@
     </param>
     <param>
       <key>_coordinate</key>
-      <value>(984, 684)</value>
+      <value>(576, 680)</value>
     </param>
     <param>
       <key>_rotation</key>
@@ -1654,53 +1654,6 @@
     <param>
       <key>id</key>
       <value>xaxis_save</value>
-    </param>
-    <param>
-      <key>option</key>
-      <value>Xaxis</value>
-    </param>
-    <param>
-      <key>section</key>
-      <value>main</value>
-    </param>
-    <param>
-      <key>type</key>
-      <value>int</value>
-    </param>
-    <param>
-      <key>writeback</key>
-      <value>Xaxis</value>
-    </param>
-  </block>
-  <block>
-    <key>variable_config</key>
-    <param>
-      <key>comment</key>
-      <value></value>
-    </param>
-    <param>
-      <key>config_file</key>
-      <value>ConfigFile</value>
-    </param>
-    <param>
-      <key>value</key>
-      <value>0</value>
-    </param>
-    <param>
-      <key>_enabled</key>
-      <value>True</value>
-    </param>
-    <param>
-      <key>_coordinate</key>
-      <value>(808, 684)</value>
-    </param>
-    <param>
-      <key>_rotation</key>
-      <value>0</value>
-    </param>
-    <param>
-      <key>id</key>
-      <value>xaxis_save_0</value>
     </param>
     <param>
       <key>option</key>
@@ -2097,7 +2050,7 @@
     </param>
     <param>
       <key>bb_gain0</key>
-      <value>Gain3</value>
+      <value>float(Gain3)</value>
     </param>
     <param>
       <key>bw0</key>
@@ -2105,7 +2058,7 @@
     </param>
     <param>
       <key>dc_offset_mode0</key>
-      <value>0</value>
+      <value>2</value>
     </param>
     <param>
       <key>corr0</key>
@@ -2121,7 +2074,7 @@
     </param>
     <param>
       <key>if_gain0</key>
-      <value>Gain2</value>
+      <value>float(Gain2)</value>
     </param>
     <param>
       <key>iq_balance_mode0</key>
@@ -2129,7 +2082,7 @@
     </param>
     <param>
       <key>gain0</key>
-      <value>Gain1</value>
+      <value>float(Gain1)</value>
     </param>
     <param>
       <key>ant10</key>
@@ -4421,7 +4374,7 @@
     </param>
     <param>
       <key>nmedian</key>
-      <value>4**5</value>
+      <value>4**4</value>
     </param>
   </block>
   <block>
@@ -4448,7 +4401,7 @@
     </param>
     <param>
       <key>count</key>
-      <value>int(4**5)</value>
+      <value>int(4**4)</value>
     </param>
     <param>
       <key>elevation</key>
@@ -4703,53 +4656,6 @@
       <value>4</value>
     </param>
   </block>
-  <block>
-    <key>radio_astro_vmedian</key>
-    <param>
-      <key>alias</key>
-      <value></value>
-    </param>
-    <param>
-      <key>comment</key>
-      <value></value>
-    </param>
-    <param>
-      <key>affinity</key>
-      <value></value>
-    </param>
-    <param>
-      <key>_enabled</key>
-      <value>True</value>
-    </param>
-    <param>
-      <key>_coordinate</key>
-      <value>(456, 240)</value>
-    </param>
-    <param>
-      <key>_rotation</key>
-      <value>180</value>
-    </param>
-    <param>
-      <key>id</key>
-      <value>radio_astro_vmedian_0_0_0_1</value>
-    </param>
-    <param>
-      <key>maxoutbuf</key>
-      <value>0</value>
-    </param>
-    <param>
-      <key>minoutbuf</key>
-      <value>0</value>
-    </param>
-    <param>
-      <key>vlen</key>
-      <value>fftsize</value>
-    </param>
-    <param>
-      <key>vdecimate</key>
-      <value>4</value>
-    </param>
-  </block>
   <connection>
     <source_block_id>blocks_complex_to_float_0</source_block_id>
     <sink_block_id>qtgui_histogram_sink_x_0</sink_block_id>
@@ -4848,19 +4754,13 @@
   </connection>
   <connection>
     <source_block_id>radio_astro_vmedian_0_0_0</source_block_id>
-    <sink_block_id>radio_astro_vmedian_0_0_0_1</sink_block_id>
+    <sink_block_id>radio_astro_vmedian_0_0_0_0</sink_block_id>
     <source_key>0</source_key>
     <sink_key>0</sink_key>
   </connection>
   <connection>
     <source_block_id>radio_astro_vmedian_0_0_0_0</source_block_id>
     <sink_block_id>radio_astro_vmedian_0_0</sink_block_id>
-    <source_key>0</source_key>
-    <sink_key>0</sink_key>
-  </connection>
-  <connection>
-    <source_block_id>radio_astro_vmedian_0_0_0_1</source_block_id>
-    <sink_block_id>radio_astro_vmedian_0_0_0_0</sink_block_id>
     <source_key>0</source_key>
     <sink_key>0</sink_key>
   </connection>
