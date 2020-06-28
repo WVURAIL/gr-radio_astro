@@ -22,7 +22,7 @@
     </param>
     <param>
       <key>description</key>
-      <value>Event Detection using RTLSDR</value>
+      <value>Event Detection using Airspy -mini</value>
     </param>
     <param>
       <key>_enabled</key>
@@ -30,7 +30,7 @@
     </param>
     <param>
       <key>_coordinate</key>
-      <value>(0, 0)</value>
+      <value>(0, 4)</value>
     </param>
     <param>
       <key>_rotation</key>
@@ -82,7 +82,7 @@
     </param>
     <param>
       <key>title</key>
-      <value>Nsf RTLSDR Event Detect: 3MHz</value>
+      <value>Nsf Airspy Mini 3 MHz Event detect</value>
     </param>
     <param>
       <key>placement</key>
@@ -105,7 +105,7 @@
     </param>
     <param>
       <key>_coordinate</key>
-      <value>(936, 376)</value>
+      <value>(424, 800)</value>
     </param>
     <param>
       <key>gui_hint</key>
@@ -148,7 +148,7 @@
     </param>
     <param>
       <key>_coordinate</key>
-      <value>(584, 876)</value>
+      <value>(416, 872)</value>
     </param>
     <param>
       <key>_rotation</key>
@@ -191,7 +191,7 @@
     </param>
     <param>
       <key>_coordinate</key>
-      <value>(776, 464)</value>
+      <value>(760, 800)</value>
     </param>
     <param>
       <key>gui_hint</key>
@@ -226,7 +226,7 @@
     </param>
     <param>
       <key>value</key>
-      <value>3.e6</value>
+      <value>10e6</value>
     </param>
     <param>
       <key>_enabled</key>
@@ -234,7 +234,7 @@
     </param>
     <param>
       <key>_coordinate</key>
-      <value>(1096, 876)</value>
+      <value>(760, 872)</value>
     </param>
     <param>
       <key>_rotation</key>
@@ -273,7 +273,7 @@
     </param>
     <param>
       <key>_coordinate</key>
-      <value>(376, 16)</value>
+      <value>(304, 16)</value>
     </param>
     <param>
       <key>_rotation</key>
@@ -304,7 +304,7 @@
     </param>
     <param>
       <key>_coordinate</key>
-      <value>(416, 696)</value>
+      <value>(160, 800)</value>
     </param>
     <param>
       <key>gui_hint</key>
@@ -343,7 +343,7 @@
     </param>
     <param>
       <key>_coordinate</key>
-      <value>(936, 464)</value>
+      <value>(536, 800)</value>
     </param>
     <param>
       <key>gui_hint</key>
@@ -386,7 +386,7 @@
     </param>
     <param>
       <key>_coordinate</key>
-      <value>(752, 876)</value>
+      <value>(528, 872)</value>
     </param>
     <param>
       <key>_rotation</key>
@@ -414,26 +414,30 @@
     </param>
   </block>
   <block>
-    <key>variable_qtgui_chooser</key>
+    <key>variable_qtgui_check_box</key>
     <param>
       <key>comment</key>
       <value></value>
     </param>
     <param>
       <key>value</key>
-      <value>0</value>
+      <value>False</value>
     </param>
     <param>
       <key>_enabled</key>
       <value>True</value>
     </param>
     <param>
+      <key>false</key>
+      <value>False</value>
+    </param>
+    <param>
       <key>_coordinate</key>
-      <value>(24, 692)</value>
+      <value>(24, 616)</value>
     </param>
     <param>
       <key>gui_hint</key>
-      <value>5,0, 1, 2</value>
+      <value>5,0,1,2</value>
     </param>
     <param>
       <key>_rotation</key>
@@ -444,72 +448,16 @@
       <value>EventMode</value>
     </param>
     <param>
-      <key>label0</key>
-      <value>Wait</value>
-    </param>
-    <param>
-      <key>label1</key>
-      <value>Write</value>
-    </param>
-    <param>
-      <key>label2</key>
-      <value>Write</value>
-    </param>
-    <param>
-      <key>label3</key>
-      <value></value>
-    </param>
-    <param>
-      <key>label4</key>
-      <value></value>
-    </param>
-    <param>
       <key>label</key>
-      <value>Write Mode</value>
+      <value>Write Events</value>
     </param>
     <param>
-      <key>labels</key>
-      <value>[]</value>
-    </param>
-    <param>
-      <key>num_opts</key>
-      <value>2</value>
-    </param>
-    <param>
-      <key>option0</key>
-      <value>0</value>
-    </param>
-    <param>
-      <key>option1</key>
-      <value>1</value>
-    </param>
-    <param>
-      <key>option2</key>
-      <value>3</value>
-    </param>
-    <param>
-      <key>option3</key>
-      <value>3</value>
-    </param>
-    <param>
-      <key>option4</key>
-      <value>4</value>
-    </param>
-    <param>
-      <key>options</key>
-      <value>[0, 1, 2]</value>
-    </param>
-    <param>
-      <key>orient</key>
-      <value>Qt.QVBoxLayout</value>
+      <key>true</key>
+      <value>True</value>
     </param>
     <param>
       <key>type</key>
-      <value>int</value>
-    </param>
-    <param>
-      <key>widget</key>
-      <value>combo_box</value>
+      <value>bool</value>
     </param>
   </block>
   <block>
@@ -528,7 +476,7 @@
     </param>
     <param>
       <key>_coordinate</key>
-      <value>(776, 376)</value>
+      <value>(640, 800)</value>
     </param>
     <param>
       <key>gui_hint</key>
@@ -571,7 +519,7 @@
     </param>
     <param>
       <key>_coordinate</key>
-      <value>(920, 876)</value>
+      <value>(640, 872)</value>
     </param>
     <param>
       <key>_rotation</key>
@@ -614,7 +562,7 @@
     </param>
     <param>
       <key>_coordinate</key>
-      <value>(632, 584)</value>
+      <value>(656, 544)</value>
     </param>
     <param>
       <key>gui_hint</key>
@@ -657,11 +605,11 @@
     </param>
     <param>
       <key>_coordinate</key>
-      <value>(1024, 584)</value>
+      <value>(912, 208)</value>
     </param>
     <param>
       <key>_rotation</key>
-      <value>0</value>
+      <value>180</value>
     </param>
     <param>
       <key>id</key>
@@ -700,7 +648,7 @@
     </param>
     <param>
       <key>_coordinate</key>
-      <value>(752, 584)</value>
+      <value>(776, 544)</value>
     </param>
     <param>
       <key>gui_hint</key>
@@ -743,11 +691,11 @@
     </param>
     <param>
       <key>_coordinate</key>
-      <value>(1048, 600)</value>
+      <value>(896, 160)</value>
     </param>
     <param>
       <key>_rotation</key>
-      <value>0</value>
+      <value>180</value>
     </param>
     <param>
       <key>id</key>
@@ -786,7 +734,7 @@
     </param>
     <param>
       <key>_coordinate</key>
-      <value>(872, 584)</value>
+      <value>(896, 544)</value>
     </param>
     <param>
       <key>gui_hint</key>
@@ -829,11 +777,11 @@
     </param>
     <param>
       <key>_coordinate</key>
-      <value>(1072, 624)</value>
+      <value>(872, 128)</value>
     </param>
     <param>
       <key>_rotation</key>
-      <value>0</value>
+      <value>180</value>
     </param>
     <param>
       <key>id</key>
@@ -956,6 +904,53 @@
     </param>
   </block>
   <block>
+    <key>variable_config</key>
+    <param>
+      <key>comment</key>
+      <value></value>
+    </param>
+    <param>
+      <key>config_file</key>
+      <value>ConfigFile</value>
+    </param>
+    <param>
+      <key>value</key>
+      <value>5</value>
+    </param>
+    <param>
+      <key>_enabled</key>
+      <value>True</value>
+    </param>
+    <param>
+      <key>_coordinate</key>
+      <value>(168, 496)</value>
+    </param>
+    <param>
+      <key>_rotation</key>
+      <value>0</value>
+    </param>
+    <param>
+      <key>id</key>
+      <value>NsigmaS</value>
+    </param>
+    <param>
+      <key>option</key>
+      <value>nsimga</value>
+    </param>
+    <param>
+      <key>section</key>
+      <value>main</value>
+    </param>
+    <param>
+      <key>type</key>
+      <value>real</value>
+    </param>
+    <param>
+      <key>writeback</key>
+      <value>nsigma</value>
+    </param>
+  </block>
+  <block>
     <key>variable</key>
     <param>
       <key>comment</key>
@@ -967,7 +962,7 @@
     </param>
     <param>
       <key>_coordinate</key>
-      <value>(240, 16)</value>
+      <value>(200, 16)</value>
     </param>
     <param>
       <key>_rotation</key>
@@ -998,7 +993,7 @@
     </param>
     <param>
       <key>_coordinate</key>
-      <value>(416, 520)</value>
+      <value>(872, 800)</value>
     </param>
     <param>
       <key>gui_hint</key>
@@ -1037,7 +1032,7 @@
     </param>
     <param>
       <key>_coordinate</key>
-      <value>(416, 608)</value>
+      <value>(32, 800)</value>
     </param>
     <param>
       <key>gui_hint</key>
@@ -1072,7 +1067,7 @@
     </param>
     <param>
       <key>value</key>
-      <value>rtlsdr=0,bias=1</value>
+      <value>airspy,bias=1,pack=1</value>
     </param>
     <param>
       <key>_enabled</key>
@@ -1080,7 +1075,7 @@
     </param>
     <param>
       <key>_coordinate</key>
-      <value>(208, 876)</value>
+      <value>(152, 872)</value>
     </param>
     <param>
       <key>_rotation</key>
@@ -1123,7 +1118,7 @@
     </param>
     <param>
       <key>_coordinate</key>
-      <value>(640, 464)</value>
+      <value>(304, 800)</value>
     </param>
     <param>
       <key>gui_hint</key>
@@ -1166,7 +1161,7 @@
     </param>
     <param>
       <key>_coordinate</key>
-      <value>(416, 876)</value>
+      <value>(304, 872)</value>
     </param>
     <param>
       <key>_rotation</key>
@@ -1201,7 +1196,7 @@
     </param>
     <param>
       <key>value</key>
-      <value>5.0</value>
+      <value>NsigmaS</value>
     </param>
     <param>
       <key>_enabled</key>
@@ -1209,7 +1204,7 @@
     </param>
     <param>
       <key>_coordinate</key>
-      <value>(32, 540)</value>
+      <value>(168, 380)</value>
     </param>
     <param>
       <key>gui_hint</key>
@@ -1276,7 +1271,7 @@
     </param>
     <param>
       <key>_coordinate</key>
-      <value>(624, 720)</value>
+      <value>(872, 872)</value>
     </param>
     <param>
       <key>_rotation</key>
@@ -1323,7 +1318,7 @@
     </param>
     <param>
       <key>_coordinate</key>
-      <value>(200, 604)</value>
+      <value>(32, 872)</value>
     </param>
     <param>
       <key>_rotation</key>
@@ -1370,7 +1365,7 @@
     </param>
     <param>
       <key>_coordinate</key>
-      <value>(296, 256)</value>
+      <value>(256, 304)</value>
     </param>
     <param>
       <key>_rotation</key>
@@ -1413,7 +1408,7 @@
     </param>
     <param>
       <key>_coordinate</key>
-      <value>(296, 136)</value>
+      <value>(248, 136)</value>
     </param>
     <param>
       <key>_rotation</key>
@@ -1464,7 +1459,7 @@
     </param>
     <param>
       <key>_coordinate</key>
-      <value>(728, 24)</value>
+      <value>(648, 8)</value>
     </param>
     <param>
       <key>_rotation</key>
@@ -1527,7 +1522,7 @@
     </param>
     <param>
       <key>_coordinate</key>
-      <value>(488, 225)</value>
+      <value>(464, 464)</value>
     </param>
     <param>
       <key>gui_hint</key>
@@ -1858,7 +1853,7 @@
     </param>
     <param>
       <key>_coordinate</key>
-      <value>(904, 8)</value>
+      <value>(832, 0)</value>
     </param>
     <param>
       <key>gui_hint</key>
@@ -2209,7 +2204,7 @@
     </param>
     <param>
       <key>_coordinate</key>
-      <value>(480, 92)</value>
+      <value>(432, 96)</value>
     </param>
     <param>
       <key>_rotation</key>
@@ -2253,6 +2248,53 @@
     </param>
   </block>
   <block>
+    <key>radio_astro_ra_event_log</key>
+    <param>
+      <key>alias</key>
+      <value></value>
+    </param>
+    <param>
+      <key>comment</key>
+      <value></value>
+    </param>
+    <param>
+      <key>affinity</key>
+      <value></value>
+    </param>
+    <param>
+      <key>_enabled</key>
+      <value>True</value>
+    </param>
+    <param>
+      <key>_coordinate</key>
+      <value>(648, 344)</value>
+    </param>
+    <param>
+      <key>_rotation</key>
+      <value>0</value>
+    </param>
+    <param>
+      <key>id</key>
+      <value>radio_astro_ra_event_log_0</value>
+    </param>
+    <param>
+      <key>logname</key>
+      <value></value>
+    </param>
+    <param>
+      <key>note</key>
+      <value>Event Detection</value>
+    </param>
+    <param>
+      <key>sample_rate</key>
+      <value>Bandwidth*1.e-6</value>
+    </param>
+    <param>
+      <key>vlen</key>
+      <value>fftsize</value>
+    </param>
+  </block>
+  <block>
     <key>radio_astro_ra_event_sink</key>
     <param>
       <key>azimuth</key>
@@ -2292,7 +2334,7 @@
     </param>
     <param>
       <key>_coordinate</key>
-      <value>(776, 140)</value>
+      <value>(648, 96)</value>
     </param>
     <param>
       <key>_rotation</key>
@@ -2347,7 +2389,7 @@
     </param>
     <param>
       <key>bw0</key>
-      <value>float(Bandwidth*1e6)</value>
+      <value>Bandwidth</value>
     </param>
     <param>
       <key>dc_offset_mode0</key>
@@ -2359,7 +2401,7 @@
     </param>
     <param>
       <key>freq0</key>
-      <value>float(Frequency)</value>
+      <value>Frequency</value>
     </param>
     <param>
       <key>gain_mode0</key>
@@ -3635,7 +3677,7 @@
     </param>
     <param>
       <key>_coordinate</key>
-      <value>(16, 116)</value>
+      <value>(0, 128)</value>
     </param>
     <param>
       <key>_rotation</key>
@@ -3731,7 +3773,7 @@
     </param>
     <param>
       <key>sample_rate</key>
-      <value>float(Bandwidth)</value>
+      <value>Bandwidth</value>
     </param>
     <param>
       <key>sync</key>
@@ -3765,6 +3807,12 @@
   <connection>
     <source_block_id>radio_astro_detect_0</source_block_id>
     <sink_block_id>blocks_vector_to_stream_0</sink_block_id>
+    <source_key>0</source_key>
+    <sink_key>0</sink_key>
+  </connection>
+  <connection>
+    <source_block_id>radio_astro_detect_0</source_block_id>
+    <sink_block_id>radio_astro_ra_event_log_0</sink_block_id>
     <source_key>0</source_key>
     <sink_key>0</sink_key>
   </connection>
