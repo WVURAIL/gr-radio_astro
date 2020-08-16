@@ -5,7 +5,7 @@
 # Title: NSF Watch 9MHz SDRPlay
 # Author: Glen Langston
 # Description: SDRPlay RSP1A, 9 MHz samples
-# Generated: Fri Jul 31 13:55:10 2020
+# Generated: Sun Aug 16 12:36:52 2020
 ##################################################
 
 
@@ -135,7 +135,6 @@ class NsfWatch90NoGui(gr.top_block):
         self.IF_attn = IF_attn = IF_attn_save
         self.H1 = H1 = 1420.406E6
         self.Gain2_1 = Gain2_1 = 12.
-        self.Gain2 = Gain2 = 12.
         self.Gain1 = Gain1 = Gain1s
         self.EventMode = EventMode = 1
         self.Elevation = Elevation = Elevation_save
@@ -598,12 +597,6 @@ class NsfWatch90NoGui(gr.top_block):
 
     def set_Gain2_1(self, Gain2_1):
         self.Gain2_1 = Gain2_1
-
-    def get_Gain2(self):
-        return self.Gain2
-
-    def set_Gain2(self, Gain2):
-        self.Gain2 = Gain2
 
     def get_Gain1(self):
         return self.Gain1
