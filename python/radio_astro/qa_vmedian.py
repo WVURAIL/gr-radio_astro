@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 #
-# Copyright 2020 Quiet Skies --  Glen Langston.
+# Copyright 2020 Quiet Skies LLC -- Glen Langston - glen.i.langston@gmail.com.
 #
 # This is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -20,10 +20,17 @@
 #
 
 from gnuradio import gr, gr_unittest
-from gnuradio import blocks
-from ra_event_log import ra_event_log
+# from gnuradio import blocks
+try:
+  from gnuradio.radio_astro import vmedian
+except ImportError:
+    import os
+    import sys
+    dirname, filename = os.path.split(os.path.abspath(__file__))
+    sys.path.append(os.path.join(dirname, "bindings"))
+    from gnuradio.radio_astro import vmedian
 
-class qa_ra_event_log(gr_unittest.TestCase):
+class qa_vmedian(gr_unittest.TestCase):
 
     def setUp(self):
         self.tb = gr.top_block()
@@ -38,4 +45,4 @@ class qa_ra_event_log(gr_unittest.TestCase):
 
 
 if __name__ == '__main__':
-    gr_unittest.run(qa_ra_event_log)
+    gr_unittest.run(qa_vmedian)

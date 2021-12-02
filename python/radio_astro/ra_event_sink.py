@@ -34,7 +34,7 @@ import datetime
 import numpy as np
 from gnuradio import gr
 import pmt
-from . import radioastronomy
+from gnuradio.radio_astro import radioastronomy
 
 try:
     from . import jdutil
@@ -93,13 +93,6 @@ class ra_event_sink(gr.sync_block):
         self.set_setup(noteName, doSave=True)
         # report newly discovered tags once
         self.lasttag = ""
-
-    def forecast(self, noutput_items, ninput_items): #forcast is a no op
-        """
-        The work block always processes all inputs
-        """
-        ninput_items = noutput_items
-        return ninput_items
 
     def set_sample_rate(self, bandwidthMHz, doSave=True):
         """

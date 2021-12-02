@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 #
-# Copyright 2020 Quiet Skies LLC -- Glen Langston - glen.i.langston@gmail.com.
+# Copyright 2020 Glen Langston, Quiet Skies.
 #
 # This is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -20,10 +20,10 @@
 #
 
 from gnuradio import gr, gr_unittest
-from gnuradio import blocks
-import radio_astro_swig as radio_astro
+# from gnuradio import blocks
+from ra_integrate import ra_integrate
 
-class qa_detect(gr_unittest.TestCase):
+class qa_ra_integrate(gr_unittest.TestCase):
 
     def setUp(self):
         self.tb = gr.top_block()
@@ -38,4 +38,4 @@ class qa_detect(gr_unittest.TestCase):
 
 
 if __name__ == '__main__':
-    gr_unittest.run(qa_detect)
+    gr_unittest.run(qa_ra_integrate)
