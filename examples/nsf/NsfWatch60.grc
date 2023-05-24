@@ -23,6 +23,7 @@ options:
     sizing_mode: fixed
     thread_safe_setters: ''
     title: NSF Watch for Events whille recording spectra
+    window_size: (1000,1000)
   states:
     bus_sink: false
     bus_source: false
@@ -174,10 +175,10 @@ blocks:
     option3: '3'
     option4: '4'
     options: '[0, 1, 2]'
-    orient: Qt.QVBoxLayout
+    orient: Qt.QHBoxLayout
     type: int
-    value: '0'
-    widget: combo_box
+    value: '1'
+    widget: radio_buttons
   states:
     bus_sink: false
     bus_source: false
@@ -344,10 +345,10 @@ blocks:
     option3: '3'
     option4: '4'
     options: '[0, 1, 2]'
-    orient: Qt.QVBoxLayout
+    orient: Qt.QHBoxLayout
     type: int
-    value: '0'
-    widget: combo_box
+    value: '1'
+    widget: radio_buttons
   states:
     bus_sink: false
     bus_source: false
