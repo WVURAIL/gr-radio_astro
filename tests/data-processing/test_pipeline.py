@@ -27,6 +27,19 @@ class ProcessingPipelineTest(unittest.TestCase):
             output["spectrum"] = np.tile(spectrum, (12, 1)).astype(np.float32)
             output["timestamp"] = (1_750_000_000 + np.repeat(np.arange(6) * 10, 2))[:, None]
 
+    def test_eight_channel_hdf5_export(self):
+        with tempfile.TemporaryDirectory() as directory:
+            self.work = Path(directory)
+            spectra = np.arange(24, dtype=np.float32).reshape(3, 8)
+            with h5py.File(self.work / "capture.h5", "w") as capture:
+                capture["spectrum"] = spectra
+                capture.attrs.update(freq_start=1400e6, freq_step=1000.0)
+            self.command("hdf5_to_csv", "-f", "capture.h5", "-o", "capture.csv")
+            rows = np.loadtxt(self.work / "capture.csv", delimiter=",")
+            self.assertEqual(rows.shape, (8, 4))
+            np.testing.assert_array_equal(rows[:, 0], 1400e6 + np.arange(8) * 1000)
+            np.testing.assert_array_equal(rows[:, 1:], spectra.T)
+
     def test_calibration_conversion_mapping_and_power(self):
         with tempfile.TemporaryDirectory() as directory:
             self.work = Path(directory)
