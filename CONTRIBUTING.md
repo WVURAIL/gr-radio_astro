@@ -1,7 +1,7 @@
 # Contributing
 
 Send telescope application, DSPIRA block, and observation-processing changes here.
-Send lessons and worksheets to [dspira](https://github.com/WVURAIL/dspira).
+Send lessons and worksheets to [dspira-site](https://github.com/WVURAIL/dspira-site).
 Send physical designs to [dspira-hardware](https://github.com/WVURAIL/dspira-hardware).
 
 ## Add or edit files
@@ -12,7 +12,7 @@ Send physical designs to [dspira-hardware](https://github.com/WVURAIL/dspira-har
 - Keep author and license notices with imported material.
 - Use lowercase, descriptive names: hyphens for flowgraphs and folders, underscores for Python files.
 - Add old-to-new entries in `docs/file-map.json` when moving existing files.
-- Update affected lesson links in `dspira` before publishing a move.
+- Update affected lesson links in `dspira-site` before publishing a move.
 
 Generate folder indexes after changing a catalog:
 
@@ -32,6 +32,8 @@ cmake -S . -B build -DPYTHON_EXECUTABLE=/usr/bin/python3
 cmake --build build
 ctest --test-dir build --output-on-failure
 python3 tests/data-processing/test_parse_pointing.py
+MPLBACKEND=Agg python3 tests/data-processing/test_pipeline.py
+python3 -m unittest discover -s reference/signal-sources -p 'qa_*.py'
 PYTHONNOUSERSITE=1 GRC_BLOCKS_PATH="$PWD/grc" /usr/bin/python3 scripts/check_generation.py --examples
 ```
 

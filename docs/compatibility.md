@@ -43,7 +43,7 @@ The example catalog records which checks ran.
 
 The two interferometers and four lightning detectors remain experimental pending equipment tests.
 A successful generation check is not a classroom-ready certification.
-Track the remaining work in [issue 1](https://github.com/WVURAIL/dspira-software/issues/1).
+Share the settings, results and any problems in a [hardware test report](https://github.com/WVURAIL/dspira-software/issues/new).
 
 ## Multi-vector processing
 
@@ -53,7 +53,12 @@ Manual capture saves the first processed spectrum after a request, once per requ
 CSV timestamps include microseconds; exclusive file creation prevents an earlier capture from being overwritten.
 Repeated timestamps advance by a microsecond until the filename is available.
 Tests compare batched calibration with individual calls and run a finite GNU Radio recording flowgraph.
-See [the regression tests](../tests/blocks/test_spectrum_batches.py) and [issue 2](https://github.com/WVURAIL/dspira-software/issues/2).
+See the [calibration and CSV regression tests](../tests/blocks/test_spectrum_batches.py).
+
+The [integration tests](../tests/blocks/qa_integration.py) check that each complete
+group of spectra produces its own mean. The [correlation tests](../tests/blocks/qa_correlate.py)
+check that each time step uses its own input vectors and that the GNU Radio Companion
+definition constructs the block with matching port sizes.
 
 ## Teaching examples
 

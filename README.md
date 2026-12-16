@@ -17,6 +17,7 @@ Watch demonstrations on [DSPIRA's YouTube channel](https://www.youtube.com/@dspi
 | [tests](tests/) | Processing-block and observation-data checks |
 | [scripts](scripts/) | Catalog and flowgraph validation tools |
 | [licenses](licenses/) | Original notices for teaching examples |
+| [reference/signal-sources](reference/signal-sources/) | Two historical GNU Radio exercises on timing across sample batches, with tests |
 
 Applications and processing blocks install together from this repository.
 A research software checkout is not required.
@@ -24,7 +25,7 @@ The calibrated spectrometer is in `applications/spectrometry/calibrated-spectrom
 Review [compatibility and hardware checks](docs/compatibility.md) before classroom use.
 
 Physical designs belong in [dspira-hardware](https://github.com/WVURAIL/dspira-hardware).
-Lessons, worksheets, and sample datasets belong in [dspira](https://github.com/WVURAIL/dspira).
+Lessons, worksheets, and sample datasets belong in [dspira-site](https://github.com/WVURAIL/dspira-site).
 See [contribution instructions](CONTRIBUTING.md) for software changes.
 
 ## Naming and earlier paths
@@ -36,4 +37,4 @@ Saved GRC identifiers and existing Python entry points remain compatible.
 
 The [file map](docs/file-map.json) lists earlier paths and their current replacements.
 Earlier import records remain available in Git history.
-This repository retains the original `gr-dspira` history under the `dspira-software` name.
+The signal source exercises retain the sample advancement corrections from the older `gr-dspira` project.
