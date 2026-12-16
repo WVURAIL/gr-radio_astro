@@ -8,8 +8,22 @@ DSPIRA software owns its applications and these twelve Python blocks:
 - `systemp_calibration`, `triggered_save_csv`, and `vector_moving_average`
 
 Nine are used by the current applications. The chart recorder, correlator, and
-power-spectrum helper are retained classroom components. Their processing code
-was moved unchanged, with its original copyright and license notices.
+power-spectrum helper are retained classroom components. The original copyright
+and license notices accompany the processing code.
+
+## Spectrum batches
+
+`integration` takes the channel-by-channel mean of each nonoverlapping group
+of input spectra. With two spectra per group, the four single-channel values
+1, 3, 5 and 7 produce the two means 2 and 6.
+
+`correlate` computes `x[i] * conj(x[j])` for each channel and pair of input
+streams with `i <= j`. Each output vector contains one spectrum for each pair.
+For three streams the order is (0,0), (0,1), (0,2), (1,1), (1,2), (2,2).
+The result for a given spectrum is independent of the scheduler's batch size.
+
+The [historical signal sources](../reference/signal-sources/) illustrate
+sample indexing in a simpler setting. They are separate from the installed blocks.
 
 ## Existing flowgraphs
 

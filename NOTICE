@@ -13,7 +13,13 @@ original history remains at https://github.com/WVURAIL/radio-research-software.
 
 The twelve DSPIRA Python blocks and their GRC definitions were moved from
 gr-radio_astro commit cdbda4f577b538c0750b882241f8a36ecc2e88f8.
-Their implementation bytes and original notices are retained.
+Their original notices remain in the source files. Later corrections to batch
+processing and block interfaces appear in the Git history.
 
 The observation scripts under data-processing/ came from WVURAIL/dspira.
 Their MIT license and original copyright notice are retained in data-processing/LICENSE.
+
+The two historical signal sources and their tests in reference/signal-sources/
+come from WVURAIL/gr-dspira at 0e30b479cb1dbabfe4b7d42bf285a099727d1d19.
+Their GPL-3.0-or-later notices remain with the files. The local reference guide
+identifies the authors, source paths and changes.
