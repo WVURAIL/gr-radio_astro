@@ -26,10 +26,10 @@ description here (python/__init__.py).
 # import swig generated symbols into the calibration namespace
 try:
 	# this might fail if the module is python-only
-	from calibration_swig import *
+	from .calibration_swig import *
 except ImportError:
 	pass
 
 # import any pure python here
-from systemp_calibration import systemp_calibration
+from .systemp_calibration import systemp_calibration
 #
