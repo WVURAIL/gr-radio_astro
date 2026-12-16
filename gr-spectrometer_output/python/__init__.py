@@ -26,13 +26,11 @@ description here (python/__init__.py).
 # import swig generated symbols into the spectrometer_output namespace
 try:
 	# this might fail if the module is python-only
-	from spectrometer_output_swig import *
+	from .spectrometer_output_swig import *
 except ImportError:
 	pass
 
 # import any pure python here
-#from spectrometer_output import spectrometer_output
-#from spectrometer_display import spectrometer_display
-#from horn_calibration import horn_calibration
-from systemp_calibration import systemp_calibration
+from .spectrometer_output import spectrometer_output
+from .systemp_calibration import systemp_calibration
 #

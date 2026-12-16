@@ -57,7 +57,8 @@
   
   <source>
     <name>out</name>
-    <type><!-- e.g. int, float, complex, byte, short, xxx_vector, ...--></type>
+    <type>float</type>
+    <vlen>$vec_length</vlen>
     <nports>$n_outputs</nports>
   </source>
 

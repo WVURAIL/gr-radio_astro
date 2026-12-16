@@ -26,10 +26,10 @@ description here (python/__init__.py).
 # import swig generated symbols into the tutorial namespace
 try:
 	# this might fail if the module is python-only
-	from tutorial_swig import *
+	from .tutorial_swig import *
 except ImportError:
 	pass
 
 # import any pure python here
-from harmonicgenerator import harmonicgenerator
+from .harmonicgenerator import harmonicgenerator
 #
