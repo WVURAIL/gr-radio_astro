@@ -1,0 +1,101 @@
+name: Merge compatible Dependabot updates
+
+# Run trusted code from main only. Never check out the PR or download its artifacts.
+on:
+  workflow_run:
+    workflows: ["Check classroom applications"]
+    types: [completed]
+    branches: ['dependabot/**']
+
+permissions:
+  actions: read
+  contents: write
+  pull-requests: read
+
+jobs:
+  merge:
+    # Recheck main inside the lock so two updates cannot both use a stale base.
+    concurrency:
+      group: merge-dependabot-main
+      cancel-in-progress: false
+    if: >-
+      github.repository == 'WVURAIL/dspira-software' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.id == github.event.repository.id &&
+      github.event.workflow_run.actor.id == 49699333
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check the signed update and merge only the tested revision
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          import json, os, re, subprocess, time
+          from pathlib import Path
+
+          event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
+          repo = event["repository"]
+          run = event["workflow_run"]
+          bot = 49699333  # dependabot[bot]
+
+          def require(condition, reason):
+              if not condition:
+                  print(f"Leaving for review. {reason}")
+                  raise SystemExit(0)
+
+          def api(path, *args):
+              return json.loads(subprocess.check_output(
+                  ["gh", "api", f"repos/{repo['full_name']}/{path}", *args]
+              ))
+
+          require(run["path"] == ".github/workflows/check.yml" and
+                  len(run["pull_requests"]) == 1, "Unrecognized validation run.")
+          link = run["pull_requests"][0]
+          number, sha = link["number"], run["head_sha"]
+          require(link["head"]["sha"] == sha and link["base"]["ref"] == "main",
+                  "The pull request changed.")
+          path = f"pulls/{number}"
+          pr = api(path)
+          for delay in (2, 4, 8):
+              if pr["mergeable"] is not None and pr["mergeable_state"] != "unknown":
+                  break
+              time.sleep(delay)
+              pr = api(path)
+          require(pr["state"] == "open" and not pr["draft"] and pr["user"]["id"] == bot and
+                  pr["base"]["ref"] == "main" and pr["head"]["repo"]["id"] == repo["id"] and
+                  pr["head"]["ref"] == run["head_branch"] and pr["head"]["sha"] == sha and
+                  pr["commits"] == 1, "Expected a single, current Dependabot commit.")
+          require(not any(label["name"].lower() in {"hold", "do not merge", "no-automerge"}
+                          for label in pr["labels"]), "A maintainer requested review.")
+          commit = api(f"commits/{sha}")
+          require((commit["author"] or {}).get("id") == bot and len(commit["parents"]) == 1 and
+                  (commit["committer"] or {}).get("id") in {19864447, bot} and  # web-flow or Dependabot
+                  commit["commit"]["verification"]["verified"], "Unverified author or signature.")
+
+          # Dependabot records one update type per package in the signed commit.
+          # A major, omitted or unfamiliar type holds the entire group for review.
+          blocks = re.findall(r"^---\nupdated-dependencies:\n(.*?)^\.\.\.$",
+                              commit["commit"]["message"], re.M | re.S)
+          require(len(blocks) == 1, "Missing or ambiguous dependency metadata.")
+          records = re.split(r"(?m)^- ", blocks[0])
+          require(not records[0] and len(records) > 1, "Missing package information.")
+          for record in records[1:]:
+              kinds = re.findall(r"(?m)^  update-type: (.+)$", record)
+              require(record.startswith("dependency-name: ") and len(kinds) == 1 and
+                      kinds[0] in {"version-update:semver-minor", "version-update:semver-patch"},
+                      "Only explicit minor and patch updates qualify.")
+
+          jobs = api(f"actions/runs/{run['id']}/attempts/{run['run_attempt']}/jobs")
+          require(jobs["total_count"] == len(jobs["jobs"]) > 0 and
+                  any(j["name"] == "check" for j in jobs["jobs"]) and
+                  all(j["head_sha"] == sha and j["conclusion"] == "success" for j in jobs["jobs"]),
+                  "Every validation job must pass.")
+          require(pr["mergeable"] and pr["mergeable_state"] == "clean" and
+                  api("git/ref/heads/main")["object"]["sha"] == link["base"]["sha"],
+                  "The merge must be clean and current with the tested base.")
+          result = api(f"{path}/merge", "--method", "PUT", "-f", f"sha={sha}", "-f", "merge_method=merge")
+          if not result["merged"]:
+              raise SystemExit("GitHub did not complete the merge.")
+          print(f"Merged #{number} at {result['sha']}.")
