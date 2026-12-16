@@ -28,5 +28,8 @@ add_test(NAME dspira_blocks
          COMMAND ${PYTHON_EXECUTABLE} -m unittest discover -s ${CMAKE_CURRENT_SOURCE_DIR}/tests/blocks -p "test_*.py")
 add_test(NAME original_block_checks
          COMMAND ${PYTHON_EXECUTABLE} -m unittest discover -s ${CMAKE_CURRENT_SOURCE_DIR}/tests/blocks -p "qa_*.py")
-set_tests_properties(dspira_blocks original_block_checks PROPERTIES
+add_test(NAME signal_source_exercises
+         COMMAND ${PYTHON_EXECUTABLE} -m unittest discover -s ${CMAKE_CURRENT_SOURCE_DIR}/reference/signal-sources -p "qa_*.py")
+set_tests_properties(signal_source_exercises PROPERTIES FAIL_REGULAR_EXPRESSION "Ran 0 tests")
+set_tests_properties(dspira_blocks original_block_checks signal_source_exercises PROPERTIES
     ENVIRONMENT "PYTHONPATH=${CMAKE_CURRENT_SOURCE_DIR}/python;PYTHONNOUSERSITE=1;MPLBACKEND=Agg")
