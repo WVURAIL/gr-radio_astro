@@ -82,7 +82,7 @@ class ProcessingPipelineTest(unittest.TestCase):
 
     def test_unusable_recordings_do_not_create_an_empty_map(self):
         for options, message in [({"pointing": "AZ,EL"}, "Could not read a pointing"),
-                                 ({"start": 1400e6}, "OUTSIDE the band")]:
+                                 ({"start": 1400e6}, "outside the band")]:
             with self.subTest(options=options), tempfile.TemporaryDirectory() as directory:
                 self.work = Path(directory)
                 self.recording(self.work / "sky.h5", np.ones(512), **options)

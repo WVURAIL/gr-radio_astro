@@ -1,23 +1,20 @@
-"""Checks the pointing strings the hdf5_sink block actually produces.
+"""Check parse_pointing against the pointing strings hdf5_sink files contain.
 
 Run it from the repository root:
 
     python3 tests/data-processing/test_parse_pointing.py
 
-The pointing box in the GNU Radio hdf5_sink block is free text - whatever the
-observer types goes into the file. The parser's contract is: read the string
-if it is unambiguous, return None if it is not. A skipped file gets noticed;
-a sample quietly placed at the wrong spot on a sky map does not.
+The pointing box in the GNU Radio hdf5_sink block is free text, stored in the
+file as typed. The parser reads the string if it is unambiguous and returns
+None otherwise. A skipped file is reported; a sample placed at the wrong spot
+on a sky map would go unnoticed.
 
-Why this file exists, part 1: until 2026 the map script removed the last
-character of the elevation before reading it, so 'A180E40' was read as
-elevation 4. Nothing failed, nothing warned; the map was just wrong.
-
-Why this file exists, part 2: the first replacement parser matched the
-trailing 'a' of ordinary words, so 'Data 5 A180E40' was read as azimuth 5 -
-and its test suite passed, because every test case had been written to
-confirm the parser rather than to break it. The REJECTED section below is
-the lesson learned: most of these cases are strings the parser must refuse.
+The cases cover two earlier failures. The original map script dropped the
+last character of the elevation, so 'A180E40' was read as elevation 4 with no
+warning. The next parser matched the trailing 'a' of ordinary words, so
+'Data 5 A180E40' was read as azimuth 5, and its tests passed because they
+only confirmed expected inputs. Most cases in REJECTED below are strings the
+parser must refuse.
 """
 
 import sys
@@ -29,7 +26,7 @@ from map_hydrogen_drift import parse_pointing
 ACCEPTED = [
     # (pointing string, expected (az, el), note)
     ("A180E40",        (180.0, 40.0), "the obvious way to write it"),
-    ("A180E40.",       (180.0, 40.0), "trailing period - common in older files"),
+    ("A180E40.",       (180.0, 40.0), "trailing period, common in older files"),
     ("A180E40d",       (180.0, 40.0), "trailing letter"),
     ("Az180El40",      (180.0, 40.0), "spelled out"),
     ("AZ 180 EL 40",   (180.0, 40.0), "spaced out"),
@@ -57,7 +54,7 @@ LABELLED = [
 ]
 
 REJECTED = [
-    # (pointing string, note) - all of these must return None.
+    # (pointing string, note). All of these must return None.
     ("AZ,EL",            "the block's placeholder"),
     ("",                 "empty"),
     ("south",            "words, no numbers"),

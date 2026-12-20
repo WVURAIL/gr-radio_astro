@@ -15,7 +15,7 @@ if __name__ == '__main__':
     fs_h1 = glob.glob(fstring_h1)
 
     if len(fs_h1) == 0:
-        print("No h1*.csv files in %s - nothing to plot." % args.directory)
+        print("No h1*.csv files in %s, so there is nothing to plot." % args.directory)
         print("Copy h1map_drift.csv and hitmap_drift.csv here first.")
         exit(1)
 
@@ -38,22 +38,22 @@ if __name__ == '__main__':
             hit_dat = np.loadtxt(fs_hit[i], delimiter=',')
             hit += hit_dat
     
-    # Divide signal by hits; pixels never observed become masked, not NaN.
-    # A masked array plus interpolation='nearest' keeps every observed pixel
-    # visible - 'gaussian' interpolation smeared NaN into the neighbouring
-    # pixels and erased most of a sparse map.
+    # Divide signal by hits and mask pixels that were never observed.
+    # With a masked array and interpolation='nearest' every observed pixel
+    # stays visible. 'gaussian' interpolation spreads NaN into neighbouring
+    # pixels and erases most of a sparse map.
     with np.errstate(invalid='ignore', divide='ignore'):
         sky = np.ma.masked_invalid(h1/hit)
 
-    # Pixel EDGES, not centres: pixel i is centred at i*dl, so the image
-    # runs from -dl/2. Without this every feature sat half a pixel (1.4
-    # degrees) away from its true coordinates.
+    # The extent gives pixel edges. Pixel i is centred at i*dl, so the image
+    # starts at -dl/2; otherwise every feature is drawn half a pixel
+    # (1.4 degrees) from its true coordinates.
     nl, nb = sky.shape
     dl, db = 360.0/nl, 180.0/nb
     pylab.imshow(sky[:,::-1].transpose(),
                  extent=[-dl/2.0, 360.0-dl/2.0, -90.0-db/2.0, 90.0-db/2.0],
                  interpolation='nearest', cmap='plasma')
-    # Astronomical maps draw galactic longitude increasing to the LEFT.
+    # Astronomical maps draw galactic longitude increasing to the left.
     pylab.gca().invert_xaxis()
     pylab.xlabel("galactic longitude")
     pylab.ylabel('galactic latitude')

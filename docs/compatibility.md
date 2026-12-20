@@ -5,14 +5,13 @@ The generated Python also passes syntax checks. These checks do not start a rece
 
 ## Corrections to the migration report
 
-The earlier unconnected-port errors came from missing Osmocom and LimeSDR block definitions in the test environment.
-The receiver connections were already present in the saved flowgraphs.
-Both LimeSDR interferometers also had a missing save-toggle option. That default is now fixed.
+The unconnected-port errors in the migration report came from missing Osmocom and LimeSDR block definitions in the test environment.
+The receiver connections are present in the saved flowgraphs.
+Both LimeSDR interferometers were missing a save-toggle option; it has a default value.
 
-The spectrometer and interferometer output prefixes no longer point to an author's home directory.
-They default to the current user's home directory, with separate filename prefixes for each output.
+The spectrometer and interferometer outputs go to the current user's home directory, with a separate filename prefix for each output.
 Set `DSPIRA_OUTPUT_DIR` to an existing writable directory to choose another location.
-The experimental lightning detectors still write triggered files to their working directory.
+The experimental lightning detectors write triggered files to their working directory.
 
 ## Reproduced generation environment
 
@@ -27,14 +26,14 @@ Checked September 25, 2026:
 | DSPIRA processing blocks | Included here; calibration and CSV batching corrected during the lesson audit |
 
 The receiver definitions came from Ubuntu packages. Loading those definitions does not test their drivers or hardware.
-CI now repeats generation and syntax checks for all seven applications and reports missing definitions explicitly.
+CI repeats generation and syntax checks for all seven applications and names any missing definitions.
 The DSPIRA package imports and all seven applications generate with the research package absent.
 Block tests cover exports, averaging, reference retention, capture, and distinct spectra delivered in scheduler batches.
 All 29 teaching examples also generate. Eighteen software-only examples passed brief runtime checks with an offscreen Qt display.
-Audio sources, audio sinks, and receivers still need device tests. Generating the moving-average hierarchy does not exercise it alone.
+Audio sources, audio sinks, and receivers need device tests. Generating the moving-average hierarchy does not exercise it on its own.
 The example catalog records which checks ran.
 
-## Still needs hardware testing
+## Hardware tests needed
 
 - Install DSPIRA software and the appropriate receiver driver, then verify acquisition with the intended SDR.
 - Check receiver settings, sample rates, gains, recording, and saved data.
@@ -47,10 +46,10 @@ Share the settings, results and any problems in a [hardware test report](https:/
 
 ## Multi-vector processing
 
-Calibration processes each spectrum in order, preserving separate output rows and the latest hot and cold references.
-The CSV sink processes every row and preserves its integration counter across scheduler calls.
+Calibration processes each spectrum in order and keeps separate output rows and the latest hot and cold references.
+The CSV sink processes every row and keeps its integration counter across scheduler calls.
 Manual capture saves the first processed spectrum after a request, once per request.
-CSV timestamps include microseconds; exclusive file creation prevents an earlier capture from being overwritten.
+CSV timestamps include microseconds, and files are created exclusively so an earlier capture is never overwritten.
 Repeated timestamps advance by a microsecond until the filename is available.
 Tests compare batched calibration with individual calls and run a finite GNU Radio recording flowgraph.
 See the [calibration and CSV regression tests](../tests/blocks/test_spectrum_batches.py).
@@ -64,6 +63,6 @@ definition constructs the block with matching port sizes.
 
 The XML examples retain their author and license information and import into GNU Radio 3.10.
 The lesson audit corrected window constants, FFT sizes, integer decimation, and HDF5 input types.
-The FM receivers now convert 2.5 MHz to 250 kHz, then 240 kHz, then 48 kHz audio.
+The FM receivers convert 2.5 MHz to 250 kHz, then 240 kHz, then 48 kHz audio.
 The Pluto example uses GNU Radio's included IIO source at 1421 MHz with a 3.5 MHz sample rate.
 Spectrometer examples use `DSPIRA_OUTPUT_DIR` for output. Their HDF5 pointing field must be filled in before observing.
