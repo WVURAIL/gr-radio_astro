@@ -8,16 +8,12 @@ import re
 import h5py
 
 # =====================================================================
-# WHICH RADIO ARE YOU USING?
+# Set the radio here or pass --sdr on the command line. The choice sets
+# the frequency windows for the hydrogen-line integral and the baseline fit.
 #
-# Change the line below to match your SDR, or pass --sdr on the command
-# line. This picks the frequency windows the script integrates the
-# hydrogen line over, and the ones it fits the baseline on.
-#
-# It matters because the radios record very different amounts of band.
-# An Airspy at 10 MHz sees +-700 km/s either side of the line and there
-# is room to spare; an RTL-SDR at 2.4 MHz sees barely +-230 km/s, and
-# asking it for a window it never recorded gives you nothing.
+# The radios record very different bandwidths. An Airspy at 10 MHz covers
+# about +-700 km/s around the line. An RTL-SDR at 2.4 MHz covers about
+# +-230 km/s, so a window outside its band contains no data.
 #
 SDR = "airspy"      # run with --help to see the full list
 #
@@ -26,25 +22,23 @@ SDR = "airspy"      # run with --help to see the full list
 # Windows per radio, in Hz. Velocities are relative to the 1420.40575 MHz
 # rest frequency; positive means receding (redshifted, lower frequency).
 #
-#   band     - what that setup records, for the sanity check further down
-#   hi       - integrate the hydrogen line over this range
-#   baseline - fit the continuum here and subtract it. These must be
-#              free of Galactic hydrogen, which is why they sit far out
-#              in the band.
+#   band     - band recorded by that setup, used by the band check below
+#   hi       - range for the hydrogen-line integral
+#   baseline - ranges for the continuum fit. They must be free of Galactic
+#              hydrogen, so they sit far out in the band.
 #
-# Each entry matches the setup the lessons tell you to build, on
+# Each entry matches the setup on
 #   rail.wvu.edu/dspira/Spectrometer_sourceblock_settings
-# and NOT the old per-radio flowgraphs in the archived dspira repository.
-# Those older files used different tunings from the documented procedure.
-# The teaching examples now include GNU Radio 3.10 compatibility fixes. If you have changed freq or
-# samp_rate yourself, the check further down tells you the windows do not fit
-# your file rather than quietly mapping the wrong part of the band.
+# The old per-radio flowgraphs in the archived dspira repository used other
+# tunings and do not match these windows. If freq or samp_rate differ from
+# the documented values, the band check below reports that the windows do
+# not fit the file.
 #
 SDR_WINDOWS = {
-    # Airspy R2 and LimeSDR: the flowgraph's own defaults - freq 1419 MHz,
-    # samp_rate 10e6 - so 1414-1424 MHz. Room for the whole line and a clean
-    # baseline either side. The Lime swaps in its own source block, but the
-    # lessons leave freq and samp_rate alone, so the band is identical.
+    # Airspy R2 and LimeSDR: flowgraph defaults, freq 1419 MHz and samp_rate
+    # 10e6, so 1414-1424 MHz. The whole line fits with a baseline on each
+    # side. The Lime uses its own source block with the same freq and
+    # samp_rate, so the band is identical.
     "airspy": {
         "band": (1414.0e6, 1424.0e6),
         "hi": (1419.0e6, 1421.8e6),                      # +297 to -295 km/s
@@ -56,46 +50,44 @@ SDR_WINDOWS = {
         "hi": (1419.0e6, 1421.8e6),
         "baseline": [(1415.0e6, 1418.0e6), (1422.5e6, 1423.5e6)],
     },
-    # Airspy Mini: samp_rate 6e6, freq left at 1419 MHz -> 1416-1422 MHz.
-    # The line fits, but 1422.5-1423.5 does not, so there is only room for a
-    # baseline on the red side.
+    # Airspy Mini: samp_rate 6e6, freq 1419 MHz -> 1416-1422 MHz.
+    # The line fits but 1422.5-1423.5 MHz does not, so the baseline is on the
+    # red side only.
     "airspy-mini": {
         "band": (1416.0e6, 1422.0e6),
         "hi": (1419.0e6, 1421.6e6),                      # +297 to -253 km/s
         "baseline": [(1416.3e6, 1418.0e6)],              # +866 to +508 km/s
     },
-    # PlutoSDR: samp_rate 3.5e6 AND freq 1421e6 -> 1419.25-1422.75 MHz.
-    # Both changes are in the lesson and both matter - at the default
-    # 1419 MHz a 3.5 MHz band stops at 1420.75 MHz, leaving little blue-side room.
-    # There is no room for a red-side baseline (1419.25-1419.5 is band edge),
-    # so the continuum is fitted on the blue side only and extrapolated
-    # across the line.
+    # PlutoSDR: samp_rate 3.5e6 and freq 1421e6 -> 1419.25-1422.75 MHz.
+    # The lesson sets both. At the default 1419 MHz a 3.5 MHz band stops at
+    # 1420.75 MHz, leaving little room on the blue side.
+    # The red side has no room for a baseline (1419.25-1419.5 is band edge),
+    # so the continuum is fitted on the blue side and extrapolated across
+    # the line.
     "pluto": {
         "band": (1419.25e6, 1422.75e6),
         "hi": (1419.5e6, 1421.8e6),                      # +191 to -295 km/s
         "baseline": [(1421.95e6, 1422.55e6)],            # -326 to -452 km/s
     },
-    # RTL-SDR: samp_rate 2.4e6 AND freq 1420.5e6 -> 1419.3-1421.7 MHz.
+    # RTL-SDR: samp_rate 2.4e6 and freq 1420.5e6 -> 1419.3-1421.7 MHz.
     #
-    # The freq change is not optional, and until August 2026 the lesson page
-    # did not mention it. Left at the flowgraph's default 1419 MHz, a 2.4 MHz
-    # band runs 1417.8-1420.2 MHz and the 1420.4058 MHz line sits 0.2 MHz
-    # outside it: the radio records no hydrogen at all. If your older RTL-SDR
-    # files map to nothing, check freq_start in the file - that is why.
+    # Both settings are required; the lesson page gave only samp_rate until
+    # August 2026. At the default freq of 1419 MHz a 2.4 MHz band runs
+    # 1417.8-1420.2 MHz, and the 1420.4058 MHz line is 0.2 MHz outside it,
+    # so the file contains no hydrogen. If an RTL-SDR file maps to nothing,
+    # check its freq_start.
     #
-    # Even tuned correctly this one is tight. The whole band is only
-    # +-230 km/s, so:
+    # The band is only +-230 km/s even when tuned correctly:
     #  - the line is clipped at both ends;
-    #  - there is NO part of the band guaranteed free of Galactic
-    #    hydrogen, so the baseline strips below are the least-bad
-    #    choice rather than a clean one. Faint high-velocity emission
-    #    can end up subtracted along with the continuum.
-    #  - the radio is tuned only 0.1 MHz above the line, so its
-    #    centre-of-band spurious tone lands at -20 km/s, right on the
-    #    hydrogen. The script masks it (see dc_freq below), but
-    #    retuning the flowgraph a MHz away would be better.
-    # Maps from an RTL-SDR are fine for seeing where the Milky Way is.
-    # Treat the numbers as indicative.
+    #  - no part of the band is guaranteed free of Galactic hydrogen, so the
+    #    baseline strips below are the best available. Faint high-velocity
+    #    emission can be subtracted with the continuum;
+    #  - the radio is tuned 0.1 MHz above the line, so its band-centre
+    #    spurious tone lands at -20 km/s, on the hydrogen. The script masks
+    #    it (see dc_freq below). Retuning the flowgraph by about 1 MHz would
+    #    avoid it.
+    # RTL-SDR maps show where the Milky Way is. Treat the numbers as
+    # indicative.
     "rtlsdr": {
         "band": (1419.3e6, 1421.7e6),
         "hi": (1419.6e6, 1421.4e6),                      # +170 to -210 km/s
@@ -104,37 +96,34 @@ SDR_WINDOWS = {
     },
 }
 
-# Rest frequency of the 21 cm line. Everything velocity-related is measured
-# from here.
+# Rest frequency of the 21 cm line. Velocities are measured from here.
 H1_REST_HZ = 1420.40575177e6
 C_KMS = 299792.458
 
-# How much of the band centre to blank, either side, in Hz.
+# Half-width in Hz of the strip blanked at the band centre.
 #
-# These radios put a spurious tone at the centre of the band - the LO leaking
-# into a zero-IF receiver. It is at the tuning frequency wherever you tune, so
-# the script computes its position from each file rather than hardcoding one.
+# These radios have a spurious tone at the band centre from LO leakage in a
+# zero-IF receiver. It follows the tuning frequency, so the script computes
+# its position from each file.
 #
-# The width below is inherited: the original script blanked a fixed
-# 1419.98-1420.1 MHz, 120 kHz wide, and this keeps that width while fixing
-# where it is centred. It is generous. The artefact itself is essentially one
-# FFT bin - 586 Hz on an RTL-SDR at 2.4 MHz with vec_length 4096 - so 120 kHz
-# is about two hundred times wider than what it removes.
+# The width comes from the original script, which blanked a fixed
+# 1419.98-1420.1 MHz (120 kHz). The tone itself is about one FFT bin, 586 Hz
+# on an RTL-SDR at 2.4 MHz with vec_length 4096, so 120 kHz is about two
+# hundred times wider than needed.
 #
-# That does not matter on a radio with band to spare. It matters a lot on an
-# RTL-SDR, because the blanked strip lands next to the line. One identical
-# synthetic 20 K line, analytic answer 1587.2 K km/s, through this script:
+# On radios with wide bands this has no effect. On an RTL-SDR the blanked
+# strip lands next to the line. A synthetic 20 K line, analytic integral
+# 1587.2 K km/s, gives:
 #
 #     tuning        band recorded        reported     error
-#     1420.4 MHz    1419.2-1421.6 MHz     1093.7      -31%   (line dead centre)
-#     1420.5 MHz    1419.3-1421.7 MHz     1177.6      -26%   (what the lesson says)
+#     1420.4 MHz    1419.2-1421.6 MHz     1093.7      -31%   (line at centre)
+#     1420.5 MHz    1419.3-1421.7 MHz     1177.6      -26%   (lesson setting)
 #     1420.8 MHz    1419.6-1422.0 MHz     1568.6      -1.2%
 #
-# So an RTL-SDR map is currently about a quarter low, and there are two ways
-# to fix it: retune the flowgraph to 1420.8 MHz, or narrow this constant. A
-# few thousand Hz would be physically ample. Neither has been checked against
-# a real observation, which is the only reason the default has not moved -
-# changing it changes every RTL-SDR number the lab has.
+# RTL-SDR maps therefore read about a quarter low. Retuning the flowgraph to
+# 1420.8 MHz or narrowing this constant (a few kHz would be enough) would fix
+# it. Neither has been checked against a real observation, and changing the
+# constant changes every RTL-SDR result, so the default stays at 60 kHz.
 DC_MASK_HALFWIDTH_HZ = 6.0e4
 
 
@@ -143,16 +132,15 @@ POINTING_HELP = (
     "aimed. Write it as azimuth then elevation in degrees, for example:\n"
     "    A180E40      (azimuth 180, elevation 40)\n"
     "    180,40       also accepted\n"
-    "The block ships with 'AZ,EL' in that box. Replace it before you observe -\n"
-    "it is a placeholder, not a value, and a file saved with it cannot be mapped."
+    "The block ships with the placeholder 'AZ,EL' in that box. Replace it before\n"
+    "you observe. A file saved with the placeholder cannot be mapped."
 )
 
 _NUM = r"(-?\d+(?:\.\d+)?)"
 _SEP = r"[\s,;/°]*"
 # Azimuth first: A / Az / azimuth, then E / El / elevation. The lookbehind
-# stops the 'a' inside ordinary words ("Data", "Path", "Antenna") from being
-# read as an azimuth marker - that mistake returned (5, 40) for
-# "Data 5 A180E40" in an earlier version of this parser.
+# keeps the 'a' at the end of words such as "Data", "Path" and "Antenna"
+# from being read as an azimuth marker ("Data 5 A180E40" must not give 5, 40).
 _AZ_EL = re.compile(
     r"(?<![A-Za-z])A(?:Z(?:IMUTH)?)?\s*[:=]?\s*" + _NUM + _SEP +
     r"E(?:L(?:EVATION)?)?\s*[:=]?\s*" + _NUM, re.I)
@@ -163,22 +151,21 @@ _EL_AZ = re.compile(
 
 
 def parse_pointing(pointing):
-    """Read an azimuth and elevation in degrees out of the sink's pointing string.
+    """Read an azimuth and elevation in degrees from the sink's pointing string.
 
-    Returns (azimuth, elevation) in degrees, or None if the string cannot be
-    read UNAMBIGUOUSLY. Returning None for a doubtful string is deliberate:
-    a skipped file gets noticed, a sample quietly placed at the wrong spot on
-    the map does not.
+    Returns (azimuth, elevation) in degrees, or None if the string is
+    ambiguous. A skipped file is reported; a sample placed at the wrong spot
+    on the map would go unnoticed.
 
     Accepted: 'A180E40', 'A180E40.', 'Az180 El40', 'AZ 180 EL 40',
     'azimuth=180, elevation=40', 'El40 Az180', 'ALT 40 AZ 180', and a bare
-    '180,40' (read as azimuth, elevation). Labels before the pointing are fine
-    as long as they contain no digits that could be confused with it.
+    '180,40' (read as azimuth, elevation). A label before the pointing is
+    allowed if it has no digits that could be confused with it.
 
-    Rejected, on purpose: the block's 'AZ,EL' placeholder; strings with no
-    numbers; strings with extra numbers and no AZ/EL markers ('scan 3: 180,40'
-    - is that azimuth 3 or 180?); and anything whose azimuth is outside
-    0..360 or elevation outside -90..90.
+    Rejected: the block's 'AZ,EL' placeholder; strings with no numbers;
+    strings with extra numbers and no AZ/EL markers ('scan 3: 180,40' could
+    be azimuth 3 or 180); and any azimuth outside 0..360 or elevation outside
+    -90..90.
     """
     if pointing is None:
         return None
@@ -193,9 +180,8 @@ def parse_pointing(pointing):
             el, az = float(m.group(1)), float(m.group(2))
         else:
             nums = re.findall(r"-?\d+(?:\.\d+)?", s)
-            # Only trust bare numbers when there are exactly two of them -
-            # with a third number in the string there is no way to know which
-            # two are the pointing.
+            # Use bare numbers only when there are exactly two. With a third
+            # number there is no way to know which two are the pointing.
             if len(nums) != 2:
                 return None
             az, el = float(nums[0]), float(nums[1])
@@ -244,7 +230,7 @@ if __name__ == '__main__':
     parser.add_argument('-t', '--tsys', action='store', type=str, default=None, help="csv file with temperature solution")
     parser.add_argument('-s', '--sdr', action='store', type=str, default=SDR,
                         choices=sorted(SDR_WINDOWS),
-                        help="which radio recorded the data - sets the frequency "
+                        help="radio that recorded the data; sets the frequency "
                              "windows. Defaults to the SDR setting near the top of "
                              "this file (currently %r)." % SDR)
     args = parser.parse_args()
@@ -285,12 +271,10 @@ if __name__ == '__main__':
         spec = hf['spectrum']
         times = hf['timestamp']
 
-        # ---- is the hydrogen line even in this file? -------------------
-        # A radio can only see what it recorded. The commonest way to get an
-        # empty map is not a bug in this script but a flowgraph left tuned
-        # where the line is outside the band - the published RTL-SDR
-        # procedure did exactly that for years. Say so, in MHz, rather than
-        # integrating a stretch of empty sky and calling it hydrogen.
+        # ---- check that the hydrogen line is in this file's band ----------
+        # A flowgraph tuned with the line outside its band gives an empty map.
+        # The published RTL-SDR procedure produced such files for years.
+        # Report the band and skip the file instead of integrating empty sky.
         try:
             f0 = float(hf.attrs['freq_start'])
             df = float(hf.attrs['freq_step'])
@@ -305,36 +289,33 @@ if __name__ == '__main__':
                 vhi = (H1_REST_HZ - flo)/H1_REST_HZ*C_KMS
                 print("  This file covers %.3f - %.3f MHz, which is %+.0f to "
                       "%+.0f km/s." % (flo/1e6, fhi/1e6, vlo, vhi))
-                print("  The 21 cm line is at %.5f MHz (0 km/s) and that is "
-                      "OUTSIDE the band," % (H1_REST_HZ/1e6))
-                print("  so the recording is missing the line itself and "
-                      "everything on the")
-                print("  other side of it. Nothing useful can be mapped from "
-                      "it.")
+                print("  The 21 cm line is at %.5f MHz (0 km/s), outside the band,"
+                      % (H1_REST_HZ/1e6))
+                print("  so the recording does not contain the line and nothing "
+                      "can be mapped from it.")
                 print("  Check freq and samp_rate in the flowgraph against")
-                print("  rail.wvu.edu/dspira/Spectrometer_sourceblock_settings")
-                print("  - an RTL-SDR needs BOTH samp_rate 2.4e6 and freq "
-                      "1420.5e6. Set only")
-                print("  the sample rate and you get exactly this band.")
+                print("  rail.wvu.edu/dspira/Spectrometer_sourceblock_settings.")
+                print("  An RTL-SDR needs both samp_rate 2.4e6 and freq 1420.5e6.")
+                print("  Setting only the sample rate gives this band.")
                 print("  Skipping.")
                 hf.close()
                 continue
-            # Right line, wrong preset: warn once per distinct band.
+            # Line in band but the preset may not match: warn once per band.
             blo, bhi = win['band']
             if key not in checked_band:
                 checked_band.add(key)
                 if abs(flo - blo) > 0.5e6 or abs(fhi - bhi) > 0.5e6:
                     print("  NOTE: this file covers %.3f - %.3f MHz, but the "
                           "--sdr %s windows" % (flo/1e6, fhi/1e6, args.sdr))
-                    print("  were written for %.3f - %.3f MHz. The line is in "
-                          "band so the map will" % (blo/1e6, bhi/1e6))
-                    print("  still build, but check you picked the right radio.")
+                    print("  are for %.3f - %.3f MHz. The line is in band, so "
+                          "the map will" % (blo/1e6, bhi/1e6))
+                    print("  build. Check that --sdr matches the radio.")
 
         pointing = str(hf.attrs['pointing'])
         print(pointing)
         parsed = parse_pointing(pointing)
         if parsed is None:
-            print("  Could not read a pointing from %r - skipping this file." % pointing)
+            print("  Could not read a pointing from %r. Skipping this file." % pointing)
             print("  " + POINTING_HELP.replace("\n", "\n  "))
             continue
         az_deg, el_deg = parsed
@@ -342,20 +323,17 @@ if __name__ == '__main__':
         Az = az_deg*np.pi/180.0
         El = el_deg*np.pi/180.0
         ## choose 30s integrations
-        # The sink stores timestamps as an (n, 1) dataset, so flatten before
-        # doing arithmetic. NumPy 1.25 deprecated int() on a one-element array
-        # and NumPy 2 made it an error, which is why this used to work and
-        # then stopped.
+        # The sink stores timestamps as an (n, 1) dataset. Flatten it, since
+        # NumPy 2 rejects int() on a one-element array.
         #
-        # Do NOT infer the cadence from times[1] - times[0]: the sink writes
-        # ONE timestamp per work() call and repeats it for every vector that
-        # call delivered, so the first difference is often exactly zero. The
-        # span divided by the sample count is immune to that.
+        # The sink writes one timestamp per work() call and repeats it for
+        # every vector in that call, so times[1] - times[0] is often zero.
+        # Take the cadence from the full span divided by the sample count.
         times = np.asarray(times).reshape(-1)
         ntotal = times.shape[0]
         if ntotal < 2 or times[-1] <= times[0]:
-            print("  %s has only one distinct timestamp - cannot tell the" % f)
-            print("  cadence, so it cannot be averaged into 30 s steps. Skipping.")
+            print("  %s has only one distinct timestamp, so its cadence is unknown" % f)
+            print("  and it cannot be averaged into 30 s steps. Skipping.")
             continue
         deltat = float(times[-1] - times[0]) / (ntotal - 1)
         nstep = max(1, int(round(30.0/deltat)))
@@ -371,13 +349,11 @@ if __name__ == '__main__':
             #### Apply cal here ####
             s = s/gain - tsys
             #### mask the SDR's DC spike ####
-            # The spurious tone these SDRs put in every spectrum sits at the
-            # CENTRE of the band, wherever the radio is tuned - so compute it
-            # from the file instead of hardcoding a frequency. (The previous
-            # hardcoded 1419.98-1420.1 MHz mask assumed one particular tuning;
-            # with the shipped flowgraph, tuned to 1419 MHz, it missed the
-            # spike entirely, and with a radio tuned to the line it would have
-            # let the spike be integrated as hydrogen.)
+            # The spurious tone sits at the band centre wherever the radio is
+            # tuned, so its position comes from the file. A fixed
+            # 1419.98-1420.1 MHz mask misses it with the shipped flowgraph
+            # (tuned to 1419 MHz) and, with the radio tuned to the line, would
+            # leave the tone in the hydrogen integral.
             dc_freq = fstart + (flength * fstep) / 2.0
             rfimask = ((freq > dc_freq - DC_MASK_HALFWIDTH_HZ) &
                        (freq < dc_freq + DC_MASK_HALFWIDTH_HZ))
@@ -404,16 +380,13 @@ if __name__ == '__main__':
                 print("  band (%.3f - %.3f MHz). Wrong --sdr setting? Skipping."
                       % (freq[0]/1e6, freq[-1]/1e6))
                 break
-            # Integrate over VELOCITY, not channels. Summing channels made
-            # the answer depend on how finely the radio slices the band:
-            # the same 20 K test line read 308 at vec_length 2048, 616 at
-            # 4096 and 1232 at 8192 - exactly proportional to the channel
-            # count - and an RTL-SDR read 4.2x an Airspy for identical
-            # sky. Multiplying by the channel width in km/s makes it a
-            # Riemann sum of T dv: the same sky gives the same number on
-            # every radio and every vec_length, and calibrated data comes
-            # out in K km/s, the standard integrated-intensity unit (the
-            # one the LightWork memo maps use).
+            # Integrate over velocity: multiplying by the channel width in km/s
+            # makes this a Riemann sum of T dv. The same sky gives the same
+            # number for every radio and vec_length, and calibrated data is in
+            # K km/s, the standard integrated-intensity unit (also used by the
+            # LightWork memo maps). A plain channel sum scales with the channel
+            # count: a 20 K test line gave 308, 616 and 1232 at vec_length
+            # 2048, 4096 and 8192, and an RTL-SDR read 4.2 times an Airspy.
             dv_kms = (fstep / H1_REST_HZ) * C_KMS
             intH1 = s[galmask].sum() * dv_kms
             print("integrated power",intH1)
@@ -442,9 +415,8 @@ if __name__ == '__main__':
     if hitmap.sum() == 0:
         print("")
         print("No usable data: every file was skipped or empty, so there is")
-        print("nothing to map. NOT writing h1map_drift.csv / hitmap_drift.csv -")
-        print("an all-zero map looks exactly like an unobserved sky, and that")
-        print("is a bad thing to discover three weeks into a drift scan.")
+        print("nothing to map. Not writing h1map_drift.csv or hitmap_drift.csv,")
+        print("because an all-zero map looks the same as unobserved sky.")
         sys.exit(1)
 
     np.savetxt(("h1map_drift.csv"), h1map, delimiter="," )

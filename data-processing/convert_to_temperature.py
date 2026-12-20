@@ -4,9 +4,9 @@ import pylab
 import argparse
 import numpy as np
 
-# Reference temperatures for the Y-factor calibration. The ground is assumed
-# to be a 300 K blackbody, empty sky 10 K. Change BOTH here if you change
-# either - they each appear in two formulas below via these names.
+# Reference temperatures for the Y-factor calibration: the ground is taken
+# as a 300 K blackbody and empty sky as 10 K. Both formulas below use these
+# names, so set them here only.
 T_HOT = 300.0    # ground, kelvin
 T_COLD = 10.0    # empty sky, kelvin
 
@@ -27,13 +27,13 @@ if __name__ == '__main__':
     hot = np.mean(fgd['spectrum'][:,:],axis=0)
     Y = hot/cold #in linear ratio.  otherwise:Y = 10**((hot-cold)/10.0)
     # Channels where hot and cold are nearly equal (dead channels, band
-    # edges) make Y ~ 1 and the formula below blow up. Warn about them.
+    # edges) give Y ~ 1, where the formula below diverges. Warn about them.
     flat = np.abs(Y - 1.0) < 1e-3
     if flat.any():
         print("WARNING: %d of %d channels have hot ~ cold (dead channel or"
               % (int(flat.sum()), Y.shape[0]))
-        print("band edge). Their Tsys/gain values are meaningless - expect")
-        print("spikes there, and treat those channels as bad downstream.")
+        print("band edge). Their Tsys and gain values are meaningless and will")
+        print("show as spikes. Treat those channels as bad in later steps.")
     T_sys = (T_HOT - Y*T_COLD)/(Y-1)
     gain = cold/(T_COLD + T_sys)
     fstart = fgal.attrs['freq_start']
