@@ -28,7 +28,7 @@ sample indexing in a simpler setting. They are separate from the installed block
 ## Existing flowgraphs
 
 The GRC block identifiers still begin with `radio_astro_` so saved flowgraphs
-can open without an identifier conversion. The blocks now appear under **DSPIRA**
+can open without an identifier conversion. The blocks appear under **DSPIRA**
 and generate imports from `gnuradio.dspira`. The research package does not
 install these block definitions or implementations.
 
@@ -46,7 +46,7 @@ A custom installation prefix must be on that interpreter's `PYTHONPATH`.
 [Radio research software](https://github.com/WVURAIL/radio-research-software)
 contains the separate NSF Integrate/Detect applications, research blocks, and
 transient experiments. It is not part of the DSPIRA installation.
-Some historical research bench examples use the HDF5 recorder now owned here.
+Some historical research bench examples use the HDF5 recorder maintained here.
 Those examples can use this installed block without duplicating its implementation.
 
 ## File names and compatibility
