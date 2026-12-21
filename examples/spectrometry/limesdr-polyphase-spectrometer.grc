@@ -113,7 +113,7 @@
     </param>
     <param>
       <key>value</key>
-      <value>sinc*np.hamming(4*vec_length)</value>
+      <value>sinc_window*np.hamming(4*vec_length)</value>
     </param>
   </block>
   <block>
@@ -298,7 +298,7 @@
     </param>
     <param>
       <key>id</key>
-      <value>sinc</value>
+      <value>sinc_window</value>
     </param>
     <param>
       <key>value</key>
@@ -363,7 +363,7 @@
     <key>variable</key>
     <param>
       <key>comment</key>
-      <value></value>
+      <value>Set this before starting. It cannot change while the program runs.</value>
     </param>
     <param>
       <key>_enabled</key>

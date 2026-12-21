@@ -131,7 +131,7 @@ blocks:
   id: variable
   parameters:
     comment: ''
-    value: sinc*np.hamming(4*vec_length)
+    value: sinc_window*np.hamming(4*vec_length)
   states:
     bus_sink: false
     bus_source: false
@@ -398,7 +398,7 @@ blocks:
     coordinate: [688, 764.0]
     rotation: 0
     state: true
-- name: sinc
+- name: sinc_window
   id: variable
   parameters:
     comment: ''
@@ -454,7 +454,7 @@ blocks:
 - name: vec_length
   id: variable
   parameters:
-    comment: ''
+    comment: Set this before starting. It cannot change while the program runs.
     value: '4096'
   states:
     bus_sink: false
