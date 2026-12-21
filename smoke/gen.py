@@ -22,6 +22,10 @@ for f in sorted(glob.glob('smoke/graphs/*.grc')):
         assert old['name'] == new.name
         lost += ['%s.%s=%s' % (old['id'], k, v) for k, v in old['parameters'].items()
                  if v and new.enabled and k not in new.params and k != 'bus_conns']
+    kept = {(c.source_block.name, c.sink_block.name, c.source_port.key, c.sink_port.key) for c in fg.connections}
+    for c in data['connections']:
+        if (c[0], c[2], c[1], c[3]) not in kept:
+            print('G|%s|connection not kept: %s' % (n, list(c)))
     print('G|%s|valid=%s|connections=%d/%d|lost=%s' % (n, fg.is_valid(), len(fg.connections), len(data['connections']), '; '.join(lost)))
     out = '/tmp/g/' + n
     os.makedirs(out)

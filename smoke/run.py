@@ -86,7 +86,7 @@ def logged(label, real, n_in, n_out, size):
             if w.startswith("set_") and w in vars(b):
                 delattr(b, w)
         for w in allowed:
-            if w.startswith("set_") and "affinity" not in w and "buffer" not in w:
+            if w == "calibrate" or w.startswith("set_") and "affinity" not in w and "buffer" not in w:
                 setattr(b, w, lambda *x, _w=w, **y: print("SIM", label, _w, *x, flush=True))
         return b
     return make
