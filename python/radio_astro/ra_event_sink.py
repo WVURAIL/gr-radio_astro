@@ -131,7 +131,7 @@ class ra_event_sink(gr.sync_block):
         """
         frequencyHz = float(frequencyHz)
         if frequencyHz < 10000.:
-            print("Invalid Frequency: %12.3f (Hz)" % (self.freqeuncyHz))
+            print("Invalid Frequency: %12.3f (Hz)" % (frequencyHz))
             frequencyHz + 2.5e6
             
         self.frequencyHz = frequencyHz
