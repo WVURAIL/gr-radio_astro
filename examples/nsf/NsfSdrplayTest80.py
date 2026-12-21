@@ -10,7 +10,7 @@
 # Description: Astronomy with 8.0 MHz SDRPlay RSP 1A
 # GNU Radio version: 3.10.0.0-rc1
 
-from distutils.version import StrictVersion
+from packaging.version import Version as StrictVersion
 
 if __name__ == '__main__':
     import ctypes
