@@ -1,0 +1,16 @@
+name: Check changed flowgraphs
+on: { push: { branches: [tmp-check-flowgraphs] } }
+permissions: { contents: read }
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          sudo apt-get update -q > /dev/null
+          sudo apt-get install -y -q --no-install-recommends gnuradio gnuradio-dev gr-osmosdr gr-limesdr cmake g++ python3-yaml python3-lxml python3-mako python3-h5py python3-matplotlib python3-ephem python3-pyqt5 python3-pyqt5.sip python3-pyqtgraph python3-packaging python3-scipy > /dev/null
+          cmake -S . -B build -DPYTHON_EXECUTABLE=/usr/bin/python3 > /dev/null && cmake --build build > /dev/null && sudo cmake --install build > /dev/null
+          export GRC_BLOCKS_PATH=$PWD/grc
+          python3 smoke/gen.py 2>&1 | grep -aE "^G\||Traceback|Error"
+          bash smoke/all.sh
