@@ -32,7 +32,7 @@ from gnuradio.qtgui import Range, RangeWidget
 from optparse import OptionParser
 import configparser
 from gnuradio import radio_astro
-import sdrplay
+from gnuradio import sdrplay3
 import sip
 import sys
 from gnuradio import qtgui
@@ -118,7 +118,7 @@ class NsfDetect90(gr.top_block, Qt.QWidget):
         self._Gain1s_config = configparser.ConfigParser()
         self._Gain1s_config.read(ConfigFile)
         try: Gain1s = self._Gain1s_config.getfloat('main', 'gain1')
-        except: Gain1s = 49.
+        except: Gain1s = 0.
         self.Gain1s = Gain1s
         self.Frequency = Frequency = Frequencys
         self._Elevation_save_config = configparser.ConfigParser()
@@ -364,10 +364,29 @@ class NsfDetect90(gr.top_block, Qt.QWidget):
             self.top_grid_layout.setRowStretch(r, 1)
         for c in range(6, 8):
             self.top_grid_layout.setColumnStretch(c, 1)
-        self.sdrplay_rsp1a_source_0 = sdrplay.rsp1a_source(int(Frequency), 8000, False, int(IF_attn), DcOffsetMode, IQMode,
-                bool(DebugOn), 0, 1, int(Bandwidth), BroadcastNotch, DabNotch, int(Gain1), bool(BiasOn),
-                '0')
-
+        self.sdrplay3_rsp1a_0 = sdrplay3.rsp1a(
+            '',
+            stream_args=sdrplay3.stream_args(
+                output_type='fc32',
+                channels_size=1
+            ),
+        )
+        self.sdrplay3_rsp1a_0.set_sample_rate(Bandwidth)
+        self.sdrplay3_rsp1a_0.set_center_freq(Frequency)
+        self.sdrplay3_rsp1a_0.set_bandwidth(8000e3)
+        self.sdrplay3_rsp1a_0.set_gain_mode(False)
+        self.sdrplay3_rsp1a_0.set_gain(-IF_attn, 'IF')
+        self.sdrplay3_rsp1a_0.set_gain(Gain1, 'LNAstate')
+        self.sdrplay3_rsp1a_0.set_freq_corr(0)
+        self.sdrplay3_rsp1a_0.set_dc_offset_mode(bool(DcOffsetMode))
+        self.sdrplay3_rsp1a_0.set_iq_balance_mode(bool(IQMode))
+        self.sdrplay3_rsp1a_0.set_agc_setpoint(-30)
+        self.sdrplay3_rsp1a_0.set_rf_notch_filter(bool(BroadcastNotch))
+        self.sdrplay3_rsp1a_0.set_dab_notch_filter(bool(DabNotch))
+        self.sdrplay3_rsp1a_0.set_biasT(bool(BiasOn))
+        self.sdrplay3_rsp1a_0.set_debug_mode(bool(DebugOn))
+        self.sdrplay3_rsp1a_0.set_sample_sequence_gaps_check(True)
+        self.sdrplay3_rsp1a_0.set_show_gain_changes(True)
         self.radio_astro_ra_event_sink_0 = radio_astro.ra_event_sink(ObsName+"Event.not", fftsize, Frequency, Bandwidth, EventMode, 'Event Detection', 'Observer', Telescope, Device, float(Gain1), Azimuth, Elevation)
         self.radio_astro_ra_event_log_0 = radio_astro.ra_event_log('', 'Event Detection', fftsize, Bandwidth)
         self.radio_astro_detect_0 = radio_astro.detect(fftsize, nsigma, Frequency, Bandwidth, fftsize/Bandwidth, 2)
@@ -511,8 +530,8 @@ class NsfDetect90(gr.top_block, Qt.QWidget):
         self.connect((self.radio_astro_detect_0, 0), (self.blocks_vector_to_stream_0, 0))
         self.connect((self.radio_astro_detect_0, 0), (self.radio_astro_ra_event_log_0, 0))
         self.connect((self.radio_astro_detect_0, 0), (self.radio_astro_ra_event_sink_0, 0))
-        self.connect((self.sdrplay_rsp1a_source_0, 0), (self.blocks_complex_to_float_0, 0))
-        self.connect((self.sdrplay_rsp1a_source_0, 0), (self.blocks_stream_to_vector_0_0_0, 0))
+        self.connect((self.sdrplay3_rsp1a_0, 0), (self.blocks_complex_to_float_0, 0))
+        self.connect((self.sdrplay3_rsp1a_0, 0), (self.blocks_stream_to_vector_0_0_0, 0))
 
     def closeEvent(self, event):
         self.settings = Qt.QSettings("GNU Radio", "NsfDetect90")
@@ -711,7 +730,7 @@ class NsfDetect90(gr.top_block, Qt.QWidget):
     def set_Frequency(self, Frequency):
         self.Frequency = Frequency
         Qt.QMetaObject.invokeMethod(self._Frequency_line_edit, "setText", Qt.Q_ARG("QString", eng_notation.num_to_str(self.Frequency)))
-        self.sdrplay_rsp1a_source_0.set_rf_freq(int(self.Frequency))
+        self.sdrplay3_rsp1a_0.set_center_freq(self.Frequency)
         self.radio_astro_ra_event_sink_0.set_frequency( self.Frequency)
         self.radio_astro_detect_0.set_freq( self.Frequency)
         self.set_numin((self.Frequency - (self.Bandwidth/2.)))
@@ -769,6 +788,7 @@ class NsfDetect90(gr.top_block, Qt.QWidget):
 
     def set_Bandwidth(self, Bandwidth):
         self.Bandwidth = Bandwidth
+        self.sdrplay3_rsp1a_0.set_sample_rate(self.Bandwidth)
         Qt.QMetaObject.invokeMethod(self._Bandwidth_line_edit, "setText", Qt.Q_ARG("QString", eng_notation.num_to_str(self.Bandwidth)))
         self.radio_astro_ra_event_sink_0.set_sample_rate( self.Bandwidth)
         self.radio_astro_ra_event_log_0.set_sample_rate( self.Bandwidth)
@@ -863,6 +883,7 @@ class NsfDetect90(gr.top_block, Qt.QWidget):
 
     def set_IQMode(self, IQMode):
         self.IQMode = IQMode
+        self.sdrplay3_rsp1a_0.set_iq_balance_mode(bool(self.IQMode))
         self._IQMode_callback(self.IQMode)
         self._IQMode_save_config = configparser.ConfigParser()
         self._IQMode_save_config.read(self.ConfigFile)
@@ -877,7 +898,7 @@ class NsfDetect90(gr.top_block, Qt.QWidget):
     def set_IF_attn(self, IF_attn):
         self.IF_attn = IF_attn
         Qt.QMetaObject.invokeMethod(self._IF_attn_line_edit, "setText", Qt.Q_ARG("QString", eng_notation.num_to_str(self.IF_attn)))
-        self.sdrplay_rsp1a_source_0.set_if_atten_db(int(self.IF_attn))
+        self.sdrplay3_rsp1a_0.set_gain(-self.IF_attn, 'IF')
         self._IF_attn_save_config = configparser.ConfigParser()
         self._IF_attn_save_config.read(self.ConfigFile)
         if not self._IF_attn_save_config.has_section('main'):
@@ -903,7 +924,7 @@ class NsfDetect90(gr.top_block, Qt.QWidget):
     def set_Gain1(self, Gain1):
         self.Gain1 = Gain1
         Qt.QMetaObject.invokeMethod(self._Gain1_line_edit, "setText", Qt.Q_ARG("QString", eng_notation.num_to_str(self.Gain1)))
-        self.sdrplay_rsp1a_source_0.set_lna_atten_step(int(self.Gain1))
+        self.sdrplay3_rsp1a_0.set_gain(self.Gain1, 'LNAstate')
         self.radio_astro_ra_event_sink_0.set_gain1( float(self.Gain1))
         self._Gain1s_config = configparser.ConfigParser()
         self._Gain1s_config.read(self.ConfigFile)
@@ -953,6 +974,7 @@ class NsfDetect90(gr.top_block, Qt.QWidget):
 
     def set_DebugOn(self, DebugOn):
         self.DebugOn = DebugOn
+        self.sdrplay3_rsp1a_0.set_debug_mode(bool(self.DebugOn))
         self._DebugOn_callback(self.DebugOn)
         self._DebugOn_save_config = configparser.ConfigParser()
         self._DebugOn_save_config.read(self.ConfigFile)
@@ -966,6 +988,7 @@ class NsfDetect90(gr.top_block, Qt.QWidget):
 
     def set_DcOffsetMode(self, DcOffsetMode):
         self.DcOffsetMode = DcOffsetMode
+        self.sdrplay3_rsp1a_0.set_dc_offset_mode(bool(self.DcOffsetMode))
         self._DcOffsetMode_callback(self.DcOffsetMode)
         self._DcOffsetMode_save_config = configparser.ConfigParser()
         self._DcOffsetMode_save_config.read(self.ConfigFile)
@@ -979,6 +1002,7 @@ class NsfDetect90(gr.top_block, Qt.QWidget):
 
     def set_DabNotch(self, DabNotch):
         self.DabNotch = DabNotch
+        self.sdrplay3_rsp1a_0.set_dab_notch_filter(bool(self.DabNotch))
         self._DabNotch_callback(self.DabNotch)
         self._DabNotch_save_config = configparser.ConfigParser()
         self._DabNotch_save_config.read(self.ConfigFile)
@@ -992,6 +1016,7 @@ class NsfDetect90(gr.top_block, Qt.QWidget):
 
     def set_BroadcastNotch(self, BroadcastNotch):
         self.BroadcastNotch = BroadcastNotch
+        self.sdrplay3_rsp1a_0.set_rf_notch_filter(bool(self.BroadcastNotch))
         self._BroadcastNotch_callback(self.BroadcastNotch)
         self._BroadcastNotch_save_config = configparser.ConfigParser()
         self._BroadcastNotch_save_config.read(self.ConfigFile)
@@ -1006,7 +1031,7 @@ class NsfDetect90(gr.top_block, Qt.QWidget):
     def set_BiasOn(self, BiasOn):
         self.BiasOn = BiasOn
         self._BiasOn_callback(self.BiasOn)
-        self.sdrplay_rsp1a_source_0.set_biasT(bool(self.BiasOn))
+        self.sdrplay3_rsp1a_0.set_biasT(bool(self.BiasOn))
         self._BiasOn_save_config = configparser.ConfigParser()
         self._BiasOn_save_config.read(self.ConfigFile)
         if not self._BiasOn_save_config.has_section('main'):
