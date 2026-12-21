@@ -1538,10 +1538,6 @@
       <value>True</value>
     </param>
     <param>
-      <key>auto_filter</key>
-      <value>True</value>
-    </param>
-    <param>
       <key>filter</key>
       <value></value>
     </param>
@@ -1554,8 +1550,8 @@
       <value>0</value>
     </param>
     <param>
-      <key>gain</key>
-      <value>"manual"</value>
+      <key>gain1</key>
+      <value>'manual'</value>
     </param>
     <param>
       <key>id</key>
@@ -1566,7 +1562,7 @@
       <value>int(freq)</value>
     </param>
     <param>
-      <key>manual_gain</key>
+      <key>manual_gain1</key>
       <value>64.0</value>
     </param>
     <param>

@@ -65,4 +65,6 @@ The XML examples retain their author and license information and import into GNU
 The lesson audit corrected window constants, FFT sizes, integer decimation, and HDF5 input types.
 The FM receivers convert 2.5 MHz to 250 kHz, then 240 kHz, then 48 kHz audio.
 The Pluto example uses GNU Radio's included IIO source at 1421 MHz with a 3.5 MHz sample rate.
+Its gain is fixed at 64 dB.
+The LimeSDR demonstration uses the first LimeSDR found.
 Spectrometer examples use `DSPIRA_OUTPUT_DIR` for output. Their HDF5 pointing field must be filled in before observing.
