@@ -8,7 +8,7 @@
 # Generated: Thu Jun 18 13:38:14 2020
 ##################################################
 
-from distutils.version import StrictVersion
+from packaging.version import Version as StrictVersion
 
 if __name__ == '__main__':
     import ctypes
@@ -18,7 +18,7 @@ if __name__ == '__main__':
             x11 = ctypes.cdll.LoadLibrary('libX11.so')
             x11.XInitThreads()
         except:
-            print "Warning: failed to XInitThreads()"
+            print("Warning: failed to XInitThreads()")
 
 from PyQt5 import Qt
 from PyQt5 import Qt, QtCore
@@ -32,8 +32,8 @@ from gnuradio.eng_option import eng_option
 from gnuradio.fft import window
 from gnuradio.filter import firdes
 from optparse import OptionParser
-import ConfigParser
-import radio_astro
+import configparser
+from gnuradio import radio_astro
 import sdrplay
 import sip
 import sys
@@ -72,97 +72,97 @@ class NsfIntegrate90(gr.top_block, Qt.QWidget):
         ##################################################
         self.ObsName = ObsName = "Integrate90"
         self.ConfigFile = ConfigFile = ObsName+".conf"
-        self._Frequencys_config = ConfigParser.ConfigParser()
+        self._Frequencys_config = configparser.ConfigParser()
         self._Frequencys_config.read(ConfigFile)
         try: Frequencys = self._Frequencys_config.getfloat('main', 'Frequency')
         except: Frequencys = 1420.4e6
         self.Frequencys = Frequencys
-        self._Bandwidths_config = ConfigParser.ConfigParser()
+        self._Bandwidths_config = configparser.ConfigParser()
         self._Bandwidths_config.read(ConfigFile)
         try: Bandwidths = self._Bandwidths_config.getfloat('main', 'bandwidth')
         except: Bandwidths = 9.e6
         self.Bandwidths = Bandwidths
-        self._fftsize_save_config = ConfigParser.ConfigParser()
+        self._fftsize_save_config = configparser.ConfigParser()
         self._fftsize_save_config.read(ConfigFile)
         try: fftsize_save = self._fftsize_save_config.getint('main', 'fftsize')
         except: fftsize_save = 1024
         self.fftsize_save = fftsize_save
         self.Frequency = Frequency = Frequencys
         self.Bandwidth = Bandwidth = Bandwidths
-        self._xaxis_save_config = ConfigParser.ConfigParser()
+        self._xaxis_save_config = configparser.ConfigParser()
         self._xaxis_save_config.read(ConfigFile)
         try: xaxis_save = self._xaxis_save_config.getint('main', 'Xaxis')
         except: xaxis_save = 0
         self.xaxis_save = xaxis_save
-        self._telescope_save_config = ConfigParser.ConfigParser()
+        self._telescope_save_config = configparser.ConfigParser()
         self._telescope_save_config.read(ConfigFile)
         try: telescope_save = self._telescope_save_config.get('main', 'telescope')
         except: telescope_save = 'Bubble Wrap Horn'
         self.telescope_save = telescope_save
-        self._observers_save_config = ConfigParser.ConfigParser()
+        self._observers_save_config = configparser.ConfigParser()
         self._observers_save_config.read(ConfigFile)
         try: observers_save = self._observers_save_config.get('main', 'observers')
         except: observers_save = 'Science Aficionado'
         self.observers_save = observers_save
         self.numin = numin = (Frequency - (Bandwidth/2.))
-        self._nAves_config = ConfigParser.ConfigParser()
+        self._nAves_config = configparser.ConfigParser()
         self._nAves_config.read(ConfigFile)
         try: nAves = self._nAves_config.getint('main', 'nave')
         except: nAves = 20
         self.nAves = nAves
         self.fftsize = fftsize = fftsize_save
-        self._device_save_config = ConfigParser.ConfigParser()
+        self._device_save_config = configparser.ConfigParser()
         self._device_save_config.read(ConfigFile)
         try: device_save = self._device_save_config.get('main', 'device')
         except: device_save = 'airspy,bias=1,pack=1'
         self.device_save = device_save
-        self._IQMode_save_config = ConfigParser.ConfigParser()
+        self._IQMode_save_config = configparser.ConfigParser()
         self._IQMode_save_config.read(ConfigFile)
         try: IQMode_save = self._IQMode_save_config.getboolean('main', 'iqmode')
         except: IQMode_save = False
         self.IQMode_save = IQMode_save
-        self._IF_attn_save_config = ConfigParser.ConfigParser()
+        self._IF_attn_save_config = configparser.ConfigParser()
         self._IF_attn_save_config.read(ConfigFile)
         try: IF_attn_save = self._IF_attn_save_config.getfloat('main', 'ifattn')
         except: IF_attn_save = 30
         self.IF_attn_save = IF_attn_save
         self.H1 = H1 = 1420.406E6
-        self._Gain1s_config = ConfigParser.ConfigParser()
+        self._Gain1s_config = configparser.ConfigParser()
         self._Gain1s_config.read(ConfigFile)
         try: Gain1s = self._Gain1s_config.getfloat('main', 'gain1')
         except: Gain1s = 49.
         self.Gain1s = Gain1s
-        self._Elevation_save_config = ConfigParser.ConfigParser()
+        self._Elevation_save_config = configparser.ConfigParser()
         self._Elevation_save_config.read(ConfigFile)
         try: Elevation_save = self._Elevation_save_config.getfloat('main', 'elevation')
         except: Elevation_save = 90.
         self.Elevation_save = Elevation_save
-        self._DebugOn_save_config = ConfigParser.ConfigParser()
+        self._DebugOn_save_config = configparser.ConfigParser()
         self._DebugOn_save_config.read(ConfigFile)
         try: DebugOn_save = self._DebugOn_save_config.getboolean('main', 'debugon')
         except: DebugOn_save = False
         self.DebugOn_save = DebugOn_save
-        self._DcOffsetMode_save_config = ConfigParser.ConfigParser()
+        self._DcOffsetMode_save_config = configparser.ConfigParser()
         self._DcOffsetMode_save_config.read(ConfigFile)
         try: DcOffsetMode_save = self._DcOffsetMode_save_config.getboolean('main', 'dcoffsetmode')
         except: DcOffsetMode_save = False
         self.DcOffsetMode_save = DcOffsetMode_save
-        self._DabNotch_save_config = ConfigParser.ConfigParser()
+        self._DabNotch_save_config = configparser.ConfigParser()
         self._DabNotch_save_config.read(ConfigFile)
         try: DabNotch_save = self._DabNotch_save_config.getboolean('main', 'dabnotch')
         except: DabNotch_save = False
         self.DabNotch_save = DabNotch_save
-        self._BroadcastNotch_save_config = ConfigParser.ConfigParser()
+        self._BroadcastNotch_save_config = configparser.ConfigParser()
         self._BroadcastNotch_save_config.read(ConfigFile)
         try: BroadcastNotch_save = self._BroadcastNotch_save_config.getboolean('main', 'broadcastnotch')
         except: BroadcastNotch_save = False
         self.BroadcastNotch_save = BroadcastNotch_save
-        self._BiasOn_save_config = ConfigParser.ConfigParser()
+        self._BiasOn_save_config = configparser.ConfigParser()
         self._BiasOn_save_config.read(ConfigFile)
         try: BiasOn_save = self._BiasOn_save_config.getboolean('main', 'biason')
         except: BiasOn_save = False
         self.BiasOn_save = BiasOn_save
-        self._Azimuth_save_config = ConfigParser.ConfigParser()
+        self._Azimuth_save_config = configparser.ConfigParser()
         self._Azimuth_save_config.read(ConfigFile)
         try: Azimuth_save = self._Azimuth_save_config.getfloat('main', 'azimuth')
         except: Azimuth_save = 90.
@@ -172,7 +172,7 @@ class NsfIntegrate90(gr.top_block, Qt.QWidget):
         self.ymaxs = ymaxs = [5., 10., 180., 80.]
         self.xsteps = xsteps = [Bandwidth*1.E-6/fftsize, -Bandwidth*3.E5/(H1*fftsize), 1]
         self.xmins = xmins = [numin*1E-6, (H1 - numin)*(3E5/H1), 0 ]
-        self._xaxis_save_0_config = ConfigParser.ConfigParser()
+        self._xaxis_save_0_config = configparser.ConfigParser()
         self._xaxis_save_0_config.read(ConfigFile)
         try: xaxis_save_0 = self._xaxis_save_0_config.getint('main', 'Xaxis')
         except: xaxis_save_0 = 0
@@ -299,7 +299,7 @@ class NsfIntegrate90(gr.top_block, Qt.QWidget):
             self.top_grid_layout.setColumnStretch(c, 1)
         _IQMode_check_box = Qt.QCheckBox('IQMode')
         self._IQMode_choices = {True: True, False: False}
-        self._IQMode_choices_inv = dict((v,k) for k,v in self._IQMode_choices.iteritems())
+        self._IQMode_choices_inv = dict((v,k) for k,v in self._IQMode_choices.items())
         self._IQMode_callback = lambda i: Qt.QMetaObject.invokeMethod(_IQMode_check_box, "setChecked", Qt.Q_ARG("bool", self._IQMode_choices_inv[i]))
         self._IQMode_callback(self.IQMode)
         _IQMode_check_box.stateChanged.connect(lambda i: self.set_IQMode(self._IQMode_choices[bool(i)]))
@@ -354,14 +354,14 @@ class NsfIntegrate90(gr.top_block, Qt.QWidget):
             self.top_grid_layout.setColumnStretch(c, 1)
         _DebugOn_check_box = Qt.QCheckBox('DebugOn')
         self._DebugOn_choices = {True: True, False: False}
-        self._DebugOn_choices_inv = dict((v,k) for k,v in self._DebugOn_choices.iteritems())
+        self._DebugOn_choices_inv = dict((v,k) for k,v in self._DebugOn_choices.items())
         self._DebugOn_callback = lambda i: Qt.QMetaObject.invokeMethod(_DebugOn_check_box, "setChecked", Qt.Q_ARG("bool", self._DebugOn_choices_inv[i]))
         self._DebugOn_callback(self.DebugOn)
         _DebugOn_check_box.stateChanged.connect(lambda i: self.set_DebugOn(self._DebugOn_choices[bool(i)]))
         self.top_grid_layout.addWidget(_DebugOn_check_box)
         _DcOffsetMode_check_box = Qt.QCheckBox('DcOffsetMode')
         self._DcOffsetMode_choices = {True: True, False: False}
-        self._DcOffsetMode_choices_inv = dict((v,k) for k,v in self._DcOffsetMode_choices.iteritems())
+        self._DcOffsetMode_choices_inv = dict((v,k) for k,v in self._DcOffsetMode_choices.items())
         self._DcOffsetMode_callback = lambda i: Qt.QMetaObject.invokeMethod(_DcOffsetMode_check_box, "setChecked", Qt.Q_ARG("bool", self._DcOffsetMode_choices_inv[i]))
         self._DcOffsetMode_callback(self.DcOffsetMode)
         _DcOffsetMode_check_box.stateChanged.connect(lambda i: self.set_DcOffsetMode(self._DcOffsetMode_choices[bool(i)]))
@@ -372,14 +372,14 @@ class NsfIntegrate90(gr.top_block, Qt.QWidget):
             self.top_grid_layout.setColumnStretch(c, 1)
         _DabNotch_check_box = Qt.QCheckBox('DabNotch')
         self._DabNotch_choices = {True: True, False: False}
-        self._DabNotch_choices_inv = dict((v,k) for k,v in self._DabNotch_choices.iteritems())
+        self._DabNotch_choices_inv = dict((v,k) for k,v in self._DabNotch_choices.items())
         self._DabNotch_callback = lambda i: Qt.QMetaObject.invokeMethod(_DabNotch_check_box, "setChecked", Qt.Q_ARG("bool", self._DabNotch_choices_inv[i]))
         self._DabNotch_callback(self.DabNotch)
         _DabNotch_check_box.stateChanged.connect(lambda i: self.set_DabNotch(self._DabNotch_choices[bool(i)]))
         self.top_grid_layout.addWidget(_DabNotch_check_box)
         _BroadcastNotch_check_box = Qt.QCheckBox('BroadcastNotch')
         self._BroadcastNotch_choices = {True: True, False: False}
-        self._BroadcastNotch_choices_inv = dict((v,k) for k,v in self._BroadcastNotch_choices.iteritems())
+        self._BroadcastNotch_choices_inv = dict((v,k) for k,v in self._BroadcastNotch_choices.items())
         self._BroadcastNotch_callback = lambda i: Qt.QMetaObject.invokeMethod(_BroadcastNotch_check_box, "setChecked", Qt.Q_ARG("bool", self._BroadcastNotch_choices_inv[i]))
         self._BroadcastNotch_callback(self.BroadcastNotch)
         _BroadcastNotch_check_box.stateChanged.connect(lambda i: self.set_BroadcastNotch(self._BroadcastNotch_choices[bool(i)]))
@@ -390,7 +390,7 @@ class NsfIntegrate90(gr.top_block, Qt.QWidget):
             self.top_grid_layout.setColumnStretch(c, 1)
         _BiasOn_check_box = Qt.QCheckBox('BiasOn')
         self._BiasOn_choices = {True: True, False: False}
-        self._BiasOn_choices_inv = dict((v,k) for k,v in self._BiasOn_choices.iteritems())
+        self._BiasOn_choices_inv = dict((v,k) for k,v in self._BiasOn_choices.items())
         self._BiasOn_callback = lambda i: Qt.QMetaObject.invokeMethod(_BiasOn_check_box, "setChecked", Qt.Q_ARG("bool", self._BiasOn_choices_inv[i]))
         self._BiasOn_callback(self.BiasOn)
         _BiasOn_check_box.stateChanged.connect(lambda i: self.set_BiasOn(self._BiasOn_choices[bool(i)]))
@@ -454,7 +454,7 @@ class NsfIntegrate90(gr.top_block, Qt.QWidget):
                   "magenta", "yellow", "dark red", "dark green", "dark blue"]
         alphas = [2., 1.0, 1.0, 1.0, 1.0,
                   1.0, 1.0, 1.0, 1.0, 1.0]
-        for i in xrange(5):
+        for i in range(5):
             if len(labels[i]) == 0:
                 self.qtgui_vector_sink_f_0_0.set_line_label(i, "Data {0}".format(i))
             else:
@@ -463,7 +463,7 @@ class NsfIntegrate90(gr.top_block, Qt.QWidget):
             self.qtgui_vector_sink_f_0_0.set_line_color(i, colors[i])
             self.qtgui_vector_sink_f_0_0.set_line_alpha(i, alphas[i])
 
-        self._qtgui_vector_sink_f_0_0_win = sip.wrapinstance(self.qtgui_vector_sink_f_0_0.pyqwidget(), Qt.QWidget)
+        self._qtgui_vector_sink_f_0_0_win = sip.wrapinstance(self.qtgui_vector_sink_f_0_0.qwidget(), Qt.QWidget)
         self.top_grid_layout.addWidget(self._qtgui_vector_sink_f_0_0_win, 2, 2, 6, 8)
         for r in range(2, 8):
             self.top_grid_layout.setRowStretch(r, 1)
@@ -486,7 +486,7 @@ class NsfIntegrate90(gr.top_block, Qt.QWidget):
                   ("black", "black"), ("black", "black"), ("black", "black"), ("black", "black"), ("black", "black")]
         factor = [1, 1, 1, 1, 1,
                   1, 1, 1, 1, 1]
-        for i in xrange(1):
+        for i in range(1):
             self.qtgui_number_sink_0.set_min(i, 0.)
             self.qtgui_number_sink_0.set_max(i, nAve * fftsize * 1024. / Bandwidth)
             self.qtgui_number_sink_0.set_color(i, colors[i][0], colors[i][1])
@@ -498,7 +498,7 @@ class NsfIntegrate90(gr.top_block, Qt.QWidget):
             self.qtgui_number_sink_0.set_factor(i, factor[i])
 
         self.qtgui_number_sink_0.enable_autoscale(False)
-        self._qtgui_number_sink_0_win = sip.wrapinstance(self.qtgui_number_sink_0.pyqwidget(), Qt.QWidget)
+        self._qtgui_number_sink_0_win = sip.wrapinstance(self.qtgui_number_sink_0.qwidget(), Qt.QWidget)
         self.top_grid_layout.addWidget(self._qtgui_number_sink_0_win, 8, 8, 1, 2)
         for r in range(8, 9):
             self.top_grid_layout.setRowStretch(r, 1)
@@ -534,7 +534,7 @@ class NsfIntegrate90(gr.top_block, Qt.QWidget):
                    -1, -1, -1, -1, -1]
         alphas = [1.0, 1.0, 1.0, 1.0, 1.0,
                   1.0, 1.0, 1.0, 1.0, 1.0]
-        for i in xrange(2):
+        for i in range(2):
             if len(labels[i]) == 0:
                 self.qtgui_histogram_sink_x_0.set_line_label(i, "Data {0}".format(i))
             else:
@@ -545,7 +545,7 @@ class NsfIntegrate90(gr.top_block, Qt.QWidget):
             self.qtgui_histogram_sink_x_0.set_line_marker(i, markers[i])
             self.qtgui_histogram_sink_x_0.set_line_alpha(i, alphas[i])
 
-        self._qtgui_histogram_sink_x_0_win = sip.wrapinstance(self.qtgui_histogram_sink_x_0.pyqwidget(), Qt.QWidget)
+        self._qtgui_histogram_sink_x_0_win = sip.wrapinstance(self.qtgui_histogram_sink_x_0.qwidget(), Qt.QWidget)
         self.top_grid_layout.addWidget(self._qtgui_histogram_sink_x_0_win, 4, 0, 2, 2)
         for r in range(4, 6):
             self.top_grid_layout.setRowStretch(r, 1)
@@ -622,115 +622,115 @@ class NsfIntegrate90(gr.top_block, Qt.QWidget):
 
     def set_ConfigFile(self, ConfigFile):
         self.ConfigFile = ConfigFile
-        self._telescope_save_config = ConfigParser.ConfigParser()
+        self._telescope_save_config = configparser.ConfigParser()
         self._telescope_save_config.read(self.ConfigFile)
         if not self._telescope_save_config.has_section('main'):
         	self._telescope_save_config.add_section('main')
         self._telescope_save_config.set('main', 'telescope', str(self.Telescope))
         self._telescope_save_config.write(open(self.ConfigFile, 'w'))
-        self._observers_save_config = ConfigParser.ConfigParser()
+        self._observers_save_config = configparser.ConfigParser()
         self._observers_save_config.read(self.ConfigFile)
         if not self._observers_save_config.has_section('main'):
         	self._observers_save_config.add_section('main')
         self._observers_save_config.set('main', 'observers', str(self.observer))
         self._observers_save_config.write(open(self.ConfigFile, 'w'))
-        self._device_save_config = ConfigParser.ConfigParser()
+        self._device_save_config = configparser.ConfigParser()
         self._device_save_config.read(self.ConfigFile)
         if not self._device_save_config.has_section('main'):
         	self._device_save_config.add_section('main')
         self._device_save_config.set('main', 'device', str(self.Device))
         self._device_save_config.write(open(self.ConfigFile, 'w'))
-        self._Frequencys_config = ConfigParser.ConfigParser()
+        self._Frequencys_config = configparser.ConfigParser()
         self._Frequencys_config.read(self.ConfigFile)
         if not self._Frequencys_config.has_section('main'):
         	self._Frequencys_config.add_section('main')
         self._Frequencys_config.set('main', 'Frequency', str(self.Frequency))
         self._Frequencys_config.write(open(self.ConfigFile, 'w'))
-        self._Bandwidths_config = ConfigParser.ConfigParser()
+        self._Bandwidths_config = configparser.ConfigParser()
         self._Bandwidths_config.read(self.ConfigFile)
         if not self._Bandwidths_config.has_section('main'):
         	self._Bandwidths_config.add_section('main')
         self._Bandwidths_config.set('main', 'bandwidth', str(self.Bandwidth))
         self._Bandwidths_config.write(open(self.ConfigFile, 'w'))
-        self._xaxis_save_0_config = ConfigParser.ConfigParser()
+        self._xaxis_save_0_config = configparser.ConfigParser()
         self._xaxis_save_0_config.read(self.ConfigFile)
         if not self._xaxis_save_0_config.has_section('main'):
         	self._xaxis_save_0_config.add_section('main')
         self._xaxis_save_0_config.set('main', 'Xaxis', str(self.Xaxis))
         self._xaxis_save_0_config.write(open(self.ConfigFile, 'w'))
-        self._xaxis_save_config = ConfigParser.ConfigParser()
+        self._xaxis_save_config = configparser.ConfigParser()
         self._xaxis_save_config.read(self.ConfigFile)
         if not self._xaxis_save_config.has_section('main'):
         	self._xaxis_save_config.add_section('main')
         self._xaxis_save_config.set('main', 'Xaxis', str(self.Xaxis))
         self._xaxis_save_config.write(open(self.ConfigFile, 'w'))
-        self._nAves_config = ConfigParser.ConfigParser()
+        self._nAves_config = configparser.ConfigParser()
         self._nAves_config.read(self.ConfigFile)
         if not self._nAves_config.has_section('main'):
         	self._nAves_config.add_section('main')
         self._nAves_config.set('main', 'nave', str(self.nAve))
         self._nAves_config.write(open(self.ConfigFile, 'w'))
-        self._fftsize_save_config = ConfigParser.ConfigParser()
+        self._fftsize_save_config = configparser.ConfigParser()
         self._fftsize_save_config.read(self.ConfigFile)
         if not self._fftsize_save_config.has_section('main'):
         	self._fftsize_save_config.add_section('main')
         self._fftsize_save_config.set('main', 'fftsize', str(self.fftsize))
         self._fftsize_save_config.write(open(self.ConfigFile, 'w'))
-        self._IQMode_save_config = ConfigParser.ConfigParser()
+        self._IQMode_save_config = configparser.ConfigParser()
         self._IQMode_save_config.read(self.ConfigFile)
         if not self._IQMode_save_config.has_section('main'):
         	self._IQMode_save_config.add_section('main')
         self._IQMode_save_config.set('main', 'iqmode', str(self.IQMode))
         self._IQMode_save_config.write(open(self.ConfigFile, 'w'))
-        self._IF_attn_save_config = ConfigParser.ConfigParser()
+        self._IF_attn_save_config = configparser.ConfigParser()
         self._IF_attn_save_config.read(self.ConfigFile)
         if not self._IF_attn_save_config.has_section('main'):
         	self._IF_attn_save_config.add_section('main')
         self._IF_attn_save_config.set('main', 'ifattn', str(self.IF_attn))
         self._IF_attn_save_config.write(open(self.ConfigFile, 'w'))
-        self._Gain1s_config = ConfigParser.ConfigParser()
+        self._Gain1s_config = configparser.ConfigParser()
         self._Gain1s_config.read(self.ConfigFile)
         if not self._Gain1s_config.has_section('main'):
         	self._Gain1s_config.add_section('main')
         self._Gain1s_config.set('main', 'gain1', str(self.Gain1))
         self._Gain1s_config.write(open(self.ConfigFile, 'w'))
-        self._Elevation_save_config = ConfigParser.ConfigParser()
+        self._Elevation_save_config = configparser.ConfigParser()
         self._Elevation_save_config.read(self.ConfigFile)
         if not self._Elevation_save_config.has_section('main'):
         	self._Elevation_save_config.add_section('main')
         self._Elevation_save_config.set('main', 'elevation', str(self.Elevation))
         self._Elevation_save_config.write(open(self.ConfigFile, 'w'))
-        self._DebugOn_save_config = ConfigParser.ConfigParser()
+        self._DebugOn_save_config = configparser.ConfigParser()
         self._DebugOn_save_config.read(self.ConfigFile)
         if not self._DebugOn_save_config.has_section('main'):
         	self._DebugOn_save_config.add_section('main')
         self._DebugOn_save_config.set('main', 'debugon', str(self.DebugOn))
         self._DebugOn_save_config.write(open(self.ConfigFile, 'w'))
-        self._DcOffsetMode_save_config = ConfigParser.ConfigParser()
+        self._DcOffsetMode_save_config = configparser.ConfigParser()
         self._DcOffsetMode_save_config.read(self.ConfigFile)
         if not self._DcOffsetMode_save_config.has_section('main'):
         	self._DcOffsetMode_save_config.add_section('main')
         self._DcOffsetMode_save_config.set('main', 'dcoffsetmode', str(self.DcOffsetMode))
         self._DcOffsetMode_save_config.write(open(self.ConfigFile, 'w'))
-        self._DabNotch_save_config = ConfigParser.ConfigParser()
+        self._DabNotch_save_config = configparser.ConfigParser()
         self._DabNotch_save_config.read(self.ConfigFile)
         if not self._DabNotch_save_config.has_section('main'):
         	self._DabNotch_save_config.add_section('main')
         self._DabNotch_save_config.set('main', 'dabnotch', str(self.DabNotch))
         self._DabNotch_save_config.write(open(self.ConfigFile, 'w'))
-        self._BroadcastNotch_save_config = ConfigParser.ConfigParser()
+        self._BroadcastNotch_save_config = configparser.ConfigParser()
         self._BroadcastNotch_save_config.read(self.ConfigFile)
         if not self._BroadcastNotch_save_config.has_section('main'):
         	self._BroadcastNotch_save_config.add_section('main')
         self._BroadcastNotch_save_config.set('main', 'broadcastnotch', str(self.BroadcastNotch))
         self._BroadcastNotch_save_config.write(open(self.ConfigFile, 'w'))
-        self._BiasOn_save_config = ConfigParser.ConfigParser()
+        self._BiasOn_save_config = configparser.ConfigParser()
         self._BiasOn_save_config.read(self.ConfigFile)
         if not self._BiasOn_save_config.has_section('main'):
         	self._BiasOn_save_config.add_section('main')
         self._BiasOn_save_config.set('main', 'biason', str(self.BiasOn))
         self._BiasOn_save_config.write(open(self.ConfigFile, 'w'))
-        self._Azimuth_save_config = ConfigParser.ConfigParser()
+        self._Azimuth_save_config = configparser.ConfigParser()
         self._Azimuth_save_config.read(self.ConfigFile)
         if not self._Azimuth_save_config.has_section('main'):
         	self._Azimuth_save_config.add_section('main')
@@ -767,7 +767,7 @@ class NsfIntegrate90(gr.top_block, Qt.QWidget):
 
     def set_Frequency(self, Frequency):
         self.Frequency = Frequency
-        self._Frequencys_config = ConfigParser.ConfigParser()
+        self._Frequencys_config = configparser.ConfigParser()
         self._Frequencys_config.read(self.ConfigFile)
         if not self._Frequencys_config.has_section('main'):
         	self._Frequencys_config.add_section('main')
@@ -783,7 +783,7 @@ class NsfIntegrate90(gr.top_block, Qt.QWidget):
     def set_Bandwidth(self, Bandwidth):
         self.Bandwidth = Bandwidth
         self.set_xsteps([self.Bandwidth*1.E-6/self.fftsize, -self.Bandwidth*3.E5/(self.H1*self.fftsize), 1])
-        self._Bandwidths_config = ConfigParser.ConfigParser()
+        self._Bandwidths_config = configparser.ConfigParser()
         self._Bandwidths_config.read(self.ConfigFile)
         if not self._Bandwidths_config.has_section('main'):
         	self._Bandwidths_config.add_section('main')
@@ -841,7 +841,7 @@ class NsfIntegrate90(gr.top_block, Qt.QWidget):
         self.radio_astro_vmedian_0_1.set_vlen( self.fftsize)
         self.radio_astro_vmedian_0_0.set_vlen( self.fftsize)
         self.radio_astro_vmedian_0.set_vlen( self.fftsize)
-        self._fftsize_save_config = ConfigParser.ConfigParser()
+        self._fftsize_save_config = configparser.ConfigParser()
         self._fftsize_save_config.read(self.ConfigFile)
         if not self._fftsize_save_config.has_section('main'):
         	self._fftsize_save_config.add_section('main')
@@ -1000,7 +1000,7 @@ class NsfIntegrate90(gr.top_block, Qt.QWidget):
 
     def set_observer(self, observer):
         self.observer = observer
-        self._observers_save_config = ConfigParser.ConfigParser()
+        self._observers_save_config = configparser.ConfigParser()
         self._observers_save_config.read(self.ConfigFile)
         if not self._observers_save_config.has_section('main'):
         	self._observers_save_config.add_section('main')
@@ -1016,7 +1016,7 @@ class NsfIntegrate90(gr.top_block, Qt.QWidget):
         self.nAve = nAve
         Qt.QMetaObject.invokeMethod(self._nAve_line_edit, "setText", Qt.Q_ARG("QString", str(self.nAve)))
         self.radio_astro_ra_ascii_sink_0.set_nave( self.nAve)
-        self._nAves_config = ConfigParser.ConfigParser()
+        self._nAves_config = configparser.ConfigParser()
         self._nAves_config.read(self.ConfigFile)
         if not self._nAves_config.has_section('main'):
         	self._nAves_config.add_section('main')
@@ -1029,13 +1029,13 @@ class NsfIntegrate90(gr.top_block, Qt.QWidget):
     def set_Xaxis(self, Xaxis):
         self.Xaxis = Xaxis
         self._Xaxis_callback(self.Xaxis)
-        self._xaxis_save_0_config = ConfigParser.ConfigParser()
+        self._xaxis_save_0_config = configparser.ConfigParser()
         self._xaxis_save_0_config.read(self.ConfigFile)
         if not self._xaxis_save_0_config.has_section('main'):
         	self._xaxis_save_0_config.add_section('main')
         self._xaxis_save_0_config.set('main', 'Xaxis', str(self.Xaxis))
         self._xaxis_save_0_config.write(open(self.ConfigFile, 'w'))
-        self._xaxis_save_config = ConfigParser.ConfigParser()
+        self._xaxis_save_config = configparser.ConfigParser()
         self._xaxis_save_config.read(self.ConfigFile)
         if not self._xaxis_save_config.has_section('main'):
         	self._xaxis_save_config.add_section('main')
@@ -1048,7 +1048,7 @@ class NsfIntegrate90(gr.top_block, Qt.QWidget):
 
     def set_Telescope(self, Telescope):
         self.Telescope = Telescope
-        self._telescope_save_config = ConfigParser.ConfigParser()
+        self._telescope_save_config = configparser.ConfigParser()
         self._telescope_save_config.read(self.ConfigFile)
         if not self._telescope_save_config.has_section('main'):
         	self._telescope_save_config.add_section('main')
@@ -1071,7 +1071,7 @@ class NsfIntegrate90(gr.top_block, Qt.QWidget):
     def set_IQMode(self, IQMode):
         self.IQMode = IQMode
         self._IQMode_callback(self.IQMode)
-        self._IQMode_save_config = ConfigParser.ConfigParser()
+        self._IQMode_save_config = configparser.ConfigParser()
         self._IQMode_save_config.read(self.ConfigFile)
         if not self._IQMode_save_config.has_section('main'):
         	self._IQMode_save_config.add_section('main')
@@ -1085,7 +1085,7 @@ class NsfIntegrate90(gr.top_block, Qt.QWidget):
         self.IF_attn = IF_attn
         Qt.QMetaObject.invokeMethod(self._IF_attn_line_edit, "setText", Qt.Q_ARG("QString", eng_notation.num_to_str(self.IF_attn)))
         self.sdrplay_rsp1a_source_0.set_if_atten_db(int(self.IF_attn))
-        self._IF_attn_save_config = ConfigParser.ConfigParser()
+        self._IF_attn_save_config = configparser.ConfigParser()
         self._IF_attn_save_config.read(self.ConfigFile)
         if not self._IF_attn_save_config.has_section('main'):
         	self._IF_attn_save_config.add_section('main')
@@ -1108,7 +1108,7 @@ class NsfIntegrate90(gr.top_block, Qt.QWidget):
         Qt.QMetaObject.invokeMethod(self._Gain1_line_edit, "setText", Qt.Q_ARG("QString", eng_notation.num_to_str(self.Gain1)))
         self.sdrplay_rsp1a_source_0.set_lna_atten_step(int(self.Gain1))
         self.radio_astro_ra_ascii_sink_0.set_gain1( self.Gain1)
-        self._Gain1s_config = ConfigParser.ConfigParser()
+        self._Gain1s_config = configparser.ConfigParser()
         self._Gain1s_config.read(self.ConfigFile)
         if not self._Gain1s_config.has_section('main'):
         	self._Gain1s_config.add_section('main')
@@ -1123,7 +1123,7 @@ class NsfIntegrate90(gr.top_block, Qt.QWidget):
         Qt.QMetaObject.invokeMethod(self._Elevation_line_edit, "setText", Qt.Q_ARG("QString", eng_notation.num_to_str(self.Elevation)))
         self.radio_astro_ra_integrate_1.set_elevation( self.Elevation)
         self.radio_astro_ra_ascii_sink_0.set_elevation( self.Elevation)
-        self._Elevation_save_config = ConfigParser.ConfigParser()
+        self._Elevation_save_config = configparser.ConfigParser()
         self._Elevation_save_config.read(self.ConfigFile)
         if not self._Elevation_save_config.has_section('main'):
         	self._Elevation_save_config.add_section('main')
@@ -1135,7 +1135,7 @@ class NsfIntegrate90(gr.top_block, Qt.QWidget):
 
     def set_Device(self, Device):
         self.Device = Device
-        self._device_save_config = ConfigParser.ConfigParser()
+        self._device_save_config = configparser.ConfigParser()
         self._device_save_config.read(self.ConfigFile)
         if not self._device_save_config.has_section('main'):
         	self._device_save_config.add_section('main')
@@ -1149,7 +1149,7 @@ class NsfIntegrate90(gr.top_block, Qt.QWidget):
     def set_DebugOn(self, DebugOn):
         self.DebugOn = DebugOn
         self._DebugOn_callback(self.DebugOn)
-        self._DebugOn_save_config = ConfigParser.ConfigParser()
+        self._DebugOn_save_config = configparser.ConfigParser()
         self._DebugOn_save_config.read(self.ConfigFile)
         if not self._DebugOn_save_config.has_section('main'):
         	self._DebugOn_save_config.add_section('main')
@@ -1162,7 +1162,7 @@ class NsfIntegrate90(gr.top_block, Qt.QWidget):
     def set_DcOffsetMode(self, DcOffsetMode):
         self.DcOffsetMode = DcOffsetMode
         self._DcOffsetMode_callback(self.DcOffsetMode)
-        self._DcOffsetMode_save_config = ConfigParser.ConfigParser()
+        self._DcOffsetMode_save_config = configparser.ConfigParser()
         self._DcOffsetMode_save_config.read(self.ConfigFile)
         if not self._DcOffsetMode_save_config.has_section('main'):
         	self._DcOffsetMode_save_config.add_section('main')
@@ -1175,7 +1175,7 @@ class NsfIntegrate90(gr.top_block, Qt.QWidget):
     def set_DabNotch(self, DabNotch):
         self.DabNotch = DabNotch
         self._DabNotch_callback(self.DabNotch)
-        self._DabNotch_save_config = ConfigParser.ConfigParser()
+        self._DabNotch_save_config = configparser.ConfigParser()
         self._DabNotch_save_config.read(self.ConfigFile)
         if not self._DabNotch_save_config.has_section('main'):
         	self._DabNotch_save_config.add_section('main')
@@ -1188,7 +1188,7 @@ class NsfIntegrate90(gr.top_block, Qt.QWidget):
     def set_BroadcastNotch(self, BroadcastNotch):
         self.BroadcastNotch = BroadcastNotch
         self._BroadcastNotch_callback(self.BroadcastNotch)
-        self._BroadcastNotch_save_config = ConfigParser.ConfigParser()
+        self._BroadcastNotch_save_config = configparser.ConfigParser()
         self._BroadcastNotch_save_config.read(self.ConfigFile)
         if not self._BroadcastNotch_save_config.has_section('main'):
         	self._BroadcastNotch_save_config.add_section('main')
@@ -1202,7 +1202,7 @@ class NsfIntegrate90(gr.top_block, Qt.QWidget):
         self.BiasOn = BiasOn
         self._BiasOn_callback(self.BiasOn)
         self.sdrplay_rsp1a_source_0.set_biasT(self.BiasOn)
-        self._BiasOn_save_config = ConfigParser.ConfigParser()
+        self._BiasOn_save_config = configparser.ConfigParser()
         self._BiasOn_save_config.read(self.ConfigFile)
         if not self._BiasOn_save_config.has_section('main'):
         	self._BiasOn_save_config.add_section('main')
@@ -1217,7 +1217,7 @@ class NsfIntegrate90(gr.top_block, Qt.QWidget):
         Qt.QMetaObject.invokeMethod(self._Azimuth_line_edit, "setText", Qt.Q_ARG("QString", eng_notation.num_to_str(self.Azimuth)))
         self.radio_astro_ra_integrate_1.set_azimuth( self.Azimuth)
         self.radio_astro_ra_ascii_sink_0.set_azimuth( self.Azimuth)
-        self._Azimuth_save_config = ConfigParser.ConfigParser()
+        self._Azimuth_save_config = configparser.ConfigParser()
         self._Azimuth_save_config.read(self.ConfigFile)
         if not self._Azimuth_save_config.has_section('main'):
         	self._Azimuth_save_config.add_section('main')

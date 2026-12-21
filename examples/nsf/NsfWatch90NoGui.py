@@ -17,8 +17,8 @@ from gnuradio.eng_option import eng_option
 from gnuradio.fft import window
 from gnuradio.filter import firdes
 from optparse import OptionParser
-import ConfigParser
-import radio_astro
+import configparser
+from gnuradio import radio_astro
 import sdrplay
 
 
@@ -32,94 +32,94 @@ class NsfWatch90NoGui(gr.top_block):
         ##################################################
         self.ObsName = ObsName = "Integrate90"
         self.ConfigFile = ConfigFile = ObsName+".conf"
-        self._Frequencys_config = ConfigParser.ConfigParser()
+        self._Frequencys_config = configparser.ConfigParser()
         self._Frequencys_config.read(ConfigFile)
         try: Frequencys = self._Frequencys_config.getfloat('main', 'Frequency')
         except: Frequencys = 1420.4e6
         self.Frequencys = Frequencys
-        self._Bandwidths_config = ConfigParser.ConfigParser()
+        self._Bandwidths_config = configparser.ConfigParser()
         self._Bandwidths_config.read(ConfigFile)
         try: Bandwidths = self._Bandwidths_config.getfloat('main', 'Bandwidth')
         except: Bandwidths = 9.e6
         self.Bandwidths = Bandwidths
-        self._telescope_save_config = ConfigParser.ConfigParser()
+        self._telescope_save_config = configparser.ConfigParser()
         self._telescope_save_config.read(ConfigFile)
         try: telescope_save = self._telescope_save_config.get('main', 'telescope')
         except: telescope_save = 'Bubble Wrap Horn'
         self.telescope_save = telescope_save
-        self._observers_save_config = ConfigParser.ConfigParser()
+        self._observers_save_config = configparser.ConfigParser()
         self._observers_save_config.read(ConfigFile)
         try: observers_save = self._observers_save_config.get('main', 'observers')
         except: observers_save = 'Science Aficionado'
         self.observers_save = observers_save
-        self._nsigmas_config = ConfigParser.ConfigParser()
+        self._nsigmas_config = configparser.ConfigParser()
         self._nsigmas_config.read(ConfigFile)
         try: nsigmas = self._nsigmas_config.getfloat('main', 'nsigma')
         except: nsigmas = 5.5
         self.nsigmas = nsigmas
-        self._nAves_config = ConfigParser.ConfigParser()
+        self._nAves_config = configparser.ConfigParser()
         self._nAves_config.read(ConfigFile)
         try: nAves = self._nAves_config.getint('main', 'nave')
         except: nAves = 20
         self.nAves = nAves
-        self._fftsize_save_config = ConfigParser.ConfigParser()
+        self._fftsize_save_config = configparser.ConfigParser()
         self._fftsize_save_config.read(ConfigFile)
         try: fftsize_save = self._fftsize_save_config.getint('main', 'fftsize')
         except: fftsize_save = 1024
         self.fftsize_save = fftsize_save
-        self._device_save_config = ConfigParser.ConfigParser()
+        self._device_save_config = configparser.ConfigParser()
         self._device_save_config.read(ConfigFile)
         try: device_save = self._device_save_config.get('main', 'device')
         except: device_save = 'airspy,bias=1,pack=1'
         self.device_save = device_save
-        self._IQMode_save_config = ConfigParser.ConfigParser()
+        self._IQMode_save_config = configparser.ConfigParser()
         self._IQMode_save_config.read(ConfigFile)
         try: IQMode_save = self._IQMode_save_config.getboolean('main', 'iqmode')
         except: IQMode_save = False
         self.IQMode_save = IQMode_save
-        self._IF_attn_save_config = ConfigParser.ConfigParser()
+        self._IF_attn_save_config = configparser.ConfigParser()
         self._IF_attn_save_config.read(ConfigFile)
         try: IF_attn_save = self._IF_attn_save_config.getfloat('main', 'ifattn')
         except: IF_attn_save = 30
         self.IF_attn_save = IF_attn_save
-        self._Gain1s_config = ConfigParser.ConfigParser()
+        self._Gain1s_config = configparser.ConfigParser()
         self._Gain1s_config.read(ConfigFile)
         try: Gain1s = self._Gain1s_config.getfloat('main', 'gain1')
         except: Gain1s = 49.
         self.Gain1s = Gain1s
         self.Frequency = Frequency = Frequencys
-        self._Elevation_save_config = ConfigParser.ConfigParser()
+        self._Elevation_save_config = configparser.ConfigParser()
         self._Elevation_save_config.read(ConfigFile)
         try: Elevation_save = self._Elevation_save_config.getfloat('main', 'elevation')
         except: Elevation_save = 90.
         self.Elevation_save = Elevation_save
-        self._DebugOn_save_config = ConfigParser.ConfigParser()
+        self._DebugOn_save_config = configparser.ConfigParser()
         self._DebugOn_save_config.read(ConfigFile)
         try: DebugOn_save = self._DebugOn_save_config.getboolean('main', 'debugon')
         except: DebugOn_save = False
         self.DebugOn_save = DebugOn_save
-        self._DcOffsetMode_save_config = ConfigParser.ConfigParser()
+        self._DcOffsetMode_save_config = configparser.ConfigParser()
         self._DcOffsetMode_save_config.read(ConfigFile)
         try: DcOffsetMode_save = self._DcOffsetMode_save_config.getboolean('main', 'dcoffsetmode')
         except: DcOffsetMode_save = False
         self.DcOffsetMode_save = DcOffsetMode_save
-        self._DabNotch_save_config = ConfigParser.ConfigParser()
+        self._DabNotch_save_config = configparser.ConfigParser()
         self._DabNotch_save_config.read(ConfigFile)
         try: DabNotch_save = self._DabNotch_save_config.getboolean('main', 'dabnotch')
         except: DabNotch_save = False
         self.DabNotch_save = DabNotch_save
-        self._BroadcastNotch_save_config = ConfigParser.ConfigParser()
+        self._BroadcastNotch_save_config = configparser.ConfigParser()
         self._BroadcastNotch_save_config.read(ConfigFile)
         try: BroadcastNotch_save = self._BroadcastNotch_save_config.getboolean('main', 'broadcastnotch')
         except: BroadcastNotch_save = False
         self.BroadcastNotch_save = BroadcastNotch_save
-        self._BiasOn_save_config = ConfigParser.ConfigParser()
+        self._BiasOn_save_config = configparser.ConfigParser()
         self._BiasOn_save_config.read(ConfigFile)
         try: BiasOn_save = self._BiasOn_save_config.getboolean('main', 'biason')
         except: BiasOn_save = False
         self.BiasOn_save = BiasOn_save
         self.Bandwidth = Bandwidth = Bandwidths
-        self._Azimuth_save_config = ConfigParser.ConfigParser()
+        self._Azimuth_save_config = configparser.ConfigParser()
         self._Azimuth_save_config.read(ConfigFile)
         try: Azimuth_save = self._Azimuth_save_config.getfloat('main', 'azimuth')
         except: Azimuth_save = 90.
@@ -159,11 +159,11 @@ class NsfWatch90NoGui(gr.top_block):
         self.radio_astro_vmedian_0_0_0 = radio_astro.vmedian(fftsize, 4)
         self.radio_astro_vmedian_0_0 = radio_astro.vmedian(fftsize, 4)
         self.radio_astro_vmedian_0 = radio_astro.vmedian(fftsize, 4)
-        self.radio_astro_ra_event_sink_0 = radio_astro.ra_event_sink(ObsName+"Event.not", 2*fftsize, Frequency*1.E-6, Bandwidth*1.E-6, EventMode, 'Event Detection', 'Observer', Telescope, Device, float(Gain1), Azimuth, Elevation)
-        self.radio_astro_ra_event_log_0 = radio_astro.ra_event_log('', 'Event Detection', 2*fftsize, Bandwidth*1.e-6)
+        self.radio_astro_ra_event_sink_0 = radio_astro.ra_event_sink(ObsName+"Event.not", 2*fftsize, Frequency, Bandwidth, EventMode, 'Event Detection', 'Observer', Telescope, Device, float(Gain1), Azimuth, Elevation)
+        self.radio_astro_ra_event_log_0 = radio_astro.ra_event_log('', 'Event Detection', 2*fftsize, Bandwidth)
         self.radio_astro_ra_ascii_sink_0 = radio_astro.ra_ascii_sink(ObsName+".not", observer, fftsize, Frequency, Bandwidth, Azimuth, Elevation, Record,
             0, 4**5, nAve, telescope_save, device_save, float(Gain1), float(IF_attn), float(IF_attn))
-        self.radio_astro_detect_0 = radio_astro.detect(2*fftsize, nsigma, Frequency, Bandwidth, fftsize*1.e-6/Bandwidth, EventMode)
+        self.radio_astro_detect_0 = radio_astro.detect(2*fftsize, nsigma, Frequency, Bandwidth, fftsize/Bandwidth, EventMode)
         self.fft_vxx_0 = fft.fft_vcc(fftsize, True, (window.hamming(fftsize)), True, 1)
         self.blocks_stream_to_vector_0_0_0 = blocks.stream_to_vector(gr.sizeof_gr_complex*1, 2*fftsize)
         self.blocks_stream_to_vector_0_0 = blocks.stream_to_vector(gr.sizeof_gr_complex*1, fftsize)
@@ -203,109 +203,109 @@ class NsfWatch90NoGui(gr.top_block):
 
     def set_ConfigFile(self, ConfigFile):
         self.ConfigFile = ConfigFile
-        self._telescope_save_config = ConfigParser.ConfigParser()
+        self._telescope_save_config = configparser.ConfigParser()
         self._telescope_save_config.read(self.ConfigFile)
         if not self._telescope_save_config.has_section('main'):
         	self._telescope_save_config.add_section('main')
         self._telescope_save_config.set('main', 'telescope', str(self.Telescope))
         self._telescope_save_config.write(open(self.ConfigFile, 'w'))
-        self._device_save_config = ConfigParser.ConfigParser()
+        self._device_save_config = configparser.ConfigParser()
         self._device_save_config.read(self.ConfigFile)
         if not self._device_save_config.has_section('main'):
         	self._device_save_config.add_section('main')
         self._device_save_config.set('main', 'device', str(self.Device))
         self._device_save_config.write(open(self.ConfigFile, 'w'))
-        self._observers_save_config = ConfigParser.ConfigParser()
+        self._observers_save_config = configparser.ConfigParser()
         self._observers_save_config.read(self.ConfigFile)
         if not self._observers_save_config.has_section('main'):
         	self._observers_save_config.add_section('main')
         self._observers_save_config.set('main', 'observers', str(self.observer))
         self._observers_save_config.write(open(self.ConfigFile, 'w'))
-        self._nsigmas_config = ConfigParser.ConfigParser()
+        self._nsigmas_config = configparser.ConfigParser()
         self._nsigmas_config.read(self.ConfigFile)
         if not self._nsigmas_config.has_section('main'):
         	self._nsigmas_config.add_section('main')
         self._nsigmas_config.set('main', 'nsigma', str(self.nsigma))
         self._nsigmas_config.write(open(self.ConfigFile, 'w'))
-        self._nAves_config = ConfigParser.ConfigParser()
+        self._nAves_config = configparser.ConfigParser()
         self._nAves_config.read(self.ConfigFile)
         if not self._nAves_config.has_section('main'):
         	self._nAves_config.add_section('main')
         self._nAves_config.set('main', 'nave', str(self.nAve))
         self._nAves_config.write(open(self.ConfigFile, 'w'))
-        self._fftsize_save_config = ConfigParser.ConfigParser()
+        self._fftsize_save_config = configparser.ConfigParser()
         self._fftsize_save_config.read(self.ConfigFile)
         if not self._fftsize_save_config.has_section('main'):
         	self._fftsize_save_config.add_section('main')
         self._fftsize_save_config.set('main', 'fftsize', str(self.fftsize))
         self._fftsize_save_config.write(open(self.ConfigFile, 'w'))
-        self._IQMode_save_config = ConfigParser.ConfigParser()
+        self._IQMode_save_config = configparser.ConfigParser()
         self._IQMode_save_config.read(self.ConfigFile)
         if not self._IQMode_save_config.has_section('main'):
         	self._IQMode_save_config.add_section('main')
         self._IQMode_save_config.set('main', 'iqmode', str(self.IQMode))
         self._IQMode_save_config.write(open(self.ConfigFile, 'w'))
-        self._IF_attn_save_config = ConfigParser.ConfigParser()
+        self._IF_attn_save_config = configparser.ConfigParser()
         self._IF_attn_save_config.read(self.ConfigFile)
         if not self._IF_attn_save_config.has_section('main'):
         	self._IF_attn_save_config.add_section('main')
         self._IF_attn_save_config.set('main', 'ifattn', str(self.IF_attn))
         self._IF_attn_save_config.write(open(self.ConfigFile, 'w'))
-        self._Gain1s_config = ConfigParser.ConfigParser()
+        self._Gain1s_config = configparser.ConfigParser()
         self._Gain1s_config.read(self.ConfigFile)
         if not self._Gain1s_config.has_section('main'):
         	self._Gain1s_config.add_section('main')
         self._Gain1s_config.set('main', 'gain1', str(self.Gain1))
         self._Gain1s_config.write(open(self.ConfigFile, 'w'))
-        self._Frequencys_config = ConfigParser.ConfigParser()
+        self._Frequencys_config = configparser.ConfigParser()
         self._Frequencys_config.read(self.ConfigFile)
         if not self._Frequencys_config.has_section('main'):
         	self._Frequencys_config.add_section('main')
         self._Frequencys_config.set('main', 'Frequency', str(self.Frequency))
         self._Frequencys_config.write(open(self.ConfigFile, 'w'))
-        self._Elevation_save_config = ConfigParser.ConfigParser()
+        self._Elevation_save_config = configparser.ConfigParser()
         self._Elevation_save_config.read(self.ConfigFile)
         if not self._Elevation_save_config.has_section('main'):
         	self._Elevation_save_config.add_section('main')
         self._Elevation_save_config.set('main', 'elevation', str(self.Elevation))
         self._Elevation_save_config.write(open(self.ConfigFile, 'w'))
-        self._DebugOn_save_config = ConfigParser.ConfigParser()
+        self._DebugOn_save_config = configparser.ConfigParser()
         self._DebugOn_save_config.read(self.ConfigFile)
         if not self._DebugOn_save_config.has_section('main'):
         	self._DebugOn_save_config.add_section('main')
         self._DebugOn_save_config.set('main', 'debugon', str(self.DebugOn))
         self._DebugOn_save_config.write(open(self.ConfigFile, 'w'))
-        self._DcOffsetMode_save_config = ConfigParser.ConfigParser()
+        self._DcOffsetMode_save_config = configparser.ConfigParser()
         self._DcOffsetMode_save_config.read(self.ConfigFile)
         if not self._DcOffsetMode_save_config.has_section('main'):
         	self._DcOffsetMode_save_config.add_section('main')
         self._DcOffsetMode_save_config.set('main', 'dcoffsetmode', str(self.DcOffsetMode))
         self._DcOffsetMode_save_config.write(open(self.ConfigFile, 'w'))
-        self._DabNotch_save_config = ConfigParser.ConfigParser()
+        self._DabNotch_save_config = configparser.ConfigParser()
         self._DabNotch_save_config.read(self.ConfigFile)
         if not self._DabNotch_save_config.has_section('main'):
         	self._DabNotch_save_config.add_section('main')
         self._DabNotch_save_config.set('main', 'dabnotch', str(self.DabNotch))
         self._DabNotch_save_config.write(open(self.ConfigFile, 'w'))
-        self._BroadcastNotch_save_config = ConfigParser.ConfigParser()
+        self._BroadcastNotch_save_config = configparser.ConfigParser()
         self._BroadcastNotch_save_config.read(self.ConfigFile)
         if not self._BroadcastNotch_save_config.has_section('main'):
         	self._BroadcastNotch_save_config.add_section('main')
         self._BroadcastNotch_save_config.set('main', 'broadcastnotch', str(self.BroadcastNotch))
         self._BroadcastNotch_save_config.write(open(self.ConfigFile, 'w'))
-        self._BiasOn_save_config = ConfigParser.ConfigParser()
+        self._BiasOn_save_config = configparser.ConfigParser()
         self._BiasOn_save_config.read(self.ConfigFile)
         if not self._BiasOn_save_config.has_section('main'):
         	self._BiasOn_save_config.add_section('main')
         self._BiasOn_save_config.set('main', 'biason', str(self.BiasOn))
         self._BiasOn_save_config.write(open(self.ConfigFile, 'w'))
-        self._Bandwidths_config = ConfigParser.ConfigParser()
+        self._Bandwidths_config = configparser.ConfigParser()
         self._Bandwidths_config.read(self.ConfigFile)
         if not self._Bandwidths_config.has_section('main'):
         	self._Bandwidths_config.add_section('main')
         self._Bandwidths_config.set('main', 'Bandwidth', str(self.Bandwidth))
         self._Bandwidths_config.write(open(self.ConfigFile, 'w'))
-        self._Azimuth_save_config = ConfigParser.ConfigParser()
+        self._Azimuth_save_config = configparser.ConfigParser()
         self._Azimuth_save_config.read(self.ConfigFile)
         if not self._Azimuth_save_config.has_section('main'):
         	self._Azimuth_save_config.add_section('main')
@@ -397,11 +397,11 @@ class NsfWatch90NoGui(gr.top_block):
     def set_Frequency(self, Frequency):
         self.Frequency = Frequency
         self.sdrplay_rsp1a_source_0.set_rf_freq(int(self.Frequency))
-        self.radio_astro_ra_event_sink_0.set_frequency( self.Frequency*1.E-6)
+        self.radio_astro_ra_event_sink_0.set_frequency( self.Frequency)
         self.radio_astro_ra_ascii_sink_0.set_frequency( self.Frequency)
         self.radio_astro_detect_0.set_freq( self.Frequency)
         self.set_numin((self.Frequency - (self.Bandwidth/2.)))
-        self._Frequencys_config = ConfigParser.ConfigParser()
+        self._Frequencys_config = configparser.ConfigParser()
         self._Frequencys_config.read(self.ConfigFile)
         if not self._Frequencys_config.has_section('main'):
         	self._Frequencys_config.add_section('main')
@@ -455,12 +455,12 @@ class NsfWatch90NoGui(gr.top_block):
 
     def set_Bandwidth(self, Bandwidth):
         self.Bandwidth = Bandwidth
-        self.radio_astro_ra_event_sink_0.set_sample_rate( self.Bandwidth*1.E-6)
-        self.radio_astro_ra_event_log_0.set_sample_rate( self.Bandwidth*1.e-6)
+        self.radio_astro_ra_event_sink_0.set_sample_rate( self.Bandwidth)
+        self.radio_astro_ra_event_log_0.set_sample_rate( self.Bandwidth)
         self.radio_astro_ra_ascii_sink_0.set_bandwidth( self.Bandwidth)
         self.radio_astro_detect_0.set_bw( self.Bandwidth)
         self.set_numin((self.Frequency - (self.Bandwidth/2.)))
-        self._Bandwidths_config = ConfigParser.ConfigParser()
+        self._Bandwidths_config = configparser.ConfigParser()
         self._Bandwidths_config.read(self.ConfigFile)
         if not self._Bandwidths_config.has_section('main'):
         	self._Bandwidths_config.add_section('main')
@@ -480,7 +480,7 @@ class NsfWatch90NoGui(gr.top_block):
     def set_observer(self, observer):
         self.observer = observer
         self.radio_astro_ra_ascii_sink_0.set_observers( self.observer)
-        self._observers_save_config = ConfigParser.ConfigParser()
+        self._observers_save_config = configparser.ConfigParser()
         self._observers_save_config.read(self.ConfigFile)
         if not self._observers_save_config.has_section('main'):
         	self._observers_save_config.add_section('main')
@@ -499,7 +499,7 @@ class NsfWatch90NoGui(gr.top_block):
     def set_nsigma(self, nsigma):
         self.nsigma = nsigma
         self.radio_astro_detect_0.set_dms( self.nsigma)
-        self._nsigmas_config = ConfigParser.ConfigParser()
+        self._nsigmas_config = configparser.ConfigParser()
         self._nsigmas_config.read(self.ConfigFile)
         if not self._nsigmas_config.has_section('main'):
         	self._nsigmas_config.add_section('main')
@@ -512,7 +512,7 @@ class NsfWatch90NoGui(gr.top_block):
     def set_nAve(self, nAve):
         self.nAve = nAve
         self.radio_astro_ra_ascii_sink_0.set_nave( self.nAve)
-        self._nAves_config = ConfigParser.ConfigParser()
+        self._nAves_config = configparser.ConfigParser()
         self._nAves_config.read(self.ConfigFile)
         if not self._nAves_config.has_section('main'):
         	self._nAves_config.add_section('main')
@@ -532,7 +532,7 @@ class NsfWatch90NoGui(gr.top_block):
         self.radio_astro_ra_event_sink_0.set_vlen( 2*self.fftsize)
         self.radio_astro_ra_event_log_0.set_vlen( 2*self.fftsize)
         self.radio_astro_detect_0.set_vlen( 2*self.fftsize)
-        self._fftsize_save_config = ConfigParser.ConfigParser()
+        self._fftsize_save_config = configparser.ConfigParser()
         self._fftsize_save_config.read(self.ConfigFile)
         if not self._fftsize_save_config.has_section('main'):
         	self._fftsize_save_config.add_section('main')
@@ -544,7 +544,7 @@ class NsfWatch90NoGui(gr.top_block):
 
     def set_Telescope(self, Telescope):
         self.Telescope = Telescope
-        self._telescope_save_config = ConfigParser.ConfigParser()
+        self._telescope_save_config = configparser.ConfigParser()
         self._telescope_save_config.read(self.ConfigFile)
         if not self._telescope_save_config.has_section('main'):
         	self._telescope_save_config.add_section('main')
@@ -564,7 +564,7 @@ class NsfWatch90NoGui(gr.top_block):
 
     def set_IQMode(self, IQMode):
         self.IQMode = IQMode
-        self._IQMode_save_config = ConfigParser.ConfigParser()
+        self._IQMode_save_config = configparser.ConfigParser()
         self._IQMode_save_config.read(self.ConfigFile)
         if not self._IQMode_save_config.has_section('main'):
         	self._IQMode_save_config.add_section('main')
@@ -579,7 +579,7 @@ class NsfWatch90NoGui(gr.top_block):
         self.sdrplay_rsp1a_source_0.set_if_atten_db(int(self.IF_attn))
         self.radio_astro_ra_ascii_sink_0.set_gain2( float(self.IF_attn))
         self.radio_astro_ra_ascii_sink_0.set_gain3( float(self.IF_attn))
-        self._IF_attn_save_config = ConfigParser.ConfigParser()
+        self._IF_attn_save_config = configparser.ConfigParser()
         self._IF_attn_save_config.read(self.ConfigFile)
         if not self._IF_attn_save_config.has_section('main'):
         	self._IF_attn_save_config.add_section('main')
@@ -606,7 +606,7 @@ class NsfWatch90NoGui(gr.top_block):
         self.sdrplay_rsp1a_source_0.set_lna_atten_step(int(self.Gain1))
         self.radio_astro_ra_event_sink_0.set_gain1( float(self.Gain1))
         self.radio_astro_ra_ascii_sink_0.set_gain1( float(self.Gain1))
-        self._Gain1s_config = ConfigParser.ConfigParser()
+        self._Gain1s_config = configparser.ConfigParser()
         self._Gain1s_config.read(self.ConfigFile)
         if not self._Gain1s_config.has_section('main'):
         	self._Gain1s_config.add_section('main')
@@ -628,7 +628,7 @@ class NsfWatch90NoGui(gr.top_block):
         self.Elevation = Elevation
         self.radio_astro_ra_event_sink_0.set_telel( self.Elevation)
         self.radio_astro_ra_ascii_sink_0.set_elevation( self.Elevation)
-        self._Elevation_save_config = ConfigParser.ConfigParser()
+        self._Elevation_save_config = configparser.ConfigParser()
         self._Elevation_save_config.read(self.ConfigFile)
         if not self._Elevation_save_config.has_section('main'):
         	self._Elevation_save_config.add_section('main')
@@ -640,7 +640,7 @@ class NsfWatch90NoGui(gr.top_block):
 
     def set_Device(self, Device):
         self.Device = Device
-        self._device_save_config = ConfigParser.ConfigParser()
+        self._device_save_config = configparser.ConfigParser()
         self._device_save_config.read(self.ConfigFile)
         if not self._device_save_config.has_section('main'):
         	self._device_save_config.add_section('main')
@@ -653,7 +653,7 @@ class NsfWatch90NoGui(gr.top_block):
 
     def set_DebugOn(self, DebugOn):
         self.DebugOn = DebugOn
-        self._DebugOn_save_config = ConfigParser.ConfigParser()
+        self._DebugOn_save_config = configparser.ConfigParser()
         self._DebugOn_save_config.read(self.ConfigFile)
         if not self._DebugOn_save_config.has_section('main'):
         	self._DebugOn_save_config.add_section('main')
@@ -665,7 +665,7 @@ class NsfWatch90NoGui(gr.top_block):
 
     def set_DcOffsetMode(self, DcOffsetMode):
         self.DcOffsetMode = DcOffsetMode
-        self._DcOffsetMode_save_config = ConfigParser.ConfigParser()
+        self._DcOffsetMode_save_config = configparser.ConfigParser()
         self._DcOffsetMode_save_config.read(self.ConfigFile)
         if not self._DcOffsetMode_save_config.has_section('main'):
         	self._DcOffsetMode_save_config.add_section('main')
@@ -677,7 +677,7 @@ class NsfWatch90NoGui(gr.top_block):
 
     def set_DabNotch(self, DabNotch):
         self.DabNotch = DabNotch
-        self._DabNotch_save_config = ConfigParser.ConfigParser()
+        self._DabNotch_save_config = configparser.ConfigParser()
         self._DabNotch_save_config.read(self.ConfigFile)
         if not self._DabNotch_save_config.has_section('main'):
         	self._DabNotch_save_config.add_section('main')
@@ -689,7 +689,7 @@ class NsfWatch90NoGui(gr.top_block):
 
     def set_BroadcastNotch(self, BroadcastNotch):
         self.BroadcastNotch = BroadcastNotch
-        self._BroadcastNotch_save_config = ConfigParser.ConfigParser()
+        self._BroadcastNotch_save_config = configparser.ConfigParser()
         self._BroadcastNotch_save_config.read(self.ConfigFile)
         if not self._BroadcastNotch_save_config.has_section('main'):
         	self._BroadcastNotch_save_config.add_section('main')
@@ -702,7 +702,7 @@ class NsfWatch90NoGui(gr.top_block):
     def set_BiasOn(self, BiasOn):
         self.BiasOn = BiasOn
         self.sdrplay_rsp1a_source_0.set_biasT(bool(self.BiasOn))
-        self._BiasOn_save_config = ConfigParser.ConfigParser()
+        self._BiasOn_save_config = configparser.ConfigParser()
         self._BiasOn_save_config.read(self.ConfigFile)
         if not self._BiasOn_save_config.has_section('main'):
         	self._BiasOn_save_config.add_section('main')
@@ -716,7 +716,7 @@ class NsfWatch90NoGui(gr.top_block):
         self.Azimuth = Azimuth
         self.radio_astro_ra_event_sink_0.set_telaz( self.Azimuth)
         self.radio_astro_ra_ascii_sink_0.set_azimuth( self.Azimuth)
-        self._Azimuth_save_config = ConfigParser.ConfigParser()
+        self._Azimuth_save_config = configparser.ConfigParser()
         self._Azimuth_save_config.read(self.ConfigFile)
         if not self._Azimuth_save_config.has_section('main'):
         	self._Azimuth_save_config.add_section('main')
