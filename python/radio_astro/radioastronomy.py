@@ -1312,7 +1312,7 @@ def lines(linelist, lineWidth, x, y):
     """
 
     nline = len(linelist) 
-    nwidth = len(lineWidth)  # use last value if more lines than widths
+    nwidths = len(lineWidth)  # use last value if more lines than widths
 
     nx = len(x)
     nx2 = int(nx/2)
@@ -1329,14 +1329,11 @@ def lines(linelist, lineWidth, x, y):
         
         # find line position
         nu = linelist[jjj]
-        if nwidth == 1:
-            nwidth = lineWidth 
-        else:
-            nwidth = lineWidth[min(jjj, nwidth-1)]
-        nwidth2 = max(1, nwidth/2)
+        nwidth = lineWidth[min(jjj, nwidths-1)]
+        nwidth2 = max(1, nwidth//2)
         iline = 0
 
-        for iii in range(nwidth2, nx-nwidth2+1):
+        for iii in range(nwidth2, nx-nwidth2-1): # stay inside the data
             if increasing: # if x increasing with channel
                 if x[iii] <= nu and nu < x[iii+1]:
                     iline = iii+1
