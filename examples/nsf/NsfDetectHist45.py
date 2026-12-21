@@ -26,7 +26,6 @@ from PyQt5.QtCore import QObject, pyqtSlot
 from gnuradio import blocks
 from gnuradio import eng_notation
 from gnuradio import gr
-from gnuradio import iio
 from gnuradio import qtgui
 from gnuradio.eng_option import eng_option
 from gnuradio.filter import firdes
@@ -34,6 +33,7 @@ from gnuradio.qtgui import Range, RangeWidget
 from optparse import OptionParser
 import configparser
 from gnuradio import radio_astro
+from gnuradio import soapy
 import sip
 import sys
 from gnuradio import qtgui
@@ -319,7 +319,19 @@ class NsfDetectHist45(gr.top_block, Qt.QWidget):
             self.top_grid_layout.setRowStretch(r, 1)
         for c in range(0, 5):
             self.top_grid_layout.setColumnStretch(c, 1)
-        self.pluto_source_0 = iio.pluto_source('192.168.2.1', int(int(Frequency)), int(int(Bandwidth)), int(20000000), 0x8000, False, False, True, "manual", float(Gain1), '', True)
+        self.soapy_plutosdr_source_0 = None
+        dev = 'driver=plutosdr'
+        stream_args = ''
+        tune_args = ['']
+        settings = ['']
+
+        self.soapy_plutosdr_source_0 = soapy.source(dev, "fc32", 1, '',
+                                  stream_args, tune_args, settings)
+        self.soapy_plutosdr_source_0.set_sample_rate(0, Bandwidth)
+        self.soapy_plutosdr_source_0.set_bandwidth(0, 20e6)
+        self.soapy_plutosdr_source_0.set_gain_mode(0, False)
+        self.soapy_plutosdr_source_0.set_frequency(0, Frequency)
+        self.soapy_plutosdr_source_0.set_gain(0, min(max(Gain1, 0.0), 73.0))
         self.blocks_stream_to_vector_0 = blocks.stream_to_vector(gr.sizeof_gr_complex*1, fftsize)
         self.blocks_complex_to_float_0 = blocks.complex_to_float(1)
 
@@ -331,8 +343,8 @@ class NsfDetectHist45(gr.top_block, Qt.QWidget):
         self.connect((self.blocks_complex_to_float_0, 1), (self.qtgui_histogram_sink_x_0, 1))
         self.connect((self.blocks_complex_to_float_0, 0), (self.qtgui_histogram_sink_x_0, 0))
         self.connect((self.blocks_stream_to_vector_0, 0), (self.radio_astro_detect_0, 0))
-        self.connect((self.pluto_source_0, 0), (self.blocks_complex_to_float_0, 0))
-        self.connect((self.pluto_source_0, 0), (self.blocks_stream_to_vector_0, 0))
+        self.connect((self.soapy_plutosdr_source_0, 0), (self.blocks_complex_to_float_0, 0))
+        self.connect((self.soapy_plutosdr_source_0, 0), (self.blocks_stream_to_vector_0, 0))
         self.connect((self.radio_astro_detect_0, 0), (self.radio_astro_ra_event_sink_0, 0))
 
     def closeEvent(self, event):
@@ -536,7 +548,7 @@ class NsfDetectHist45(gr.top_block, Qt.QWidget):
         self.Gain1 = Gain1
         Qt.QMetaObject.invokeMethod(self._Gain1_line_edit, "setText", Qt.Q_ARG("QString", eng_notation.num_to_str(self.Gain1)))
         self.radio_astro_ra_event_sink_0.set_gain1( float(self.Gain1))
-        self.pluto_source_0.set_params(int(int(self.Frequency)), int(int(self.Bandwidth)), int(20000000), False, False, True, "manual", float(self.Gain1), '', True)
+        self.soapy_plutosdr_source_0.set_gain(0, min(max(self.Gain1, 0.0), 73.0))
         self._Gain1s_config = configparser.ConfigParser()
         self._Gain1s_config.read(self.ConfigFile)
         if not self._Gain1s_config.has_section('main'):
@@ -552,7 +564,7 @@ class NsfDetectHist45(gr.top_block, Qt.QWidget):
         Qt.QMetaObject.invokeMethod(self._Frequency_line_edit, "setText", Qt.Q_ARG("QString", eng_notation.num_to_str(self.Frequency)))
         self.radio_astro_ra_event_sink_0.set_frequency( self.Frequency)
         self.radio_astro_detect_0.set_freq( self.Frequency)
-        self.pluto_source_0.set_params(int(int(self.Frequency)), int(int(self.Bandwidth)), int(20000000), False, False, True, "manual", float(self.Gain1), '', True)
+        self.soapy_plutosdr_source_0.set_frequency(0, self.Frequency)
         self._Frequencys_config = configparser.ConfigParser()
         self._Frequencys_config.read(self.ConfigFile)
         if not self._Frequencys_config.has_section('main'):
@@ -604,7 +616,7 @@ class NsfDetectHist45(gr.top_block, Qt.QWidget):
         Qt.QMetaObject.invokeMethod(self._Bandwidth_line_edit, "setText", Qt.Q_ARG("QString", eng_notation.num_to_str(self.Bandwidth)))
         self.radio_astro_ra_event_sink_0.set_sample_rate( self.Bandwidth)
         self.radio_astro_detect_0.set_bw( self.Bandwidth)
-        self.pluto_source_0.set_params(int(int(self.Frequency)), int(int(self.Bandwidth)), int(20000000), False, False, True, "manual", float(self.Gain1), '', True)
+        self.soapy_plutosdr_source_0.set_sample_rate(0, self.Bandwidth)
         self._Bandwidths_config = configparser.ConfigParser()
         self._Bandwidths_config.read(self.ConfigFile)
         if not self._Bandwidths_config.has_section('main'):
