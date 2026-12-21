@@ -24,13 +24,13 @@ from gnuradio import analog
 from gnuradio import blocks
 from gnuradio import eng_notation
 from gnuradio import gr
-from gnuradio import iio
 from gnuradio import qtgui
 from gnuradio.eng_option import eng_option
 from gnuradio.filter import firdes
 from gnuradio.qtgui import Range, RangeWidget
 from optparse import OptionParser
 from gnuradio import radio_astro
+from gnuradio import soapy
 import sip
 import sys
 from gnuradio import qtgui
@@ -252,7 +252,19 @@ class NsfPing(gr.top_block, Qt.QWidget):
             self.top_grid_layout.setRowStretch(r, 1)
         for c in range(0, 2):
             self.top_grid_layout.setColumnStretch(c, 1)
-        self.pluto_sink_0 = iio.pluto_sink('', int(float(Frequency+Offset)), int(float(Bandwidth)), int(20000000), 0x8000, False, float(Attn1), '', True)
+        self.soapy_plutosdr_sink_0 = None
+        dev = 'driver=plutosdr'
+        stream_args = ''
+        tune_args = ['']
+        settings = ['']
+
+        self.soapy_plutosdr_sink_0 = soapy.sink(dev, "fc32", 1, '',
+                                  stream_args, tune_args, settings)
+        self.soapy_plutosdr_sink_0.set_sample_rate(0, Bandwidth)
+        self.soapy_plutosdr_sink_0.set_bandwidth(0, 20e6)
+        self.soapy_plutosdr_sink_0.set_frequency(0, Frequency+Offset)
+        # The Pluto driver takes a gain of 0 to 89 dB, where 89 is no attenuation.
+        self.soapy_plutosdr_sink_0.set_gain(0, min(max(89.0 - Attn1, 0.0), 89.0))
         self.blocks_vector_to_stream_0 = blocks.vector_to_stream(gr.sizeof_gr_complex*1, fftsize)
         self.blocks_threshold_ff_0 = blocks.threshold_ff(.999999, 1., 1.)
         (self.blocks_threshold_ff_0).set_max_output_buffer(1)
@@ -338,7 +350,7 @@ class NsfPing(gr.top_block, Qt.QWidget):
         self.connect((self.blocks_float_to_complex_0, 0), (self.blocks_multiply_xx_0, 0))
         self.connect((self.blocks_multiply_const_vxx_0, 0), (self.blocks_complex_to_float_0, 0))
         self.connect((self.blocks_multiply_const_vxx_0, 0), (self.blocks_stream_to_vector_0, 0))
-        self.connect((self.blocks_multiply_const_vxx_0, 0), (self.pluto_sink_0, 0))
+        self.connect((self.blocks_multiply_const_vxx_0, 0), (self.soapy_plutosdr_sink_0, 0))
         self.connect((self.blocks_multiply_const_vxx_0_1, 0), (self.blocks_float_to_complex_0, 1))
         self.connect((self.blocks_multiply_const_vxx_0_1, 0), (self.blocks_float_to_complex_0, 0))
         self.connect((self.blocks_multiply_xx_0, 0), (self.blocks_add_xx_0, 0))
@@ -398,7 +410,7 @@ class NsfPing(gr.top_block, Qt.QWidget):
 
     def set_Offset(self, Offset):
         self.Offset = Offset
-        self.pluto_sink_0.set_params(int(float(self.Frequency+self.Offset)), int(float(self.Bandwidth)), int(20000000), float(self.Attn1), '', True)
+        self.soapy_plutosdr_sink_0.set_frequency(0, self.Frequency+self.Offset)
 
     def get_Mode(self):
         return self.Mode
@@ -429,7 +441,7 @@ class NsfPing(gr.top_block, Qt.QWidget):
         self.Frequency = Frequency
         self.radio_astro_ra_event_sink_0.set_frequency( self.Frequency)
         self.radio_astro_detect_0.set_freq( self.Frequency)
-        self.pluto_sink_0.set_params(int(float(self.Frequency+self.Offset)), int(float(self.Bandwidth)), int(20000000), float(self.Attn1), '', True)
+        self.soapy_plutosdr_sink_0.set_frequency(0, self.Frequency+self.Offset)
 
     def get_EventMode(self):
         return self.EventMode
@@ -448,7 +460,7 @@ class NsfPing(gr.top_block, Qt.QWidget):
         self.radio_astro_ra_event_log_0.set_sample_rate( self.Bandwidth)
         self.radio_astro_detect_0.set_bw( self.Bandwidth)
         self.qtgui_time_sink_x_0_0.set_samp_rate(self.Bandwidth)
-        self.pluto_sink_0.set_params(int(float(self.Frequency+self.Offset)), int(float(self.Bandwidth)), int(20000000), float(self.Attn1), '', True)
+        self.soapy_plutosdr_sink_0.set_sample_rate(0, self.Bandwidth)
 
     def get_Attn1(self):
         return self.Attn1
@@ -456,7 +468,7 @@ class NsfPing(gr.top_block, Qt.QWidget):
     def set_Attn1(self, Attn1):
         self.Attn1 = Attn1
         Qt.QMetaObject.invokeMethod(self._Attn1_line_edit, "setText", Qt.Q_ARG("QString", eng_notation.num_to_str(self.Attn1)))
-        self.pluto_sink_0.set_params(int(float(self.Frequency+self.Offset)), int(float(self.Bandwidth)), int(20000000), float(self.Attn1), '', True)
+        self.soapy_plutosdr_sink_0.set_gain(0, min(max(89.0 - self.Attn1, 0.0), 89.0))
 
 
 def main(top_block_cls=NsfPing, options=None):
