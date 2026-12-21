@@ -1,0 +1,15 @@
+name: Check Pluto gain
+on: { push: { branches: [tmp-check-pluto] } }
+permissions: { contents: read }
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          sudo apt-get update -q > /dev/null
+          sudo apt-get install -y -q --no-install-recommends gnuradio > /dev/null
+          export GRC_BLOCKS_PATH=$PWD/grc
+          mkdir out && grcc -o out examples/spectrometry/polyphase-spectrometer-pluto.grc > grcc.log 2>&1 || cat grcc.log
+          grep -hnE "pluto_source_0\.set_|fmcomms2_source" out/*.py | sed 's/^/PLUTO|/'
