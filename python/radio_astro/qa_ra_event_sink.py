@@ -63,8 +63,10 @@ class qa_ra_event_sink(gr_unittest.TestCase):
         samples = np.arange(VLEN) + 1j
         tag_list = [gr.tag_utils.python_to_tag((0, pmt.intern(key), pmt.from_double(value), pmt.PMT_F))
                     for key, value in tags.items()]
+        source = blocks.vector_source_c(samples, False, VLEN, tag_list)
+        sink = self.make_sink()    # keep a reference while the flowgraph runs
         tb = gr.top_block()
-        tb.connect(blocks.vector_source_c(samples, False, VLEN, tag_list), self.make_sink())
+        tb.connect(source, sink)
         tb.run()
         files = glob.glob("../events/*.eve")
         self.assertEqual(len(files), 1)
