@@ -299,7 +299,7 @@ blocks:
   id: variable
   parameters:
     comment: ''
-    value: '"/home/kbandura/Spectra2021/"'
+    value: '"./"'
   states:
     bus_sink: false
     bus_source: false
