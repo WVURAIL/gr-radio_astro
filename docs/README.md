@@ -72,10 +72,10 @@ sudo ldconfig
 
 ## Plots in a web browser
 
-The `Web` programs and `vectordemobokeh` need [gr-bokehgui](https://github.com/gnuradio/gr-bokehgui) and Ubuntu 24.04 or 26.04. On Ubuntu 22.04, installing Bokeh this way brings in a NumPy version that stops GNU Radio from starting.
+The `Web` programs and `vectordemobokeh` need [gr-bokehgui](https://github.com/gnuradio/gr-bokehgui) and Ubuntu 24.04 or 26.04. On Ubuntu 22.04, installing Bokeh this way brings in a NumPy version that stops GNU Radio from starting. gr-bokehgui does not work with Bokeh 3.10 yet.
 ```sh
 sudo apt-get install python3-pip nodejs
-pip install --user --break-system-packages "bokeh>=3.5"
+pip install --user --break-system-packages "bokeh>=3.5,<3.10"
 git clone https://github.com/gnuradio/gr-bokehgui.git
 cd gr-bokehgui
 cmake -S . -B build
