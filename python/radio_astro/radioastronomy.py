@@ -845,6 +845,8 @@ class Spectrum(object):
                 parts[1] = parts[1].upper()
                 if parts[1] == 'UTC':
                     timefmt = "%Y-%m-%d %H:%M:%S.%f"
+                    if '.' not in parts[4]:    # exactly on a second
+                        timefmt = "%Y-%m-%d %H:%M:%S"
                     utc = datetime.datetime.strptime(parts[3] + " " + parts[4], timefmt)
                     self.utc = utc
                 if parts[1] == "SECONDS":
