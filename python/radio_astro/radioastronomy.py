@@ -827,8 +827,13 @@ class Spectrum(object):
             # exit when reaching end of the header
             if linecount == 0:
                 parts[1] = parts[1].upper()
-                if parts[1] not in ('FILE:', 'FILE'):
-                    print("Warning: this may not be an NSF Spectrum file. First line: %s" % (line.strip()))
+                if ((not parts[1] != 'FILE:') and (not parts[1] != "FILE")):
+                    print("")
+                    print("read_spec_ascii input error!")
+                    print("")
+                    print("First Line: %s" % ( parts[1]))
+                    print("Input not an NSF Spectrum file: %s" % (fullname))
+                    exit()
             linecount = linecount + 1
 # if a very short or blank line
             if len(line) < 3:

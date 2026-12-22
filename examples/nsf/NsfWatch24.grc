@@ -1014,7 +1014,7 @@ blocks:
     bb_gain7: '20'
     bb_gain8: '20'
     bb_gain9: '20'
-    bw0: float(Bandwidth)
+    bw0: float(Bandwidth*1e6)
     bw1: '0'
     bw10: '0'
     bw11: '0'
@@ -1284,7 +1284,7 @@ blocks:
     nchan: '1'
     num_mboards: '1'
     sample_rate: float(Bandwidth)
-    sync: none
+    sync: sync
     time_source0: ''
     time_source1: ''
     time_source2: ''

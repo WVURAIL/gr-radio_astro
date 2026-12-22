@@ -1,19 +1,17 @@
-title: gr-radio_astro
-brief: GNU Radio blocks and flowgraphs for radio astronomy
-tags:
+title: The RADIO_ASTRO OOT Module
+brief: Short description of gr-radio_astro
+tags: # Tags are arbitrary, but look at CGRAN what other authors are using
   - sdr
-  - radio astronomy
-  - hydrogen line
 author:
-  - Pranav Sanghavi
-  - Glen Langston
-  - Kevin Bandura
-  - John Makous
-  - Franco Venturi
-  - EJ Kreinar
-  - Dylan Gormley
-gr_supported_version: 3.10
-repo: https://github.com/WVURAIL/gr-radio_astro
-website: https://rail.wvu.edu/dspira/
+  - Author Name <authors@email.address>
+copyright_owner:
+  - Copyright Owner 1
+license:
+gr_supported_version: # Put a comma separated list of supported GR versions here
+#repo: # Put the URL of the repository here, or leave blank for default
+#website: <module_website> # If you have a separate project website, put it here
+#icon: <icon_url> # Put a URL to a square image here that will be used as an icon on CGRAN
 ---
-Blocks and flowgraphs for observing with software-defined radios: averaging and recording spectra of the hydrogen line, detecting short events, and calibrating with hot and cold loads.
+A longer, multi-line description of gr-radio_astro.
+You may use some *basic* Markdown here.
+If left empty, it will try to find a README file instead.

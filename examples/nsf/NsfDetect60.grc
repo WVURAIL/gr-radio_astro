@@ -899,7 +899,7 @@ blocks:
     nchan: '1'
     num_mboards: '1'
     sample_rate: Bandwidth
-    sync: none
+    sync: sync
     time_source0: ''
     time_source1: ''
     time_source2: ''

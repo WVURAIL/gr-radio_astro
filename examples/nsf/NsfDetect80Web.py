@@ -228,10 +228,10 @@ class NsfDetect80Web(gr.top_block):
         self.bokehgui_vector_sink_x_0_plot = bokehgui.vec_sink_c(self.plot_lst, self.bokehgui_vector_sink_x_0, update_time = 1000, legend_list = legend_list, is_message =False)
 
         self.bokehgui_vector_sink_x_0_plot.set_y_axis([-.9, .9])
-        self.bokehgui_vector_sink_x_0_plot.set_y_label('Intensity' + '(' +'Counts'+')')
+        self.bokehgui_vector_sink_x_0_plot.set_y_label('Inensity' + '(' +'Counts'+')')
         self.bokehgui_vector_sink_x_0_plot.set_x_label('Time' + '(' +"Microseconds"+')')
 
-        self.bokehgui_vector_sink_x_0_plot.set_x_values([i*1.e6/Bandwidth for i in range(fftsize)])
+        self.bokehgui_vector_sink_x_0_plot.set_x_values((0,1))
         self.bokehgui_vector_sink_x_0_plot.enable_grid(False)
         self.bokehgui_vector_sink_x_0_plot.enable_axis_labels(True)
         self.bokehgui_vector_sink_x_0_plot.enable_legend(True)

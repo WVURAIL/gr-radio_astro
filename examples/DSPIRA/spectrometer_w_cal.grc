@@ -123,7 +123,7 @@ blocks:
   id: variable
   parameters:
     comment: ''
-    value: sinc_window*np.hamming(4*vec_length)
+    value: sinc*np.hamming(4*vec_length)
   states:
     bus_sink: false
     bus_source: false
@@ -299,7 +299,7 @@ blocks:
   id: variable
   parameters:
     comment: ''
-    value: '"./"'
+    value: '"/home/kbandura/Spectra2021/"'
   states:
     bus_sink: false
     bus_source: false
@@ -390,7 +390,7 @@ blocks:
     coordinate: [688, 764.0]
     rotation: 0
     state: true
-- name: sinc_window
+- name: sinc
   id: variable
   parameters:
     comment: ''
@@ -446,7 +446,7 @@ blocks:
 - name: vec_length
   id: variable
   parameters:
-    comment: Set this before starting. It cannot change while the program runs.
+    comment: ''
     value: '4096'
   states:
     bus_sink: false
@@ -1233,7 +1233,7 @@ blocks:
     nchan: '1'
     num_mboards: '1'
     sample_rate: samp_rate
-    sync: none
+    sync: sync
     time_source0: gpsdo
     time_source1: ''
     time_source2: ''

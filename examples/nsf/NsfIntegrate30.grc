@@ -1117,7 +1117,7 @@ blocks:
   parameters:
     affinity: '3'
     alias: ''
-    ant0: ''
+    ant0: '1'
     ant1: ''
     ant10: ''
     ant11: ''
@@ -1452,7 +1452,7 @@ blocks:
     nchan: '1'
     num_mboards: '1'
     sample_rate: Bandwidth
-    sync: none
+    sync: sync
     time_source0: ''
     time_source1: ''
     time_source2: ''

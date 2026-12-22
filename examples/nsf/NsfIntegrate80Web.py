@@ -240,7 +240,7 @@ class NsfIntegrate80Web(gr.top_block):
         self.bokehgui_vector_sink_x_0_plot.set_y_label('Intensity' + '(' +'Counts'+')')
         self.bokehgui_vector_sink_x_0_plot.set_x_label('Channel' + '(' +'(Int)'+')')
 
-        self.bokehgui_vector_sink_x_0_plot.set_x_values(list(range(fftsize)))
+        self.bokehgui_vector_sink_x_0_plot.set_x_values([0,1])
         self.bokehgui_vector_sink_x_0_plot.enable_grid(False)
         self.bokehgui_vector_sink_x_0_plot.enable_axis_labels(True)
         self.bokehgui_vector_sink_x_0_plot.enable_legend(True)

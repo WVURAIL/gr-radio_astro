@@ -390,6 +390,7 @@ class NsfIntegrate30(gr.top_block, Qt.QWidget):
         self.rtlsdr_source_0 = osmosdr.source(
             args="numchan=" + str(1) + " " + Device
         )
+        self.rtlsdr_source_0.set_time_unknown_pps(osmosdr.time_spec_t())
         self.rtlsdr_source_0.set_sample_rate(Bandwidth)
         self.rtlsdr_source_0.set_center_freq(Frequency, 0)
         self.rtlsdr_source_0.set_freq_corr(0, 0)
@@ -399,7 +400,7 @@ class NsfIntegrate30(gr.top_block, Qt.QWidget):
         self.rtlsdr_source_0.set_gain(Gain1, 0)
         self.rtlsdr_source_0.set_if_gain(float(Gain2), 0)
         self.rtlsdr_source_0.set_bb_gain(float(Gain3), 0)
-        self.rtlsdr_source_0.set_antenna('', 0)
+        self.rtlsdr_source_0.set_antenna('1', 0)
         self.rtlsdr_source_0.set_bandwidth(Bandwidth, 0)
         self.rtlsdr_source_0.set_processor_affinity([3])
         self.radio_astro_vmedian_0_1 = radio_astro.vmedian(fftsize, 4)

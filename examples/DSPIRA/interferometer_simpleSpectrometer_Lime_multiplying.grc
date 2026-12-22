@@ -125,7 +125,7 @@ blocks:
   id: variable
   parameters:
     comment: ''
-    value: '"hornA_"'
+    value: '"/home/john/dspira_2021/interferometer_data/test_files/hornA/"'
   states:
     bus_sink: false
     bus_source: false
@@ -137,7 +137,7 @@ blocks:
   id: variable
   parameters:
     comment: ''
-    value: '"hornB_"'
+    value: '"/home/john/dspira_2021/interferometer_data/test_files/hornB/"'
   states:
     bus_sink: false
     bus_source: false
@@ -149,7 +149,7 @@ blocks:
   id: variable
   parameters:
     comment: ''
-    value: '"magnitude_"'
+    value: '"/home/john/dspira_2021/interferometer_data/test_files/magnitude/"'
   states:
     bus_sink: false
     bus_source: false
@@ -161,7 +161,7 @@ blocks:
   id: variable
   parameters:
     comment: ''
-    value: '"phase_"'
+    value: '"/home/john/dspira_2021/interferometer_data/test_files/phase/"'
   states:
     bus_sink: false
     bus_source: false
