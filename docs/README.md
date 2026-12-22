@@ -17,7 +17,7 @@ These steps build the blocks for GNU Radio 3.10 on Ubuntu 22.04 or 24.04.
 1. Install GNU Radio, the build tools and the SDR drivers:
    ```sh
    sudo apt-get update
-   sudo apt-get install gnuradio-dev gr-osmosdr airspy git cmake build-essential pkg-config libboost-all-dev libgmp-dev liborc-0.4-dev python3-dev python3-numpy python3-h5py python3-ephem pybind11-dev python3-pybind11
+   sudo apt-get install gnuradio-dev gr-osmosdr airspy git cmake build-essential pkg-config libboost-all-dev libgmp-dev liborc-0.4-dev libsndfile1-dev python3-dev python3-numpy python3-h5py python3-ephem pybind11-dev python3-pybind11
    ```
 2. Clone the repository, then build and install it:
    ```sh
