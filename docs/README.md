@@ -8,42 +8,39 @@ This package provides GNUradio OOT modules and `grc` flowgraphs that facilates R
 There are two flavors of this projects:
 
 1. NSF Integrate and Detect softwares that allow for HI measurements and also event detections from cosmic ray detections, developed by Dr. Glen Langston. See [here](https://github.com/WVURAIL/gr-radio_astro/wiki/Nsf-gr-radio_astro) and the [lightwork memo series](https://wvurail.org/lightwork/) for more details. 
-2. DSPIRA software developed for and by High School Teachers part of the [NSF funded RET program called Digital Signal Processing in Radio Astronomy (DSPIRA)](https://www.nsf.gov/awardsearch/showAward?AWD_ID=1611114) at WVU university from the summers of 2017 to 2021. For more details visit the [webpage](https://wvurail.org/dspira-lessons/about/) and the companion website called [dspira-lessons](https://wvurail.org/dspira-lessons/) that has lessons, guides and more material help one to use radio astronomy in a high school classroom. This material is designed by the High School teachers part of this program. 
+2. DSPIRA software developed for and by High School Teachers part of the [NSF funded RET program called Digital Signal Processing in Radio Astronomy (DSPIRA)](https://www.nsf.gov/awardsearch/show-award/?AWD_ID=1611114) at WVU university from the summers of 2017 to 2021. For more details visit the [webpage](https://wvurail.org/dspira-lessons/about/) and the companion website called [dspira-lessons](https://wvurail.org/dspira-lessons/) that has lessons, guides and more material help one to use radio astronomy in a high school classroom. This material is designed by the High School teachers part of this program. 
 
 # Installing from Source
 
-1. Install GNUradio
-2. 2. Install gnuradio external python dependencies and SDR drivers by typing the following and hit enter:
+These steps build the blocks for GNU Radio 3.10 on Ubuntu 22.04 or 24.04.
+
+1. Install GNU Radio, the build tools and the SDR drivers:
+   ```sh
+   sudo apt-get update
+   sudo apt-get install gnuradio-dev gr-osmosdr airspy git cmake build-essential pkg-config libboost-all-dev libgmp-dev liborc-0.4-dev libsndfile1-dev python3-dev python3-numpy python3-h5py python3-ephem pybind11-dev python3-pybind11
    ```
-      sudo apt install gnuradio gr-osmosdr airspy python3-h5py python3-ephem git cmake liborc-0.4-dev -y
+2. Clone the repository, then build and install it:
+   ```sh
+   git clone https://github.com/WVURAIL/gr-radio_astro.git
+   cd gr-radio_astro
+   cmake -S . -B build
+   cmake --build build
+   sudo cmake --install build
+   sudo ldconfig
    ```
-3. To clone the repository:
-```
-git clone https://github.com/WVURAIL/gr-radio_astro.git
-```
-4. Switch to the gr-radio_astro directory: `cd gr-radio_astro`
-5. Make a build directory: `mkdir build`, and then move to it: `cd build`  
-6. Then run the following in the build directory:
-      ```
-      cmake ..
-      sudo make
-      sudo make install
-      ```
-**Additional Steps for setting the proper Python environment:**
-   
-8. Edit your `.bashrc` file and add this to the bottom to set Python path: `export PYTHONPATH=/usr/local/lib/python3/dist-packages:/usr/local/lib/python3.12/dist-packages:$PYTHONPATH`
-9. Additionally you can create appropriate symbolic links
-   1.  Check which python is the installed version of GNURadio by opening  `gnuradio-companion` in a terminal window and click on `Help --> About` and noting the python version on the dialog box that opens.  
-   2.  Go to the following by typing: `cd /usr/local/lib/python3.12/dist-packages` or `cd /usr/local/lib/python3.10/dist-packages` for the appropriate python version. 
-   3.  Type `ln -s /usr/local/lib/python3/dist-packages/radio_astro`   
+3. Check that Python finds the blocks:
+   ```sh
+   python3 -c "from gnuradio import radio_astro; print(radio_astro.__file__)"
+   ```
+   The blocks then appear in GNU Radio Companion under `radio_astro`.
 
 
 # Running from a bootable USB Flash Drive with preinstalled software:
 
-[Instructions to set up a persistant USB flash with preinstalled software drive are here](https://wvurail.org//dspira-lessons/Install_Ubuntu_spectrometer_onFlashdrive)
+[Instructions to set up a persistent USB flash drive with preinstalled software are here](https://rail.wvu.edu/dspira/Install_Ubuntu_spectrometer_onFlashdrive)
 
 ---- 
-TODO: Update for 3.10 below the instructions are for 3.8
+The Raspberry Pi image below is from 2021 and has GNU Radio 3.8.
 
 # Installing on a Raspberry Pi. 
 
