@@ -1023,7 +1023,7 @@ blocks:
     nchan: '1'
     num_mboards: '1'
     sample_rate: Bandwidth
-    sync: sync
+    sync: none
     time_source0: ''
     time_source1: ''
     time_source2: ''
