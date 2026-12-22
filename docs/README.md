@@ -16,6 +16,10 @@ The [examples page](../examples/README.md) lists every program and the radio it 
 
 These steps build the blocks for GNU Radio 3.10 on Ubuntu 22.04, 24.04 or 26.04.
 
+On an older computer, use an older version:
+- GNU Radio 3.8 (Ubuntu 20.04): the `gr38` branch, with [these steps](https://wvurail.org/dspira-lessons/gr_radio_astro_Installation_Ubuntu20)
+- GNU Radio 3.7: the `gr37-maint` branch
+
 1. Install GNU Radio, the build tools and the SDR drivers:
    ```sh
    sudo apt-get update
@@ -97,6 +101,8 @@ The `Web` programs and `vectordemobokeh` need [gr-bokehgui](https://github.com/g
    ```
 
 
+<a name="running-from-a-bootable-usb-flash-drive-with-preinstalled-software"></a>
+
 # Running from a USB flash drive with the software installed
 
 [Instructions to set up a persistent USB flash drive with preinstalled software are here](https://rail.wvu.edu/dspira/Install_Ubuntu_spectrometer_onFlashdrive)
@@ -112,6 +118,8 @@ The Raspberry Pi image below is from 2021 and has GNU Radio 3.8.
 1. Raspberry Pi 4 Model B
 2. Raspberry Pi 400
 
+
+<a name="installing-ubuntu-image-with-radio-astronomy-preinstalled--on-a-raspberry-pi"></a>
 
 ## Installing the Ubuntu image with radio astronomy software on a Raspberry Pi
 This image requires a minimum of 16GB of space on the SD card. 
