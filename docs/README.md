@@ -12,7 +12,7 @@ There are two flavors of this projects:
 
 # Installing from Source
 
-These steps build the blocks for GNU Radio 3.10 on Ubuntu 22.04 or 24.04.
+These steps build the blocks for GNU Radio 3.10 on Ubuntu 22.04, 24.04 or 26.04.
 
 1. Install GNU Radio, the build tools and the SDR drivers:
    ```sh
