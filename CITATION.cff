@@ -26,8 +26,6 @@ authors:
   - family-names: "Gormley"
     given-names: "Dylan"
     affiliation: "West Virginia University"
-version: "v2026.12-gr310"
-date-released: "2026-12-22"
 doi: "10.5281/zenodo.14583456"
 repository-code: "https://github.com/WVURAIL/gr-radio_astro"
 keywords:
