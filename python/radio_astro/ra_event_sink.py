@@ -40,16 +40,7 @@ import datetime
 import numpy as np
 from gnuradio import gr
 import pmt
-from gnuradio.radio_astro import radioastronomy
-
-try:
-    from . import jdutil
-except:
-    print("jdutil is needed to compute Modified Julian Days")
-    print("try:")
-    print("git clone https://github.com/jiffyclub/jdutil.py")
-    print("")
-    print("Good Luck! -- Glen")
+from gnuradio.radio_astro import jdutil, radioastronomy
 
 class ra_event_sink(gr.sync_block):
     """
@@ -112,6 +103,7 @@ class ra_event_sink(gr.sync_block):
         if self.bandwidthHz > 50.e6:
             print("Invalid Bandwidth: ", self.bandwidthHz)
             self.bandwidthHz = 10.e6
+        self.obs.bandwidthHz = self.bandwidthHz
         print("Setting Bandwidth: %10.6f MHz" % (1.E-6*self.obs.bandwidthHz))
         self.obs.dt = 1./np.fabs(self.obs.bandwidthHz)
         t = -self.obs.dt * self.obs.refSample
@@ -132,9 +124,9 @@ class ra_event_sink(gr.sync_block):
         frequencyHz = float(frequencyHz)
         if frequencyHz < 10000.:
             print("Invalid Frequency: %12.3f (Hz)" % (frequencyHz))
-            frequencyHz + 2.5e6
-            
+
         self.frequencyHz = frequencyHz
+        self.obs.centerFreqHz = self.frequencyHz
         if doSave:
             self.obs.write_ascii_file(self.setupdir, self.noteName)
 
@@ -187,7 +179,7 @@ class ra_event_sink(gr.sync_block):
         """
         Save SDR Gain parameter (dB) alias
         """
-        self.set_gain1( self, gain1, doSave)
+        self.set_gain1(gain1, doSave)
 
     def set_telaz(self, telaz, doSave=True):
         """
@@ -210,7 +202,7 @@ class ra_event_sink(gr.sync_block):
         self.obs.xdata = np.zeros(self.vlen)
         self.obs.ydataA = np.zeros(self.vlen)
         self.obs.ydataB = np.zeros(self.vlen)
-        self.obs.refsample = self.vlen/2.
+        self.obs.refSample = self.vlen/2
         self.obs.count = 1
         if doSave:
             self.obs.write_ascii_file(self.setupdir, self.noteName)
@@ -444,7 +436,7 @@ class ra_event_sink(gr.sync_block):
                         self.eutc = float(0.0)
                         milliseconds = microseconds[0:3]
                     else:
-                        yymmdd = yymmdd.replace(":", "")
+                        yymmdd, hhmmss = yymmdd.replace(":", "").split("T")
                     yymmdd = yymmdd + "T" + hhmmss + "_" + milliseconds
                     outname = yymmdd + '.eve'   # tag as an event
                     self.obs.writecount = self.obs.writecount + 1

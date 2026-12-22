@@ -579,7 +579,6 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
         self.osmosdr_source_0 = osmosdr.source(
             args="numchan=" + str(1) + " " + Device
         )
-        self.osmosdr_source_0.set_time_unknown_pps(osmosdr.time_spec_t())
         self.osmosdr_source_0.set_sample_rate(Bandwidth)
         self.osmosdr_source_0.set_center_freq(Frequency, 0)
         self.osmosdr_source_0.set_freq_corr(0, 0)
