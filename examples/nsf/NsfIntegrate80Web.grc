@@ -930,7 +930,7 @@ blocks:
     width7: '1'
     width8: '1'
     width9: '1'
-    x_values: '[0,1]'
+    x_values: list(range(fftsize))
     xlabel: Channel
     xunit: (Int)
     ylabel: Intensity

@@ -830,10 +830,10 @@ blocks:
     width7: '1'
     width8: '1'
     width9: '1'
-    x_values: (0,1)
+    x_values: '[i*1.e6/Bandwidth for i in range(fftsize)]'
     xlabel: Time
     xunit: '"Microseconds"'
-    ylabel: Inensity
+    ylabel: Intensity
     ymax: '.9'
     ymin: -.9
     yunit: Counts
