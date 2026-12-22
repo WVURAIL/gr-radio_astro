@@ -3,12 +3,14 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.14583456.svg)](https://doi.org/10.5281/zenodo.14583456)
 
 
-This package provides GNUradio OOT modules and `grc` flowgraphs that facilates Radio Astronomy Observations with software defined radio devices.
+This package provides GNU Radio blocks and `grc` flowgraphs for radio astronomy observations with software-defined radios.
 
-There are two flavors of this projects:
+It holds two sets of programs:
 
-1. NSF Integrate and Detect softwares that allow for HI measurements and also event detections from cosmic ray detections, developed by Dr. Glen Langston. See [here](https://github.com/WVURAIL/gr-radio_astro/wiki/Nsf-gr-radio_astro) and the [lightwork memo series](https://wvurail.org/lightwork/) for more details. 
-2. DSPIRA software developed for and by High School Teachers part of the [NSF funded RET program called Digital Signal Processing in Radio Astronomy (DSPIRA)](https://www.nsf.gov/awardsearch/show-award/?AWD_ID=1611114) at WVU university from the summers of 2017 to 2021. For more details visit the [webpage](https://wvurail.org/dspira-lessons/about/) and the companion website called [dspira-lessons](https://wvurail.org/dspira-lessons/) that has lessons, guides and more material help one to use radio astronomy in a high school classroom. This material is designed by the High School teachers part of this program. 
+1. The NSF Integrate and Detect programs, developed by Dr. Glen Langston, measure the hydrogen line and detect events such as cosmic rays. For more details, see the [wiki](https://github.com/WVURAIL/gr-radio_astro/wiki/Nsf-gr-radio_astro) and the [LightWork memos](https://rail.wvu.edu/lightwork/).
+2. The DSPIRA programs were developed by and for high school teachers in the [Digital Signal Processing in Radio Astronomy (DSPIRA)](https://www.nsf.gov/awardsearch/show-award/?AWD_ID=1611114) program, funded by the NSF at West Virginia University from 2017 to 2021. The [DSPIRA website](https://rail.wvu.edu/dspira/) has [more about the program](https://rail.wvu.edu/dspira/about/), with lessons and guides for using radio astronomy in a high school classroom.
+
+The [examples page](../examples/README.md) lists every program and the radio it needs.
 
 # Installing from Source
 
@@ -34,15 +36,63 @@ These steps build the blocks for GNU Radio 3.10 on Ubuntu 22.04, 24.04 or 26.04.
    ```
    The blocks then appear in GNU Radio Companion under `radio_astro`.
 
+## Drivers for other radios
 
-# Running from a bootable USB Flash Drive with preinstalled software:
+The steps above cover Airspy and RTL-SDR radios. Some programs need one more driver.
+
+**LimeSDR:**
+```sh
+sudo apt-get install gr-limesdr
+```
+
+**PlutoSDR,** on Ubuntu 26.04:
+```sh
+sudo apt-get install soapysdr-module-plutosdr
+```
+On Ubuntu 22.04 or 24.04, build the driver:
+```sh
+sudo apt-get install libiio-dev libad9361-dev libsoapysdr-dev
+git clone https://github.com/pothosware/SoapyPlutoSDR.git
+cd SoapyPlutoSDR
+cmake -S . -B build
+cmake --build build
+sudo cmake --install build
+sudo ldconfig
+```
+
+**SDRplay:** install the [SDRplay API](https://www.sdrplay.com/api/) first, then build [gr-sdrplay3](https://github.com/fventuri/gr-sdrplay3):
+```sh
+git clone https://github.com/fventuri/gr-sdrplay3.git
+cd gr-sdrplay3
+cmake -S . -B build
+cmake --build build
+sudo cmake --install build
+sudo ldconfig
+```
+
+## Plots in a web browser
+
+The `Web` programs and `vectordemobokeh` need [gr-bokehgui](https://github.com/gnuradio/gr-bokehgui) and Ubuntu 24.04 or 26.04. On Ubuntu 22.04, installing Bokeh this way brings in a NumPy version that stops GNU Radio from starting.
+```sh
+sudo apt-get install python3-pip nodejs
+pip install --user --break-system-packages "bokeh>=3.5"
+git clone https://github.com/gnuradio/gr-bokehgui.git
+cd gr-bokehgui
+cmake -S . -B build
+cmake --build build
+sudo cmake --install build
+sudo ldconfig
+```
+
+
+# Running from a USB flash drive with the software installed
 
 [Instructions to set up a persistent USB flash drive with preinstalled software are here](https://rail.wvu.edu/dspira/Install_Ubuntu_spectrometer_onFlashdrive)
 
 ---- 
 The Raspberry Pi image below is from 2021 and has GNU Radio 3.8.
 
-# Installing on a Raspberry Pi. 
+# Installing on a Raspberry Pi
 
 ## Supported Raspberry Pi Devices
 
@@ -51,7 +101,7 @@ The Raspberry Pi image below is from 2021 and has GNU Radio 3.8.
 2. Raspberry Pi 400
 
 
-## Installing Ubuntu image with radio astronomy preinstalled  on a Raspberry Pi
+## Installing the Ubuntu image with radio astronomy software on a Raspberry Pi
 This image requires a minimum of 16GB of space on the SD card. 
 1. Download the image [here](https://drive.google.com/file/d/1KzfgMEwgwTTZUaCeNR5kRgLj9MfMKyAh/view?usp=sharing)
 2. Unzip the `.zip` file.
