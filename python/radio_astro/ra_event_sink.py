@@ -40,16 +40,7 @@ import datetime
 import numpy as np
 from gnuradio import gr
 import pmt
-from gnuradio.radio_astro import radioastronomy
-
-try:
-    from . import jdutil
-except:
-    print("jdutil is needed to compute Modified Julian Days")
-    print("try:")
-    print("git clone https://github.com/jiffyclub/jdutil.py")
-    print("")
-    print("Good Luck! -- Glen")
+from gnuradio.radio_astro import jdutil, radioastronomy
 
 class ra_event_sink(gr.sync_block):
     """
