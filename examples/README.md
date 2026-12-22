@@ -30,7 +30,7 @@ The number is the bandwidth: 24 means 2.4 MHz, and 100 means 10 MHz. `NoGui` pro
 
 Tests and demonstrations:
 
-* `NsfPing`: adds short pulses to simulated noise to test the event detector; needs no radio
+* `NsfPing`: tests the event detector by sending short pulses with a PlutoSDR. It transmits, so connect it with a cable and attenuators, never to an antenna.
 * `vectordemo`, `vectordemo_c`, `vectordemo_c2`: try the averaging and median blocks on a simulated signal; need no radio
 * `vectordemoWeb`, `vectordemobokeh`: the same demonstration in a web browser
 * `NsfSdrplayTest80`, `demorsp1a`: simple checks of an SDRplay RSP1A

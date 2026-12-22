@@ -359,7 +359,7 @@ blocks:
     width7: '1'
     width8: '1'
     width9: '1'
-    x_values: '[1,fftsize]'
+    x_values: list(range(fftsize))
     xlabel: Samples
     xunit: '""'
     ylabel: Intensity
