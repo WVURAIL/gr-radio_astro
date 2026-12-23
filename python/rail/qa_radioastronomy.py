@@ -58,6 +58,13 @@ class qa_radioastronomy(gr_unittest.TestCase):
             self.assertAlmostEqual(angles.str2deci(text), degrees)
             self.assertAlmostEqual(angles.str2deci(angles.fmt_angle(degrees, s1=":", s2=":")), degrees)
 
+    def test_the_angles_of_this_package_are_used(self):
+        self.assertIs(radioastronomy.angles, angles)
+
+    def test_position_strings(self):
+        for text in ("12 22 54.899 +15 49 20.57", "12.38191638888889 15.822380555555556"):
+            np.testing.assert_allclose(angles.pposition(text), (12.38191638888889, 15.822380555555556))
+
 
 class qa_files(RunInScratchFolder):
 
@@ -71,6 +78,12 @@ class qa_files(RunInScratchFolder):
         read = read_file("Values.not")
         for value, name in enumerate(names, 11):
             self.assertAlmostEqual(getattr(read, name), value, msg=name)
+
+    def test_sidereal_time_is_read_in_degrees(self):
+        spectrum = radioastronomy.Spectrum(nChan=4)
+        spectrum.lst = 187.5
+        spectrum.write_ascii_file("./", "Time.ast")
+        self.assertAlmostEqual(read_file("Time.ast").lst, 187.5)
 
     def test_channel_width(self):
         spectrum = radioastronomy.Spectrum(nChan=1024)

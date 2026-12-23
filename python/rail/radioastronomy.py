@@ -4,6 +4,7 @@ Class defining a Radio Frequency Spectrum
 Includes reading and writing ascii files
 HISTORY
 26Dec22 DJG read all values that are written, such as TELSIZEAM; the notes files lost them
+26Dec22 DJG read LST in degrees, use the angles file of this package
 26Dec22 DJG read files with two spectra, write the channel width of this spectrum as DeltaX
 21Dec21 GIL remove extra print(), fix ephem help
 21Oct26 GIL merge in separating header from the data 
@@ -50,12 +51,12 @@ import datetime
 import copy
 import functools
 import numpy as np
-# angles is a local file
+# angles is a local file.  Another package with this name can be installed too
 try:
-    import angles
-except:
-    # if angles not found, try local file
     from . import angles
+except ImportError:
+    # this file can also be used outside of the package
+    import angles
     
 # assume ephem can be loaded, then try
 ephemOK = True
