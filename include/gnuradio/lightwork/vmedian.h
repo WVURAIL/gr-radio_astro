@@ -21,6 +21,7 @@
 #ifndef INCLUDED_LIGHTWORK_VMEDIAN_H
 #define INCLUDED_LIGHTWORK_VMEDIAN_H
 
+#include <gnuradio/lightwork/api.h>
 #include <gnuradio/block.h>
 
 namespace gr {
@@ -41,7 +42,7 @@ namespace gr {
      * \ingroup lightwork
      *
      */
-    class vmedian : virtual public gr::block
+    class LIGHTWORK_API vmedian : virtual public gr::block
     {
      public:
       typedef std::shared_ptr<vmedian> sptr;

@@ -21,6 +21,7 @@
 /* HISTORY 
  * 26Dec22 DJG put the tags of an event on that event, not on the next one;
  *             start with the first nonzero sample, however weak;
+ *             send on every event, also when one call finds several;
  *             make the buffer long enough for the vectors in use;
  *             correct event times for the batch and the circular buffer
  * 21Dec27 GIL complete conversion of inputs from MHz to Hz.
@@ -44,6 +45,7 @@
 #include "detect_impl.h"
 #include <iostream>
 #include <chrono>
+#include <algorithm>
 #include <stdexcept>
 
 
@@ -234,18 +236,18 @@ namespace gr {
     } // end of get_mjdutc()
 
     void
-    detect_impl::tag( const char * key, const pmt::pmt_t &value)
-    // describe the next output vector
+    detect_impl::tag( long i, const char * key, const pmt::pmt_t &value)
+    // describe output vector i of this call
     {
-      add_item_tag(0, nitems_written(0), pmt::mp(key), value);
+      add_item_tag(0, nitems_written(0) + i, pmt::mp(key), value);
     } // end of tag()
 
     void
-    detect_impl::split_time( double mjd, double utc, double * day, double * fraction)
-    // mjd is the time now, utc is a fraction of the same day.
+    detect_impl::split_time( double utc, double * day, double * fraction)
+    // utc is a fraction of the day of the last clock reading.
     // A time just before midnight belongs to the day before.
     {
-      *day = double(long(mjd));
+      *day = mjd0;
       *fraction = utc;
       if (*fraction < 0.)
 	{ *day -= 1.;
@@ -405,12 +407,11 @@ namespace gr {
     {
       //outbuf = (float *) //create fresh one if necessary
       float n_sigma = d_dms; // translate variables 
-      long datalen = d_vec_length * ninputs, nout = 0, jjj = 0, inext0 = inext,
-	detected = 0;
+      long datalen = d_vec_length * ninputs, inext0 = inext, nevents = 0;
+      bool first = false;        // first call with data
       gr_complex rp = 0;
       double mag2 = 0, mjd = 0., dtd = 0, utc = 0;
-      double day = 0, event_utc = 0, event_rms = 0;
-      long event_offset = 0;
+      double day = 0, event_utc = 0;
       
       // the last sample arrived about now
       mjd = get_mjdutc( &utc);
@@ -427,6 +428,22 @@ namespace gr {
       
       utc -= (dtd/86400.);  // convert time offset to days
       vcount += ninputs;
+
+      if (! initialized) {
+	// only zeros means that the receiver has not started yet
+	bool empty = true;
+	for (long iii = 0; iii < datalen && empty; iii++)
+	  empty = (input[iii] == gr_complex(0, 0));
+	if (empty)
+	  { nzero = nzero + ninputs;
+	    return 0;            // return noting no data yet
+	  }
+	printf("Non zero data found after %ld vectors\n", nzero);
+	dt0 = nzero * vlen / d_bw; // time until nonzero (s)
+	printf("dt0 = %12.6fs\n", dt0);
+	dt0 = dt0/86400.;        // convert from seconds to days
+	initialized = first = true;
+      } // end if not yet initialized
 
       // fill the circular buffer
       for(long j=0; j < datalen; j++)
@@ -459,15 +476,12 @@ namespace gr {
 		  (circular[inext2].real() < -nsigma_rms) ||
 		  (circular[inext2].imag() > nsigma_rms) ||
 		  (circular[inext2].imag() < -nsigma_rms))
-		{ // remember this event, its tags are added when it is sent on
-		  detected = 1;
+		{ // an event was found
 		  // truncate RMS for RMS matching
 		  rms = int( rms * 100000.); 
 		  rms = rms / 100000.;   
 		  imax2 = inext2;
 		  peak = sqrt(circular2[inext2]);
-		  event_rms = rms;
-		  event_offset = inext2;
 		  // utc is the time of the first sample of this batch.
 		  // Sample j arrived j samples later. The event is older:
 		  // sample inext2 has waited in the circular buffer since
@@ -483,9 +497,23 @@ namespace gr {
 			   mjd, peak, rms, dtd);
 		  }
 		  // subtract the delay through gnuradio + device (days)
-		  split_time( mjd, utc + (dtd/86400.) - dt0, &day, &event_utc);
+		  split_time( utc + (dtd/86400.) - dt0, &day, &event_utc);
 
 		  update_buffer();     // center event in samples[]
+		  if (d_nt != 0 && nevents < ninputs)
+		    { // send the event on in the next output vector. If utc is present the
+		      // receive side code should take integer MJD and add fraction of a day utc.
+		      tag(nevents, "PEAK", pmt::from_double(peak));
+		      tag(nevents, "RMS", pmt::from_double(rms));
+		      tag(nevents, "MJD", pmt::from_double(day + event_utc));
+		      tag(nevents, "UTC", pmt::from_double(event_utc));
+		      tag(nevents, "EVECTOR", pmt::from_uint64(vcount));
+		      tag(nevents, "EOFFSET", pmt::from_long(inext2));
+		      tag(nevents, "VOFFSET", pmt::from_long(inext0));
+		      tag(nevents, "ENV", pmt::from_long(ninputs));
+		      std::copy(samples.begin(), samples.end(), output + nevents*d_vec_length);
+		      nevents++;
+		    }
 		  nsum = 0;            // restart Sum count
 		  sum2 = 0.;           // restart RMS Sum
 		  bufferfull = false;
@@ -494,33 +522,11 @@ namespace gr {
 	    } // end if buffer full
 	} // end for all samples
 	      
-      if (! initialized) {
-	for (int iii = 0; iii <  vlen; iii++)
-	  { samples[iii] = input[iii];
-	  }
-	for (int iii = 0; iii <  datalen; iii++)
-	  {output[iii] = input[iii];
-	  } // end for all input vectors	    }
-	// only zeros means that the receiver has not started yet
-	bool empty = true;
-	for (long iii = 0; iii < datalen && empty; iii++)
-	  empty = (input[iii] == gr_complex(0, 0));
-	rp = input[vlen2]; // get middle value in input
-	if (empty)
-	  {
-	  nzero = nzero + ninputs;
-	  return 0;   // return noting no data yet
-	  }
-	else {
-	  printf("Nonzero %f, %f (%d)\n", rp.real(), rp.imag(), vlen2);
-	  dt0 = nzero * vlen / d_bw; // time until nonzero (s)
-	  printf("Non zero data found after %ld vectors\n", nzero);
-	  printf("dt0 = %12.6fs\n", dt0);
-	  dt0 = dt0/86400.;    // convert from seconds to days
-	  initialized = 1;     // no need to re-initialize the event
-	  return 1;            // show initial samples
-	} // end else not zero data in vector
-      } // end if not yet initialzed
+      if (first && nevents == 0)
+	{ // show the initial samples
+	  std::copy(input, input + d_vec_length, output);
+	  return 1;
+	}
 
       if (d_nt == 0) // if monitoring input, just output input 
 	{
@@ -531,45 +537,23 @@ namespace gr {
 	  return 1;
 	}
 
-      if (detected == 1) {
-	// the tags describe the event vector that is sent on. If utc is present the
-	// receive side code should take integer MJD and add fraction of a day utc.
-	tag("PEAK", pmt::from_double(peak));
-	tag("RMS", pmt::from_double(event_rms));
-	tag("MJD", pmt::from_double(day + event_utc));
-	tag("UTC", pmt::from_double(event_utc));
-	tag("EVECTOR", pmt::from_uint64(vcount));
-	tag("EOFFSET", pmt::from_long(event_offset));
-	tag("VOFFSET", pmt::from_long(inext0));
-	tag("ENV", pmt::from_long(ninputs));
-	// repeated output the last event
-	jjj = 0;
-	for (nout = 0; nout < ninputs; nout++)
-	  { // fill all output vectors with last event
-	    for (int iii = 0; iii < d_vec_length; iii++)
-	      { output[jjj] = samples[iii];
-		jjj++;
-	      }
-	  } // end for all input vectors
-      } // end else output event
-      else {
+      if (nevents == 0) {
 	// to reduce CPU usage, only log vector count MJDs every
 	// second or so.
 	if (vcount > logvcount)
 	  {
 	    double vector_utc;    // time of the first sample of this batch
-	    split_time( mjd, utc - dt0, &day, &vector_utc);
-	    tag("VMJD", pmt::from_double(day + vector_utc));
-	    tag("VUTC", pmt::from_double(vector_utc));
-	    tag("VCOUNT", pmt::from_uint64(vcount));
-	    tag("NV", pmt::from_uint64(ninputs));
-	    tag("VOFFSET", pmt::from_long(inext0));
+	    split_time( utc - dt0, &day, &vector_utc);
+	    tag(0, "VMJD", pmt::from_double(day + vector_utc));
+	    tag(0, "VUTC", pmt::from_double(vector_utc));
+	    tag(0, "VCOUNT", pmt::from_uint64(vcount));
+	    tag(0, "NV", pmt::from_uint64(ninputs));
+	    tag(0, "VOFFSET", pmt::from_long(inext0));
 	    // add a vector count log entry every 10 seconds or so
 	    logvcount = vcount + 100000;
 	  } // end if time to log MJD vs vector count
-      } // end else if not detected, can log vector
-      // return detected event count, either 0 or 1
-      return detected;
+      } // end if no event, can log vector
+      return nevents;    // each event has its own output vector
     } // end of detect_impl::event()
   } /* namespace lightwork */
 } /* namespace gr */

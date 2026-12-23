@@ -62,7 +62,7 @@ class ra_ascii_sink(gr.sync_block):
         )
         vlen = int(vlen)
         self.vlen = vlen
-        self.nave = nave
+        self.nave = self.new_nave = int(nave)
         self.avecount = 0
         self.record = radioastronomy.INTWAIT
         self.sum = np.zeros(vlen)
@@ -152,11 +152,11 @@ class ra_ascii_sink(gr.sync_block):
         nu = n0
         print("Setting Bandwidth: %10.0f Hz" % (self.obs.bandwidthHz))
         self.dt = self.obs.nmedian * self.obs.nChan / self.obs.bandwidthHz
-        self.average_sec = self.dt * self.nave
+        self.average_sec = self.dt * self.new_nave
         for iii in range(self.vlen):
             self.obs.xdata[iii] = nu
             nu = nu + deltaNu
-        self.average_sec = self.dt * self.nave
+        self.average_sec = self.dt * self.new_nave
         print("Integration Time: %8.2f" % (self.average_sec))
         print("N media, N ave: %d, %d" % (self.obs.nmedian, self.nave))
         print("N chan,       : %d" % (self.obs.nChan))
@@ -187,7 +187,7 @@ class ra_ascii_sink(gr.sync_block):
         """
         self.obs.nmedian = int(nmedian)
         self.dt = self.obs.nmedian * self.vlen / self.obs.bandwidthHz
-        self.average_sec = self.dt * self.nave
+        self.average_sec = self.dt * self.new_nave
         print('Median N Spectra : %d  (Integration time: %8.3f)' % (self.obs.nmedian, self.average_sec))
         if dosave:
             self.save_setup()
@@ -220,16 +220,22 @@ class ra_ascii_sink(gr.sync_block):
             self.save_setup()
 
     def set_nave(self, nave, dosave=True):
-        self.nave = int(nave)
-        self.obs.nave = self.nave
-        self.avecount = 0       # start a new average with the new length
-        self.startutc = datetime.datetime.utcnow()
-        print('Average N Spectra: %d' % (self.nave))
+        self.new_nave = int(nave)    # used from the next spectrum on, see start_average()
+        self.obs.nave = self.new_nave
+        print('Average N Spectra: %d' % (self.new_nave))
         self.dt = self.obs.nmedian * self.vlen / self.obs.bandwidthHz
-        self.average_sec = self.dt * self.nave
+        self.average_sec = self.dt * self.new_nave
         print('Average time     : %8.3f s' % (self.average_sec))
         if dosave:
             self.save_setup()
+
+    def start_average(self):
+        """
+        Start a new average with the length that set_nave() asked for
+        """
+        self.nave = self.new_nave
+        self.avecount = 0
+        self.startutc = datetime.datetime.utcnow()
 
     def get_setup(self):
         """
@@ -379,6 +385,8 @@ class ra_ascii_sink(gr.sync_block):
 
         for i in range(nv):
             spec = inn[i]
+            if self.new_nave != self.nave:
+                self.start_average()
             # if just starting a sum
             if self.avecount == 0:
                 self.sum = np.array(spec)   # copy, GNU Radio reuses its buffers

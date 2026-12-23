@@ -21,7 +21,7 @@
 #ifndef INCLUDED_LIGHTWORK_VMEDIAN_IMPL_H
 #define INCLUDED_LIGHTWORK_VMEDIAN_IMPL_H
 
-#include "vmedian.h"
+#include <gnuradio/lightwork/vmedian.h>
 
 #define MAX_VLEN (16384)
 #define MAX_DECIMATE (14)

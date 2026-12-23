@@ -739,8 +739,8 @@ def phmsdms(hmsdms):
             else:
                 raise ValueError("Only one number can be negative.")
 
-    if sign is None:  # None of these are negative.
-        sign = 1
+    if sign is None:  # None of these are negative, but -00:30:00 is
+        sign = -1 if str(hmsdms).strip().startswith('-') else 1
 
     vals = [abs(i) if i is not None else 0.0 for i in parts]
 
@@ -753,10 +753,9 @@ def str2deci( hmsdms, todeg=False):
     """
     # Convert the string into a dictionary of parts
     angleparts = phmsdms(hmsdms)
-    # the sign of -00:30:00 is lost when -00 is read as a number
-    sign = -1 if str(hmsdms).strip().startswith('-') else angleparts['sign']
+    sign = angleparts['sign']
     values = angleparts['vals']
-    hd = abs(values[0])
+    hd = values[0]
     mm = values[1]
     ss = values[2]
     units = angleparts['units']

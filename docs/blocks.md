@@ -13,7 +13,8 @@ Glen Langston wrote these eight blocks. They appear in GNU Radio Companion under
 | `ra_event_sink` | Saves events as text files |
 | `ra_event_log` | Writes a log of the events |
 
-`detect` outputs at most one event for each batch of samples that GNU Radio passes to it, so of several events within a few milliseconds it may keep only the last.
+`detect` sends each event on in an output vector of its own. After an event it waits for one vector length before it looks for the next.
+If a receiver starts with zeros, `detect` takes their duration as the receiver's delay and subtracts it from all event times.
 
 The helper modules `radioastronomy`, `angles`, `mjd` and `filters` are installed with them.
 
