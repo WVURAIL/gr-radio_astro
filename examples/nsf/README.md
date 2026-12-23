@@ -60,7 +60,8 @@ West is negative, and decimal degrees such as `-79.84` also work. Some memos cal
 
 - Press Enter after you type a value. Until then the program uses the old one.
 - Set the elevation before you record. Above 0 means the sky, saved as `.ast` files; 0 or below means the ground, saved as `.hot` files.
-- Choose **AVERAGE** to record spectra and **Write** to record events, or tick the boxes with these names. Many programs start without recording.
+- Choose **AVERAGE** to record spectra and **Write** to record events. Some programs have boxes to tick instead: **Write Spectra**, **Write Events** or **Event Write**.
+- Programs with a window wait until you start the recording. The `NoGui` programs and `NsfWatch80Web` record at once, so check their settings files first.
 - Restart the program after you change the FFT size, the sample size or the device.
 - `bias=1` in the **Dev** box sends power for an amplifier up the antenna cable. Change it to `bias=0` if yours has its own power.
 
@@ -109,11 +110,15 @@ Here all of them use GNU Radio 3.10.
 These differences change the recorded data:
 
 - Each event file has the time, peak and noise level of its own event. In gr-radio_astro since 2021 it has those of the event before, and about 1 event in 400 gets a time one second early.
-- Events that arrive together are all saved, and weak signals are searched from the start.
+- Events that arrive together are saved, if they are at least one sample window apart. Weak signals are searched from the start.
 - Saved sky positions are right. In gr-radio_astro they are up to 0.4 degrees off, and a declination or Galactic latitude between 0 and -1 degree is saved without its minus sign.
-- Saved spectra count each input spectrum once, also when several arrive together.
+- Averages count each spectrum once. In gr-radio_astro the `NsfIntegrate` programs also count spectra that never arrived, so calibration files made there, and the temperatures calculated from them, can be wrong. This includes the supplied `Hot.hot`, `Cold.ast` and `Ref.ast`. Make them again.
+- `Count` in a spectrum file is the number of spectra in the average. In gr-radio_astro it is too high.
 - A frequency, bandwidth, observer or telescope name typed in the window reaches the saved files at once. In gr-radio_astro several programs go on writing the values they started with.
-- A new averaging time starts a new average. In gr-radio_astro the first spectrum after a change can mix both.
+- A new averaging time, frequency, bandwidth, gain or pointing starts a new average. In gr-radio_astro the first spectrum after a change can mix both.
+- All three gains are saved with events, each under its own number, and the third gain box of `NsfWatch25`, `NsfWatch100` and `NsfWatch100NoGui` works.
+- The trigger level is kept when a program restarts. In gr-radio_astro six programs forget it.
+- The **Dev** box of the PlutoSDR programs sets the address that they open.
 - Events can have up to 16,384 samples. In gr-radio_astro only 2048 are kept. Longer events lose the rest and their noise level is too low, so `NsfWatch90`, `NsfWatch90NoGui` and `NsfWatch100NoGui` react to weaker signals there.
 - An FFT size of 4096 works. In gr-radio_astro the `NsfIntegrate` and `NsfWatch` programs, except those for the PlutoSDR, then save nothing.
 - `NsfIntegrate60` and `NsfWatch60` do not turn on automatic IQ balance. It nearly removes the I channel within seconds. A spectral line then looks too weak, with a false copy on the other side of the center.
