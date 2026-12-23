@@ -312,6 +312,12 @@ class Programs(unittest.TestCase):
                 if hasattr(program.program, name) and isinstance(getattr(program.program, name), (int, bool)):
                     self.assertEqual(bool(getattr(program.program, name)), not controls, f"{path.name}: {name}")
 
+    def test_programs_without_a_window_need_no_keyboard(self):
+        programs = sorted(PROGRAMS.glob("*NoGui*.py"))
+        self.assertEqual(len(programs), 4)
+        for path in programs:
+            self.assertNotIn("input(", path.read_text(), path.name)
+
     def test_programs_call_the_blocks_correctly(self):
         programs = sorted(PROGRAMS.glob("*.py"))
         self.assertEqual(len(programs), 40)
