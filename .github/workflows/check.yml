@@ -48,7 +48,7 @@ jobs:
           set -euo pipefail
           apt-get install -y $(sed -n 's/^sudo apt-get install //p' docs/installation.md)
           commands=$(sed -n '/^cmake -S/,/^python3 -c/p' docs/installation.md | sed 's/^sudo //')
-          test "$(echo "$commands" | wc -l)" -eq 5
+          test "$(echo "$commands" | wc -l)" -eq 6
           echo "$commands"
           bash -euxc "$commands"
       - run: python3 scripts/check_programs.py

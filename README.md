@@ -105,6 +105,7 @@ These differences change the recorded data:
 
 - Each event file has the time, peak and noise level of its own event. In gr-radio_astro since 2021 it has those of the event before, and about 1 event in 400 gets a time one second early.
 - Events that arrive together are all saved, and weak signals are searched from the start.
+- Saved sky positions are right. In gr-radio_astro they are up to 0.4 degrees off, and a declination or Galactic latitude between 0 and -1 degree is saved without its minus sign.
 - Saved spectra count each input spectrum once, also when several arrive together.
 - A frequency, bandwidth, observer or telescope name typed in the window reaches the saved files at once. In gr-radio_astro several programs go on writing the values they started with.
 - A new averaging time starts a new average. In gr-radio_astro the first spectrum after a change can mix both.

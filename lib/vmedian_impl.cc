@@ -91,6 +91,7 @@ namespace gr {
 
       fprintf(stderr, "Medianing %d vectors\n", n);
       d_n = n;
+      count = 0;    // start a new group
       d_n1 = d_n - 1;
       d_n2 = d_n - 2;
       oneovern2 = 1./float(d_n2);  // Normally median 4 values, so exclude min,max (2)

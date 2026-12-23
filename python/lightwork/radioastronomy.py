@@ -465,10 +465,9 @@ class Spectrum(object):
 #            print("lst: %s %s %7.3f" % (lst, datestr, self.lst))
 #            self.lst = angles.sexa2deci(aparts['sign'], *aparts['vals'])
         ## Must set the date before calculating ra, dec!!!
-        # compute apparent RA,DEC for date of observations
+        # radec_of() gives the position for the year 2000 already
             ra_a, dec_a = location.radec_of(str(self.telaz), str(self.telel))
-            radec = ephem.Equatorial(ra_a, dec_a, epoch=datestr)
-            radec2000 = ephem.Equatorial(radec, epoch=ephem.J2000)
+            radec2000 = ephem.Equatorial(ra_a, dec_a, epoch=ephem.J2000)
         # Hours
             aparts = angles.phmsdms(str(radec2000.ra))
             self.ra = angles.sexa2deci(aparts['sign'], *aparts['vals'], todeg=True)

@@ -23,7 +23,7 @@
 #ifndef INCLUDED_LIGHTWORK_DETECT_IMPL_H
 #define INCLUDED_LIGHTWORK_DETECT_IMPL_H
 
-#include "detect.h"
+#include <gnuradio/lightwork/detect.h>
 #include <algorithm>
 #include <vector>
 
@@ -145,9 +145,9 @@ namespace gr {
 
       double get_mjdutc( double * utc); // returns long MJD
 
-      void split_time( double mjd, double utc, double * day, double * fraction);
+      void split_time( double utc, double * day, double * fraction);
 
-      void tag( const char * key, const pmt::pmt_t &value);
+      void tag( long i, const char * key, const pmt::pmt_t &value);
     }; 
   } // namespace lightwork
 } // namespace gr

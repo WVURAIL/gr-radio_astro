@@ -21,6 +21,7 @@
 #ifndef INCLUDED_LIGHTWORK_DETECT_H
 #define INCLUDED_LIGHTWORK_DETECT_H
 
+#include <gnuradio/lightwork/api.h>
 #include <gnuradio/block.h>
 
 namespace gr {
@@ -48,7 +49,7 @@ namespace gr {
      * \ingroup lightwork
      *
      */
-    class detect : virtual public gr::block
+    class LIGHTWORK_API detect : virtual public gr::block
     {
      public:
       typedef std::shared_ptr<detect> sptr;
