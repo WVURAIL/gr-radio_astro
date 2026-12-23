@@ -366,7 +366,7 @@ class ra_ascii_sink(gr.sync_block):
             self.obs.xdata = np.zeros(li)
             self.obs.ydataA = np.zeros(li)
             self.obs.ydataB = np.zeros(li)
-            self.set_frequency(self.obs.centerfrequencyHz)
+            self.set_frequency(self.obs.centerFreqHz)
             self.set_bandwidth(self.obs.bandwidthHz)
             print("Must restart design to change vector length")
             exit(0)

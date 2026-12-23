@@ -211,6 +211,7 @@ blocks:
     label4: ''
     labels: '[]'
     num_opts: '2'
+    option0: '"False"'
     option1: '"True"'
     option2: '2'
     option3: '3'

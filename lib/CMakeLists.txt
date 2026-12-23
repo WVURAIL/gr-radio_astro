@@ -55,6 +55,10 @@ endif(APPLE)
 include(GrMiscUtils)
 GR_LIBRARY_FOO(gnuradio-radio_astro)
 
+# "sudo make install" also runs ldconfig, so that the system finds the new library
+# even when "sudo ldconfig" is not typed. An install without root rights is not affected.
+install(CODE "execute_process(COMMAND ldconfig ERROR_QUIET)")
+
 ########################################################################
 # Print summary
 ########################################################################

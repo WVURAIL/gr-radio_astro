@@ -154,7 +154,7 @@ class ra_event_log(gr.sync_block):
             try:
                 os.makedirs(self.logdir)
             except:
-                print("Can not Create Log Directory: $s" % (self.logdir))
+                print("Can not Create Log Directory: %s" % (self.logdir))
                 exit()
         self.fullname = self.logdir + "/" + self.logname            
 

@@ -10,7 +10,7 @@
 # Description: AIRSPY Mini at half speed 3 MHz samples
 # GNU Radio version: 3.10.0.0-rc1
 
-from distutils.version import StrictVersion
+from packaging.version import Version as StrictVersion
 
 if __name__ == '__main__':
     import ctypes

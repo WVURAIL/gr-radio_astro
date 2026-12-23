@@ -15,7 +15,7 @@ There are two flavors of this projects:
 1. Install GNUradio
 2. 2. Install gnuradio external python dependencies and SDR drivers by typing the following and hit enter:
    ```
-      sudo apt install gnuradio gr-osmosdr airspy python3-h5py python3-ephem git cmake liborc-0.4-dev -y
+      sudo apt install gnuradio gr-osmosdr airspy python3-h5py python3-ephem git cmake liborc-0.4-dev gnuradio-dev build-essential -y
    ```
 3. To clone the repository:
 ```
@@ -28,6 +28,7 @@ git clone https://github.com/WVURAIL/gr-radio_astro.git
       cmake ..
       sudo make
       sudo make install
+      sudo ldconfig
       ```
 **Additional Steps for setting the proper Python environment:**
    
