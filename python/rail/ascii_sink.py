@@ -14,6 +14,11 @@
 # GNU General Public License for more details.
 #
 # HISTORY
+# 26Dec22 DJG start a new average after a change of frequency, bandwidth, pointing or gain
+# 26Dec22 DJG copy Watch.not before reading it, a new notes file lost the telescope location
+# 26Dec22 DJG write spectra also when the notes file describes events
+# 26Dec22 DJG Count is N median times N ave, as in the calibration files
+# 26Dec22 DJG a new notes file does not replace the settings of the program
 # 25JAN01 GIL remove some extraneous comments and print outs
 # 20DEC29 GIL recompute LST,RA, Dec from average utc time
 # 20Aug16 GIL fix some print statements
@@ -32,10 +37,13 @@
 
 import os
 import sys
+import copy
 import datetime
+import threading
 import numpy as np
 from gnuradio import gr
 from . import radioastronomy
+from .radioastronomy import NSKIP, one_at_a_time
 
 class ascii_sink(gr.sync_block):
     """
@@ -66,20 +74,17 @@ class ascii_sink(gr.sync_block):
         self.avecount = 0
         self.record = radioastronomy.INTWAIT
         self.sum = np.zeros(vlen)
-        self.noteName = str(noteName)
-        # split out extension name
-        noteParts = self.noteName.split('.')
-        #always use .not extension for notes files
-        self.noteName = noteParts[0]+'.not'
-        if len(noteParts) > 2:
-            print('!!! Warning, unexpected Notes File name! ')
-            print('!!! Using file: ',self.noteName)
+        self.lock = threading.RLock()    # for one_at_a_time
+        self.nskip = 0                   # spectra to leave out after a change
+        self.find_notes(noteName)
         self.obs = radioastronomy.Spectrum()
         self.obs.read_spec_ast(self.noteName)    # read the parameters 
         self.obs.observer = observers
         self.obs.nChan = vlen
         self.obs.refChan = self.obs.nChan/2.
-        self.obs.nSpec = 1
+        self.obs.nSpec = 1               # spectra, not events
+        self.obs.nTime = 0
+        self.obs.nSamples = 0
         self.obs.ydataA = np.zeros(vlen)
         self.obs.ydataB = np.zeros(vlen)
         self.obs.xdata = np.zeros(vlen)
@@ -89,25 +94,6 @@ class ascii_sink(gr.sync_block):
         self.obs.utc = now
         self.average_done = 0.0  # no data averaged yet
         self.setupdir = "./"
-        self.noteName = noteName
-        # split out extension name
-        noteParts = self.noteName.split('.')
-        #always use .not extension for notes files
-        self.noteName = noteParts[0]+'.not'
-        if len(noteParts) > 2:
-            print('!!! Warning, unexpected Notes File name! ')
-            print('!!! Using file: ', self.noteName)
-        else:
-            if os.path.isfile( self.noteName):
-                print('Setup File       : ', self.noteName)
-            else:
-                if os.path.isfile( "Watch.not"):
-                    try:
-                        import shutil
-                        shutil.copyfile( "Watch.not", self.noteName)
-                        print("Created %s from file: Watch.not" % (self.noteName))
-                    except:
-                        print("! Create the Note file %s, and try again !" % (self.noteName))
         if not os.path.exists(self.obs.datadir):
             os.makedirs(self.obs.datadir)
         nd = len(self.obs.datadir)
@@ -131,9 +117,36 @@ class ascii_sink(gr.sync_block):
         self.set_device(device, dosave)
         self.set_record(record)
         self.save_setup()
+        self.nskip = 0                   # all spectra from here on are new
 
+    def find_notes(self, noteName):
+        """
+        Set the name of the notes file.  A new one starts as a copy of Watch.not
+        """
+        self.noteName = str(noteName)
+        # split out extension name
+        noteParts = self.noteName.split('.')
+        #always use .not extension for notes files
+        self.noteName = noteParts[0]+'.not'
+        if len(noteParts) > 2:
+            print('!!! Warning, unexpected Notes File name! ')
+            print('!!! Using file: ', self.noteName)
+        else:
+            if os.path.isfile( self.noteName):
+                print('Setup File       : ', self.noteName)
+            else:
+                if os.path.isfile( "Watch.not"):
+                    try:
+                        import shutil
+                        shutil.copyfile( "Watch.not", self.noteName)
+                        print("Created %s from file: Watch.not" % (self.noteName))
+                    except:
+                        print("! Create the Note file %s, and try again !" % (self.noteName))
 
+    @one_at_a_time
     def set_frequency(self, frequency, dosave=True):
+        if self.obs.centerFreqHz != float(frequency):
+            self.nskip = NSKIP
         self.obs.centerFreqHz = float(frequency)
         deltaNu = self.obs.bandwidthHz/float(self.vlen)
         n0 = self.obs.centerFreqHz - (self.obs.bandwidthHz/2.)
@@ -145,7 +158,10 @@ class ascii_sink(gr.sync_block):
         if dosave:
             self.save_setup()
 
+    @one_at_a_time
     def set_bandwidth(self, bandwidth, dosave=True):
+        if self.obs.bandwidthHz != float(bandwidth):
+            self.nskip = NSKIP
         self.obs.bandwidthHz = float(bandwidth)
         deltaNu = self.obs.bandwidthHz/float(self.vlen)
         n0 = self.obs.centerFreqHz - (self.obs.bandwidthHz/2.)
@@ -163,24 +179,34 @@ class ascii_sink(gr.sync_block):
         if dosave:
             self.save_setup()
 
+    @one_at_a_time
     def set_azimuth(self, azimuth, dosave=True):
         """
         Record telescope azimuth for astronomical calculations
         """
+        if self.obs.telaz != float(azimuth):
+            self.nskip = NSKIP
         self.obs.telaz = float(azimuth)
         print("Setting Azimuth  : %6.1f d" % self.obs.telaz)
         if dosave:
             self.save_setup()
                               
+    @one_at_a_time
     def set_elevation(self, elevation, dosave=True):
         """
         Record telescope elevation for astronmical calculations
         """
+        if self.obs.telel != float(elevation):
+            self.nskip = NSKIP
         self.obs.telel = float(elevation)
         print("Setting Elevation: %6.1f d" % self.obs.telel)
+        # above the horizon is cold, below is hot
+        if self.obstype == radioastronomy.OBSHOT or self.obstype == radioastronomy.OBSCOLD:
+            self.set_obstype(self.obstype)
         if dosave:
             self.save_setup()
 
+    @one_at_a_time
     def set_nmedian(self, nmedian, dosave=True):
         """
         Set the number of spectra averaged before input to work block
@@ -192,33 +218,43 @@ class ascii_sink(gr.sync_block):
         if dosave:
             self.save_setup()
 
+    @one_at_a_time
     def set_gain1(self, gain1, dosave=True):
         """
         Record the SDR gain settings 
         """
+        if self.obs.gains[0] != float(gain1):
+            self.nskip = NSKIP
         self.obs.gains[0] = float(gain1)
         print('Gain 1           : %7.2f' % (self.obs.gains[0]))
         if dosave:
             self.save_setup()
 
+    @one_at_a_time
     def set_gain2(self, gain2, dosave=True):
         """
         Record the SDR gain settings 
         """
+        if self.obs.gains[1] != float(gain2):
+            self.nskip = NSKIP
         self.obs.gains[1] = float(gain2)
         print('Gain 2           : %7.2f' % (self.obs.gains[1]))
         if dosave:
             self.save_setup()
 
+    @one_at_a_time
     def set_gain3(self, gain3, dosave=True):
         """
         Record the SDR gain settings 
         """
+        if self.obs.gains[2] != float(gain3):
+            self.nskip = NSKIP
         self.obs.gains[2] = float(gain3)
         print('Gain 3           : %7.2f' % (self.obs.gains[2]))
         if dosave:
             self.save_setup()
 
+    @one_at_a_time
     def set_nave(self, nave, dosave=True):
         self.new_nave = int(nave)    # used from the next spectrum on, see start_average()
         self.obs.nave = self.new_nave
@@ -243,12 +279,21 @@ class ascii_sink(gr.sync_block):
         """
         return self.noteName
 
+    @one_at_a_time
     def set_setup(self, noteName):
         """
-        Read the setup files and initialize all values
+        Read another notes file, for example for the location of the telescope.
+        The settings of the program stay, the file can have older ones
         """
-        self.noteName = str(noteName)
+        old = copy.deepcopy(self.obs)
+        self.find_notes(noteName)
         self.obs.read_spec_ast(self.noteName)    # read the parameters 
+        for name in ('observer', 'site', 'noteA', 'device', 'datadir', 'centerFreqHz', 'bandwidthHz',
+                     'telaz', 'telel', 'nmedian', 'nave', 'nSpec', 'nTime', 'nSamples', 'nChan', 'refChan',
+                     'xdata', 'ydataA', 'ydataB'):
+            setattr(self.obs, name, getattr(old, name))
+        self.obs.gains[:3] = old.gains[:3]
+        self.save_setup()
     
     def save_setup(self):
         """
@@ -264,9 +309,10 @@ class ascii_sink(gr.sync_block):
         self.obs.ydataA = np.zeros(self.vlen)
         self.obs.ydataB = np.zeros(self.vlen)
         self.obs.xdata = np.zeros(self.vlen)
-        self.obs.nchan = self.vlen
-        self.obs.refchan = self.vlen/2.
+        self.obs.nChan = self.vlen
+        self.obs.refChan = self.vlen/2.
 
+    @one_at_a_time
     def set_obstype(self, obstype):
         """
         The observing type is an integer with enumerated values
@@ -279,6 +325,7 @@ class ascii_sink(gr.sync_block):
                 self.obstype = radioastronomy.OBSHOT
         print("Observation Type : %s " % (radioastronomy.obslabels[self.obstype]))
 
+    @one_at_a_time
     def set_observers(self, observers, dosave=True):
         """
         Set the observer names to give credit for discoveries
@@ -288,6 +335,7 @@ class ascii_sink(gr.sync_block):
         if dosave:
             self.save_setup()
 
+    @one_at_a_time
     def set_site(self, site, dosave=True):
         """
         Set the telescope name for this site
@@ -298,6 +346,7 @@ class ascii_sink(gr.sync_block):
         if dosave:
             self.save_setup()
 
+    @one_at_a_time
     def set_device(self, device, dosave=True):
         """
         The device string sets up the SDR for the observations
@@ -307,6 +356,7 @@ class ascii_sink(gr.sync_block):
         if dosave:
             self.save_setup()
 
+    @one_at_a_time
     def set_record(self, record):
         """ 
         When chaning record status, need to update counters
@@ -355,6 +405,7 @@ class ascii_sink(gr.sync_block):
         """
         return (self.average_sec - self.average_done)
 
+    @one_at_a_time
     def work(self, input_items, output_items):
         """
         Work averages all input vectors and outputs one vector for each N inputs
@@ -385,6 +436,12 @@ class ascii_sink(gr.sync_block):
 
         for i in range(nv):
             spec = inn[i]
+            if self.nskip > 0:           # older data, start a new average without it
+                self.nskip = self.nskip - 1
+                self.start_average()
+                self.average_done = 0.
+                out[i] = self.average_sec
+                continue
             if self.new_nave != self.nave:
                 self.start_average()
             # if just starting a sum
@@ -431,7 +488,7 @@ class ascii_sink(gr.sync_block):
                 self.obs.writecount = self.obs.writecount + 1
                 # need to keep track of total number of spectra averaged
                 tempcount = self.obs.count
-                self.obs.count = self.avecount * self.nave
+                self.obs.count = self.obs.nmedian * self.nave
                 self.obs.write_ascii_file( self.obs.datadir, outname)
                 print('\a')  # ring the terminal bell
                 # must restore the count for possible changes in nave

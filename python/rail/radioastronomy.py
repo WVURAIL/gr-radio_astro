@@ -3,6 +3,9 @@
 Class defining a Radio Frequency Spectrum
 Includes reading and writing ascii files
 HISTORY
+26Dec22 DJG read all values that are written, such as TELSIZEAM; the notes files lost them
+26Dec22 DJG read LST in degrees, use the angles file of this package
+26Dec22 DJG read files with two spectra, write the channel width of this spectrum as DeltaX
 21Dec21 GIL remove extra print(), fix ephem help
 21Oct26 GIL merge in separating header from the data 
 21Oct02 GIL merge in writing of Velocities
@@ -46,13 +49,14 @@ HISTORY
 import os.path
 import datetime
 import copy
+import functools
 import numpy as np
-# angles is a local file
+# angles is a local file.  Another package with this name can be installed too
 try:
-    import angles
-except:
-    # if angles not found, try local file
     from . import angles
+except ImportError:
+    # this file can also be used outside of the package
+    import angles
     
 # assume ephem can be loaded, then try
 ephemOK = True
@@ -92,7 +96,7 @@ UNITBASELINE = 3  # kelvin units with baseline subtracted
 UNITJANSKY = 3    # Baslne used to be Janskys; keep from braking old code
 NUNITTYPES = 4
 units = [UNITCOUNTS, UNITDB, UNITKELVIN, UNITBASELINE]
-unitlabels = ['Counts', 'Power (dB)', 'Kelvin', 'Jansky']
+unitlabels = ['Counts', 'Power (dB)', 'Kelvin', 'Kelvin - Fit']
 clight = 299792458. # speed of light in m/sec
 #
 TIMEPARTS = 2   # define time axis of an event; only I and Q 
@@ -184,6 +188,23 @@ def aveutcs( utc1, utc2):
     # compute the average time of obs
     utcout  = utc1 + dt2
     return (utcout, duration)
+
+# When a setting changes, the spectrum on its way still has older data, and so can the next one,
+# because the receiver needs some time to change.  The averages leave out this many spectra
+NSKIP = 2
+
+def one_at_a_time(method):
+    """
+    Mark the methods of a block that must wait for each other with @one_at_a_time.
+    A program can change a setting in its window while GNU Radio averages or saves a spectrum.
+    The spectrum is finished first, so that a file never has the new settings with the old data.
+    The block needs a self.lock = threading.RLock()
+    """
+    @functools.wraps(method)
+    def wait_and_run(self, *args, **kwargs):
+        with self.lock:
+            return method(self, *args, **kwargs)
+    return wait_and_run
 
 ###
 ### iplatlon() is not a part of the class so that it is not required.
@@ -574,6 +595,8 @@ class Spectrum(object):
         outfile.write(outline)
         outline = '# Duration  = '  + str(self.durationSec) + '\n'
         outfile.write(outline)
+        if self.nSpec > 0 and self.nChan > 0:
+            self.deltaFreq = self.bandwidthHz/float(self.nChan)
         outline = '# DeltaX    = '  + str(self.deltaFreq) + '\n'
         outfile.write(outline)
         outline = '# TSYS      = '  + str(self.tSys) + '\n'
@@ -930,6 +953,11 @@ class Spectrum(object):
                     self.erms = float(parts[3])
                 if parts[1] == 'EMJD':
                     self.emjd = float(parts[3])
+                for key, name in (('TSYS', 'tSys'), ('TRX', 'tRx'), ('TRMS', 'tRms'), ('TINT', 'tint'),
+                                  ('KPERC', 'KperC'), ('GAINFACT', 'gainFactor'),
+                                  ('TELSIZEAM', 'telSizeAm'), ('TELSIZEBM', 'telSizeBm')):
+                    if parts[1] == key:
+                        setattr(self, name, float(parts[3]))
                 # parse  GAIN1 = 10. etc; but ignore GAINS = line
                 apart = parts[1]
                 ifind = apart.find("GAIN")
@@ -1163,7 +1191,7 @@ class Spectrum(object):
             self.xdata[0:nData] = x1       # transfer x axis; channels or time
             if self.nSpec > 1:             # if more than one spectrum
                 y2 = np.array(y2)
-                self.ydata[0:nData] = y2   # transfer it too
+                self.ydataB[0:nData] = y2   # transfer it too
             self.nChan = nData
             self.nSamples = 0
         if self.nTime > 0:

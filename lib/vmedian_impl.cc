@@ -20,6 +20,8 @@
 
 /* HISTORY
 ** 26Dec22 DJG Take the vectors as they arrive; n long ones do not fit in a buffer
+** 26Dec22 DJG No upper limit for n, because of that. Use 3 for smaller numbers
+** 26Dec22 DJG Do not change n while vectors are added up
 ** 21Dec04 GIL Limit decimate to Gnuradio max vector queue
 */
 
@@ -78,15 +80,11 @@ namespace gr {
 
     void 
     vmedian_impl::set_mode ( int n)
-    { char * errmsg = NULL;
-      
+    { gr::thread::scoped_lock guard(d_setlock);
+
       if (n < 3) {
 	fprintf( stderr, "Decimation requires at least 3 vectors\n");
-        n = 4;
-      }
-      else if (n > MAX_DECIMATE) {
-	fprintf(stderr, "GnuRadio Max vector Limit: %d\n", MAX_DECIMATE);
-        n = MAX_DECIMATE;
+        n = 3;
       }
 
       fprintf(stderr, "Medianing %d vectors\n", n);
@@ -114,6 +112,7 @@ namespace gr {
       const float *in = (const float *) input_items[0];
       float *out = (float *) output_items[0];
       int nused = 0, nout = 0;
+      gr::thread::scoped_lock guard(d_setlock);
 
       // add up all waiting vectors, until the output is full
       while (nused < ninput_items[0] && nout < noutput_items)

@@ -1,5 +1,5 @@
 id: rail_detect
-label: detect
+label: Event Detect
 category: '[RAIL]/Detection'
 
 templates:
@@ -11,25 +11,35 @@ templates:
     - set_bw(${bw})
     - set_freq(${f_obs})
     - set_mode(${mode})
+
 parameters:
 - id: vec_length
-  label: vec_length
+  label: Vector Length
   dtype: int
+  default: '1024'
 - id: dms
   label: N Sigma
   dtype: float
+  default: '5.0'
 - id: f_obs
-  label: f_obs (Hz)
+  label: Center Frequency (Hz)
   dtype: float
+  default: '1420.4e6'
 - id: bw
-  label: bw (Hz)
+  label: Bandwidth (Hz)
   dtype: float
+  default: '2.0e6'
 - id: t_int
-  label: t_int
+  label: Sample Delay (s)
   dtype: float
+  default: '0.0'
+  hide: part
 - id: mode
   label: Mode
   dtype: int
+  default: '2'
+  options: ['0', '2']
+  option_labels: ['0: Monitor', '2: Detect']
 
 inputs:
 - label: in
@@ -42,5 +52,17 @@ outputs:
   domain: stream
   dtype: complex
   vlen: ${vec_length}
+
+documentation: |-
+  Finds samples that stand out from the noise and sends on the samples around each one.
+
+  Input: vectors of complex samples from the receiver.
+  Output: one vector for each event, with the event in the middle. Its tags have the time (MJD, UTC), PEAK and RMS for Event Sink and Event Log.
+
+  Vector Length: 32 to 16384 samples.
+  N Sigma: how many times the noise level (RMS) the real or imaginary part of a sample must exceed.
+  Bandwidth: sample rate of the receiver. The event times depend on it.
+  Mode: 0 = monitor, which passes on the input. 2, or any other number, = detect.
+  Center Frequency and Sample Delay are only printed.
 
 file_format: 1
