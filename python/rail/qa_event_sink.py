@@ -43,16 +43,16 @@ class qa_event_sink(RunInScratchFolder):
         notes.centerFreqHz = 1400.e6
         notes.write_ascii_file("./", "Event.not")
 
-    def make_sink(self, notes="Event.not", length=VLEN):
+    def make_sink(self, notes="Event.not", length=VLEN, **gains):
         return event_sink(notes, length, FREQUENCY, BANDWIDTH, radioastronomy.INTRECORD,
-                          "note", "observer", "telescope", "device", 21., 0., 45.)
+                          "note", "observer", "telescope", "device", 21., 0., 45., **gains)
 
-    def run_event(self, tags):
+    def run_event(self, tags, sink=None):
         samples = np.arange(VLEN) + 1j
         tag_list = [gr.tag_utils.python_to_tag((0, pmt.intern(key), pmt.from_double(value), pmt.PMT_F))
                     for key, value in tags.items()]
         source = blocks.vector_source_c(samples, False, VLEN, tag_list)
-        sink = self.make_sink()    # keep a reference while the flowgraph runs
+        sink = sink or self.make_sink()    # keep a reference while the flowgraph runs
         tb = gr.top_block()
         tb.connect(source, sink)
         tb.run()
@@ -82,6 +82,22 @@ class qa_event_sink(RunInScratchFolder):
         self.assertEqual(event.bandwidthHz, BANDWIDTH)
         self.assertEqual(event.centerFreqHz, FREQUENCY)
         self.assertEqual(event.nSamples, VLEN)
+
+    def test_all_three_gains_are_recorded(self):
+        sink = self.make_sink(gain2=5., gain3=7.)
+        self.assertEqual(read_file("Event.not").gains[:3], [21., 5., 7.])
+        sink.set_gain2(6.)
+        sink.set_gain3(8.)
+        self.assertEqual(read_file("Event.not").gains[:3], [21., 6., 8.])
+        name = self.run_event({"MJD": 61396.5, "PEAK": 1., "RMS": .1}, sink)
+        self.assertEqual(read_file(name).gains[:3], [21., 6., 8.])
+
+    def test_programs_with_one_gain_keep_the_others_in_the_notes(self):
+        notes = read_file("Event.not")
+        notes.gains[:3] = 1., 2., 3.
+        notes.write_ascii_file("./", "Event.not")
+        name = self.run_event({"MJD": 61396.5, "PEAK": 1., "RMS": .1})
+        self.assertEqual(read_file(name).gains[:3], [21., 2., 3.])
 
     def test_event_file_without_utc_tag(self):
         name = self.run_event({"MJD": 61396.5, "PEAK": 1., "RMS": .1})
