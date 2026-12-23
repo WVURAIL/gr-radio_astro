@@ -1,5 +1,5 @@
 id: rail_event_log
-label: event_log
+label: Event Log
 category: '[RAIL]/Recording'
 
 templates:
@@ -10,10 +10,12 @@ templates:
     - set_note(${note})
     - set_vlen(${vlen})
     - set_sample_rate(${bandwidth})
+
 parameters:
 - id: logname
   label: Log File Name
   dtype: string
+  default: ''
 - id: note
   label: Note
   dtype: string
@@ -21,16 +23,26 @@ parameters:
 - id: bandwidth
   label: Bandwidth (Hz)
   dtype: float
-  default: "1.0"
+  default: '2.0e6'
 - id: vlen
-  label: Vec Length
+  label: Vector Length
   dtype: int
-  default: 'fftsize'
+  default: '1024'
 
 inputs:
 - label: in
   domain: stream
   dtype: complex
   vlen: ${vlen}
+
+documentation: |-
+  Writes one line for each event to a text file in ../eventlog, with its time, peak and noise level (RMS).
+
+  Input: vectors of samples from Event Detect. The values come from their tags.
+
+  Log File Name: leave it empty for one file each day, such as Event-26-12-22.log.
+  Note: text for the first lines of the file.
+
+  Lines with fewer columns give the time of a vector without an event.
 
 file_format: 1
