@@ -27,6 +27,7 @@ python3 NsfIntegrate24.py
 To change a program, open its flowgraph from the same folder, for example `gnuradio-companion NsfIntegrate24.grc`.
 
 Spectra are saved in `~/telescope/data` and events in `~/telescope/events`. Most programs that detect events also keep a log in `~/telescope/eventlog`.
+Receivers deliver samples in blocks, and an event gets its time when its block arrives. It can be late by one block: 11 ms for an Airspy Mini at 6 MHz, 55 ms for an RTL-SDR at 2.4 MHz.
 The supplied settings and calibration files (`Hot.hot`, `Cold.ast`, `Ref.ast`) come from earlier telescopes.
 Before you keep data, enter your own settings and make your own calibration.
 The longitude and latitude have no box in the windows: change the `TELLON` and `TELLAT` lines in the program's `.not` files, for example `Integrate24.not` and `Integrate24Event.not`.
@@ -103,9 +104,11 @@ These are copies of the programs in [gr-radio_astro](https://github.com/WVURAIL/
 Here they use the DSPIRA blocks and GNU Radio 3.10, and the older ones are converted to it.
 These differences change the recorded data:
 
-- Each event file has the time, peak and noise level of its own event. In gr-radio_astro since 2021 it has those of the event before, and the times are 1 to 3 ms late.
+- Each event file has the time, peak and noise level of its own event. In gr-radio_astro since 2021 it has those of the event before, and about 1 event in 400 gets a time one second early.
+- Events that arrive together are all saved, and weak signals are searched from the start.
 - Saved spectra count each input spectrum once, also when several arrive together.
 - A frequency, bandwidth, observer or telescope name typed in the window reaches the saved files at once. In gr-radio_astro several programs go on writing the values they started with.
+- A new averaging time starts a new average. In gr-radio_astro the first spectrum after a change can mix both.
 - Events can have up to 16,384 samples. In gr-radio_astro only 2048 are kept. Longer events lose the rest and their noise level is too low, so `NsfWatch90`, `NsfWatch90NoGui` and `NsfWatch100NoGui` react to weaker signals there.
 - An FFT size of 4096 works. In gr-radio_astro the `NsfIntegrate` and `NsfWatch` programs, except those for the PlutoSDR, then save nothing.
 - `NsfIntegrate60` and `NsfWatch60` do not turn on automatic IQ balance. It nearly removes the I channel within seconds. A spectral line then looks too weak, with a false copy on the other side of the center.
