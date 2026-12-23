@@ -816,7 +816,7 @@ blocks:
     comment: ''
     maxoutbuf: '0'
     minoutbuf: '0'
-    num_items: min(2*fftsize, 2048)
+    num_items: 2*fftsize
     type: complex
     vlen: '1'
   states:
@@ -1023,7 +1023,7 @@ blocks:
     minoutbuf: '0'
     mode: EventMode
     t_int: fftsize/Bandwidth
-    vec_length: min(2*fftsize, 2048)
+    vec_length: 2*fftsize
   states:
     bus_sink: false
     bus_source: false
@@ -1071,7 +1071,7 @@ blocks:
     comment: ''
     logname: ''
     note: Event Detection
-    vlen: min(2*fftsize, 2048)
+    vlen: 2*fftsize
   states:
     bus_sink: false
     bus_source: false
@@ -1096,7 +1096,7 @@ blocks:
     record: EventMode
     setup: ObsName+"Event.not"
     telescope: Telescope
-    vlen: min(2*fftsize, 2048)
+    vlen: 2*fftsize
   states:
     bus_sink: false
     bus_source: false

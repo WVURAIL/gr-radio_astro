@@ -9,18 +9,28 @@ The [LightWork memos](https://rail.wvu.edu/lightwork/) and the [observing notes]
 
 ## Run a program
 
-[Install DSPIRA software](../../docs/installation.md) first. Then start the program from this folder, so that it finds its settings (`.conf`) and notes (`.not`) files:
+[Install DSPIRA software](../../docs/installation.md) first.
+The programs save your settings and calibration in their own folder, so make a copy of it once. From the `dspira-software` folder:
 
 ```sh
-cd applications/nsf
+mkdir -p ~/telescope
+cp -r applications/nsf ~/telescope/
+```
+
+Start a program from your copy, so that it finds its settings (`.conf`) and notes (`.not`) files:
+
+```sh
+cd ~/telescope/nsf
 python3 NsfIntegrate24.py
 ```
 
 To change a program, open its flowgraph from the same folder, for example `gnuradio-companion NsfIntegrate24.grc`.
 
+Spectra are saved in `~/telescope/data`, events in `~/telescope/events`, and the event log in `~/telescope/eventlog`.
 The supplied settings and calibration files (`Hot.hot`, `Cold.ast`, `Ref.ast`) come from earlier telescopes.
-Enter your own settings and make your own calibration before you keep data.
-Spectra are saved in `applications/data`, events in `applications/events`, and the event log in `applications/eventlog`.
+Before you keep data, enter your own settings and make your own calibration.
+The longitude and latitude have no box in the windows: change the `TELLON` and `TELLAT` lines in the program's `.not` files, for example `Integrate24.not` and `Integrate24Event.not`.
+Some memos call this file `Watch.not`.
 
 ## Choose a program
 
@@ -47,6 +57,7 @@ The number is the bandwidth: 24 means 2.4 MHz, and 100 means 10 MHz.
 | 100 | Airspy | `NsfIntegrate100`, `NsfDetect100`, `NsfWatch100`, `NsfWatch100NoGui` |
 
 The PlutoSDR, SDRplay and browser programs need [more software](../../docs/receivers.md).
+The [flowgraph of NsfIntegrate90](https://github.com/WVURAIL/gr-radio_astro/blob/gr37-maint/examples/NsfIntegrate90.grc) is for GNU Radio 3.7.
 
 ![NsfDetect60 with a noise source](images/detect60-noise-source.png)
 
@@ -68,7 +79,7 @@ These are copies of the programs in [gr-radio_astro](https://github.com/WVURAIL/
 Here they use the DSPIRA blocks and GNU Radio 3.10, and the older ones are converted to it.
 These differences change the recorded data:
 
-- Each event file has the time, peak and noise level of its own event. In versions since 2021 it has those of the event before.
+- Each event file has the time, peak and noise level of its own event. In gr-radio_astro since 2021 it has those of the event before, and the times are 1 to 3 ms late.
 - Saved spectra count each input spectrum once, also when several arrive together.
-- `NsfWatch90`, `NsfWatch90NoGui` and `NsfWatch100NoGui` record events of 2048 samples, the most the detector can hold. They asked for 4096, so half of the samples were lost.
-- `NsfIntegrate60` and `NsfWatch60` do not turn on automatic IQ balance. With a LimeSDR Mini it nearly removed the I channel within 40 seconds.
+- Events can have up to 16,384 samples. In gr-radio_astro only 2048 are kept. Longer events lose the rest and their noise level is too low, so `NsfWatch90`, `NsfWatch90NoGui` and `NsfWatch100NoGui` react to weaker signals there.
+- `NsfIntegrate60` and `NsfWatch60` do not turn on automatic IQ balance. It nearly removes the I channel within seconds. A spectral line then looks too weak, with a false copy on the other side of the center.

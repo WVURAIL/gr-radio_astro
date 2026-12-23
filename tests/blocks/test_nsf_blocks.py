@@ -1,19 +1,20 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Checks of the blocks that Glen Langston's NSF programs use."""
 import ast
-import configparser
 import datetime
 import glob
 import inspect
 import os
 from pathlib import Path
 import tempfile
+import time
 import unittest
 
 import numpy as np
 import pmt
 from gnuradio import blocks, dspira, gr
-from gnuradio.dspira import jdutil, radioastronomy
+from gnuradio.dspira import radioastronomy
+from gnuradio.dspira.mjd import datetime_to_mjd, mjd_to_datetime
 
 ROOT = Path(__file__).resolve().parents[2]
 NSF = ROOT / "applications/nsf"
@@ -71,10 +72,9 @@ class AveragingBlocks(unittest.TestCase):
                     np.testing.assert_allclose(output, expected[:len(output)], rtol=1e-5)
 
     def test_unsupported_lengths_are_refused(self):
-        for length in (16, 4096):
+        for length in (16, 32768):
             with self.assertRaises(ValueError):
                 dspira.detect(length, 6., FREQUENCY, BANDWIDTH, 0., 2)
-        for length in (16, 32768):
             with self.assertRaises(ValueError):
                 dspira.vmedian(length, 4)
 
@@ -88,53 +88,94 @@ class AveragingBlocks(unittest.TestCase):
         np.testing.assert_allclose(output, self.data.reshape(8, 6, VLEN).mean(axis=1), rtol=1e-5)
 
 
+class TimedSource(gr.sync_block):
+    """Send one vector at a time at the pace of a receiver, and note when each one was complete."""
+
+    def __init__(self, data, rate):
+        gr.sync_block.__init__(self, "timed_source", None, [(np.complex64, data.shape[1])])
+        self.data, self.period, self.sent = data, data.shape[1] / rate, []
+        self.set_max_noutput_items(1)
+
+    def work(self, input_items, output_items):
+        if len(self.sent) == len(self.data):
+            return -1
+        self.start = self.start if self.sent else time.time()
+        time.sleep(max(0., self.start + (len(self.sent) + 1) * self.period - time.time()))
+        output_items[0][0] = self.data[len(self.sent)]
+        self.sent.append(time.time())
+        return 1
+
+
 class EventDetection(RunInScratchFolder):
-    LENGTH = 256
-    PULSES = ((8, 1.), (20, 2.), (40, 3.))    # vector number and strength
+    PULSES = ((2100, 1.), (5200, 2.), (10300, 3.))    # sample number and strength, for 256-sample vectors
 
-    def samples(self, pulses=()):
-        # The detector finds a pulse about 4000 samples after it arrives.
-        noise = np.random.default_rng(2).normal(0., .05, (60 * self.LENGTH, 2))
+    def samples(self, length, pulses=(), vectors=60):
+        # The detector finds a pulse about two vectors, or 4000 samples, after it arrives.
+        noise = np.random.default_rng(2).normal(0., .05, (vectors * length, 2))
         data = (noise[:, 0] + 1j * noise[:, 1]).astype(np.complex64)
-        for vector, strength in pulses:
-            data[vector * self.LENGTH + 77] = strength
-        return data.reshape(-1, self.LENGTH)
+        for sample, strength in pulses:
+            data[sample] = strength
+        return data.reshape(-1, length)
 
-    def detector(self, nsigma=6.):
-        block = dspira.detect(self.LENGTH, nsigma, FREQUENCY, BANDWIDTH, 0., 2)
+    def detector(self, length, nsigma=6., bandwidth=BANDWIDTH):
+        block = dspira.detect(length, nsigma, FREQUENCY, bandwidth, 0., 2)
         block.set_max_noutput_items(1)    # it outputs one event per call, the last one it finds
         return block
 
     def test_each_event_is_centered_and_has_its_own_tags(self):
-        before = datetime.datetime.now(datetime.timezone.utc)
-        output, sink = run_vectors(self.detector(), self.samples(self.PULSES),
-                                   blocks.vector_source_c, blocks.vector_sink_c)
-        magnitude = np.abs(output[1:])    # the first output shows the start of the data
-        np.testing.assert_allclose(magnitude.max(axis=1), [1., 2., 3.], atol=1e-5)
-        np.testing.assert_array_equal(magnitude.argmax(axis=1), self.LENGTH // 2)
-        tags = [{} for _ in output]
-        for tag in sink.tags():
-            tags[tag.offset][pmt.symbol_to_string(tag.key)] = pmt.to_python(tag.value)
-        now = jdutil.datetime_to_mjd(before.replace(tzinfo=None))
-        for event, strength in zip(tags[1:], (1., 2., 3.)):
-            self.assertAlmostEqual(event["PEAK"], strength, places=4)
-            self.assertAlmostEqual(event["RMS"], .05 * np.sqrt(2.), delta=.01)
-            self.assertAlmostEqual(event["MJD"], now, delta=60. / 86400.)
-            self.assertAlmostEqual(event["UTC"], now % 1., delta=60. / 86400.)
+        for length in (256, 4096):
+            with self.subTest(length=length):
+                pulses = [(sample * length // 256, strength) for sample, strength in self.PULSES]
+                before = datetime.datetime.now(datetime.timezone.utc)
+                output, sink = run_vectors(self.detector(length), self.samples(length, pulses),
+                                           blocks.vector_source_c, blocks.vector_sink_c)
+                magnitude = np.abs(output[1:])    # the first output shows the start of the data
+                np.testing.assert_allclose(magnitude.max(axis=1), [1., 2., 3.], atol=1e-5)
+                np.testing.assert_array_equal(magnitude.argmax(axis=1), length // 2)
+                tags = [{} for _ in output]
+                for tag in sink.tags():
+                    tags[tag.offset][pmt.symbol_to_string(tag.key)] = pmt.to_python(tag.value)
+                now = datetime_to_mjd(before.replace(tzinfo=None))
+                for event, strength in zip(tags[1:], (1., 2., 3.)):
+                    self.assertAlmostEqual(event["PEAK"], strength, places=4)
+                    # the noise average can include the pulse itself
+                    self.assertAlmostEqual(event["RMS"], .05 * np.sqrt(2.), delta=.02)
+                    self.assertAlmostEqual(event["MJD"], now, delta=60. / 86400.)
+                    self.assertAlmostEqual(event["UTC"], event["MJD"] % 1., delta=1e-9)
+
+    def test_event_times(self):
+        # 100 kHz makes delays easy to see: one vector lasts 2.6 ms and the detector's buffer 41 ms
+        rate, length = 1.e5, 256
+        pulses = [(3000 + 5000 * i, 1.) for i in range(5)]
+        source = TimedSource(self.samples(length, pulses, vectors=120), rate)
+        sink = blocks.vector_sink_c(length)
+        flowgraph = gr.top_block()
+        flowgraph.connect(source, self.detector(length, bandwidth=rate), sink)
+        flowgraph.run()
+        found = [mjd_to_datetime(pmt.to_python(tag.value)) for tag in sink.tags()
+                 if pmt.symbol_to_string(tag.key) == "MJD"]
+        self.assertEqual(len(found), len(pulses))
+        errors = []
+        for event, (sample, _) in zip(found, pulses):
+            vector, position = divmod(sample, length)
+            arrived = source.sent[vector] - (length - position) / rate
+            errors.append(event.replace(tzinfo=datetime.timezone.utc).timestamp() - arrived)
+        self.assertLess(abs(np.median(errors)), 2.e-3, errors)
 
     def test_noise_alone_gives_no_event(self):
-        _, sink = run_vectors(self.detector(8.), self.samples(), blocks.vector_source_c, blocks.vector_sink_c)
+        _, sink = run_vectors(self.detector(256, 8.), self.samples(256), blocks.vector_source_c, blocks.vector_sink_c)
         self.assertNotIn("PEAK", [pmt.symbol_to_string(tag.key) for tag in sink.tags()])
 
     def test_files_and_log_describe_the_same_events(self):
+        length = 256
         flowgraph = gr.top_block()
-        data = self.samples(self.PULSES)
-        source = blocks.vector_source_c(data.ravel().tolist(), False, self.LENGTH)
-        slowly = blocks.throttle(gr.sizeof_gr_complex * self.LENGTH, 60.)    # file names are in milliseconds
-        detect = self.detector()
-        sink = dspira.ra_event_sink("Test.not", self.LENGTH, FREQUENCY, BANDWIDTH, radioastronomy.INTRECORD,
+        data = self.samples(length, self.PULSES)
+        source = blocks.vector_source_c(data.ravel().tolist(), False, length)
+        slowly = blocks.throttle(gr.sizeof_gr_complex * length, 60.)    # file names are in milliseconds
+        detect = self.detector(length)
+        sink = dspira.ra_event_sink("Test.not", length, FREQUENCY, BANDWIDTH, radioastronomy.INTRECORD,
                                     "note", "observer", "telescope", "device", 21., 0., 45.)
-        log = dspira.ra_event_log("", "test", self.LENGTH, BANDWIDTH)
+        log = dspira.ra_event_log("", "test", length, BANDWIDTH)
         flowgraph.connect(source, slowly, detect, sink)
         flowgraph.connect(detect, log)
         flowgraph.run()
@@ -148,11 +189,15 @@ class EventDetection(RunInScratchFolder):
             event = radioastronomy.Spectrum()
             event.read_spec_ast(path)
             magnitude = np.hypot(event.ydataA, event.ydataB)
-            self.assertEqual(int(magnitude.argmax()), self.LENGTH // 2)
+            self.assertEqual(int(magnitude.argmax()), length // 2)
             for value in (magnitude.max(), event.epeak, peak):
                 self.assertAlmostEqual(value, strength, places=4)
             self.assertAlmostEqual(event.emjd, mjd, places=9)
-            self.assertEqual((event.bandwidthHz, event.centerFreqHz, event.nSamples), (BANDWIDTH, FREQUENCY, self.LENGTH))
+            when = mjd_to_datetime(event.emjd)
+            self.assertLess(abs(when - event.utc), datetime.timedelta(microseconds=5))
+            name = datetime.datetime.strptime(os.path.basename(path), "%y-%m-%dT%H%M%S_%f.eve")
+            self.assertLess(abs(when - name), datetime.timedelta(milliseconds=2))
+            self.assertEqual((event.bandwidthHz, event.centerFreqHz, event.nSamples), (BANDWIDTH, FREQUENCY, length))
 
 
 class SpectrumBlocks(RunInScratchFolder):
@@ -212,6 +257,9 @@ class SpectrumBlocks(RunInScratchFolder):
         self.assertIn("elvin", radioastronomy.unitlabels[2])
         np.testing.assert_allclose(feed(1.0)[1], 100., rtol=1e-3)
 
+    def test_sky_positions_can_be_calculated(self):
+        self.assertTrue(radioastronomy.ephemOK, "install python3-ephem")
+
     def test_example_spectra_can_be_read(self):
         files = sorted((NSF / "example-spectra").glob("*.*"))
         self.assertEqual(len(files), 17)
@@ -239,22 +287,6 @@ class Programs(unittest.TestCase):
                     block = getattr(dspira, function.attr)
                     count = self.ARGUMENTS.get(function.attr) or len(inspect.signature(block.__init__).parameters) - 1
                     self.assertEqual(len(call.args), count, f"{path.name} line {call.lineno}: {function.attr}")
-
-    def test_detector_gets_vectors_it_can_hold(self):
-        count = 0
-        for path in sorted(NSF.glob("*.py")):
-            tree = ast.parse(path.read_text())
-            settings = configparser.ConfigParser()
-            for node in ast.walk(tree):
-                if isinstance(node, ast.Assign) and getattr(node.targets[-1], "id", "") == "ObsName":
-                    settings.read(NSF / (node.value.value + ".conf"))
-            fftsize = settings.getint("main", "fftsize", fallback=1024)
-            for node in ast.walk(tree):
-                if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "detect":
-                    length = eval(ast.unparse(node.args[0]), {"fftsize": fftsize, "min": min})
-                    self.assertIn(length, (1024, 2048), path.name)
-                    count += 1
-        self.assertEqual(count, 26)
 
     def test_settings_files_exist(self):
         for path in sorted(NSF.glob("*.py")):

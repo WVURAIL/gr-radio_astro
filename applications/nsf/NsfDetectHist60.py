@@ -5,9 +5,9 @@
 # SPDX-License-Identifier: GPL-3.0
 #
 # GNU Radio Python Flow Graph
-# Title: Nsf RTLSDR Event Detect: 3MHz
+# Title: Nsf Airspy Mini Event Detect: 6 MHz
 # Author: Glen Langston
-# Description: Event Detection using RTLSDR
+# Description: Event Detection using Airspy
 # GNU Radio version: 3.10.1.1
 
 from packaging.version import Version as StrictVersion
@@ -49,9 +49,9 @@ from gnuradio import qtgui
 class NsfDetectHist60(gr.top_block, Qt.QWidget):
 
     def __init__(self):
-        gr.top_block.__init__(self, "Nsf RTLSDR Event Detect: 3MHz", catch_exceptions=True)
+        gr.top_block.__init__(self, "Nsf Airspy Mini Event Detect: 6 MHz", catch_exceptions=True)
         Qt.QWidget.__init__(self)
-        self.setWindowTitle("Nsf RTLSDR Event Detect: 3MHz")
+        self.setWindowTitle("Nsf Airspy Mini Event Detect: 6 MHz")
         qtgui.util.check_set_qss()
         try:
             self.setWindowIcon(Qt.QIcon.fromTheme('gnuradio-grc'))

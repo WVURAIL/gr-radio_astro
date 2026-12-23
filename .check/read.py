@@ -10,9 +10,11 @@ if a:
     ok = s.bandwidthHz == bw and s.centerFreqHz == fr and (not tone or abs(pk - 1420.9e6) <= 2 * s.bandwidthHz / s.nChan)
     out.append(f"spectra={len(a)} bw={s.bandwidthHz/1e6:g} f={s.centerFreqHz/1e6:g} chan={s.nChan} peak={pk/1e6:.4f} time={s.durationSec:.2f}/{exp:.2f} {'OK' if ok else 'BAD (conf bw %g f %g)' % (bw, fr)}")
 if e:
-    own = 0; ok = True
+    own = 0; ok = True; when = []
     for name_ in e:
         s = ra.Spectrum(); s.read_spec_ast(name_); m = np.hypot(s.ydataA, s.ydataB); own += abs(m[len(m) // 2] - s.epeak) < 2e-4 * s.epeak + 1e-6
         ok &= s.bandwidthHz == bw and s.centerFreqHz == fr
-    out.append(f"events={len(e)} own peak in {own} bw={s.bandwidthHz/1e6:g} f={s.centerFreqHz/1e6:g} n={s.nSamples} {'OK' if ok and own == len(e) else 'BAD (conf bw %g f %g)' % (bw, fr)}")
+        when.append(s.emjd * 86400.)
+    gap = np.diff(when); off = 1000 * np.abs(gap - 3 * np.round(gap / 3)) if len(when) > 1 else [0.]
+    out.append(f"events={len(e)} spacing off by up to {max(off):.2f} ms, own peak in {own} bw={s.bandwidthHz/1e6:g} f={s.centerFreqHz/1e6:g} n={s.nSamples} {'OK' if ok and own == len(e) else 'BAD (conf bw %g f %g)' % (bw, fr)}")
 print("RUN", name, " | ".join(out) or "no files")
