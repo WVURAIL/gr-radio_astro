@@ -26,8 +26,21 @@ from ._spectrum_file import write_spectrum
 
 class csv_filesink(gr.sync_block):
     """
-    Save selected integrations while save_toggle is the string "True".
-    Each selected spectrum receives its own CSV file, including batched input.
+    Save spectra as CSV files, each in a file of its own.
+
+    The two columns are the frequency in MHz and the signal. The file name is
+    prefix + date and time + location, azimuth and elevation + "_spectrum.csv".
+
+    Args:
+        vec_length: number of channels in a spectrum
+        samp_rate: sample rate, which is the width of the spectrum, in Hz
+        freq: center frequency in Hz
+        prefix: folder and start of the file name
+        save_toggle: the text "True" to save, "False" to pause
+        integration_select: 0 to save every spectrum, 1 to save the last one of
+            every short_long_time_scale spectra
+        short_long_time_scale: number of short integrations in a long one
+        az, elev, location: text for the file name
     """
     def __init__(self, vec_length, samp_rate, freq, prefix, save_toggle, integration_select, short_long_time_scale, az, elev, location):
         gr.sync_block.__init__(self,
@@ -46,10 +59,8 @@ class csv_filesink(gr.sync_block):
         self.elev = elev
         self.location = location
 
-        self.frequencies = np.arange(freq - samp_rate/2, freq + samp_rate/2, samp_rate/vec_length)[:vec_length]
-        self.data_array = np.zeros((vec_length,2))
+        self.frequencies = freq - samp_rate/2 + np.arange(self.vec_length)*samp_rate/self.vec_length
         self.N_long_counter = 0
-        self.spectrum = np.zeros(vec_length)
 
     def work(self, input_items, output_items):
         for spectrum in input_items[0]:
@@ -66,10 +77,8 @@ class csv_filesink(gr.sync_block):
         return len(input_items[0])
 
     def _save(self, spectrum):
-        self.data_array[:, 0] = np.round(self.frequencies / 1e6, decimals=4)
-        self.data_array[:, 1] = np.round(spectrum, decimals=4)
         self.textfilename = write_spectrum(
-            self.prefix, self.location, self.az, self.elev, self.data_array)
+            self.prefix, self.location, self.az, self.elev, self.frequencies, spectrum)
 
     def set_save_toggle(self, save_toggle):
         self.save_toggle = save_toggle
@@ -85,4 +94,3 @@ class csv_filesink(gr.sync_block):
 
     def set_location(self, location):
         self.location = location
-

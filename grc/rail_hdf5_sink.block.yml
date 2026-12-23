@@ -1,5 +1,5 @@
 id: rail_hdf5_sink
-label: hdf5_sink
+label: HDF5 Sink
 category: '[RAIL]/Recording'
 
 templates:
@@ -7,6 +7,7 @@ templates:
   make: rail.hdf5_sink(${intype}, ${n_inputs}, ${vec_length}, ${save_toggle}, ${fname}, ${pointing}, ${freq_start}, ${freq_step}, ${notes})
   callbacks:
     - set_save_toggle(${save_toggle})
+
 parameters:
 - id: intype
   label: IO Type
@@ -17,37 +18,56 @@ parameters:
   option_attributes:
     type: [complex, float, int]
 - id: n_inputs
-  label: n_inputs
+  label: Number of Inputs
   dtype: int
   default: '1'
 - id: vec_length
-  label: vec_length
+  label: Vector Length
   dtype: int
+  default: '1024'
 - id: save_toggle
-  label: save_toggle
+  label: Save
   dtype: string
+  default: 'False'
+  options: ['True', 'False']
+  option_labels: ['Yes', 'No']
 - id: fname
-  label: filename
+  label: File Name
   dtype: string
+  default: 'default.h5'
 - id: pointing
-  label: pointing
+  label: Pointing
   dtype: string
+  default: 'AZ,EL'
 - id: freq_start
-  label: freq_start
+  label: First Channel (Hz)
   dtype: float
+  default: '1419.4e6'
 - id: freq_step
-  label: freq_step
+  label: Channel Width (Hz)
   dtype: float
+  default: '2.0e6/1024'
 - id: notes
-  label: notes
+  label: Notes
   dtype: string
+  default: ''
 
 inputs:
 - label: in
   domain: stream
   dtype: ${intype}
-  multiplicity: ${n_inputs}
   vlen: ${vec_length}
-  optional: ...
+  multiplicity: ${n_inputs}
+
+documentation: |-
+  Records vectors, such as spectra, in one HDF5 file. It needs h5py (Ubuntu: python3-h5py).
+
+  Inputs: vectors.
+
+  The file has the datasets spectrum (one vector in each row), timestamp (seconds since 1970) and input (which input the row came from). The other settings are saved as attributes.
+
+  Save: True = record, False = pause.
+  File Name: a file with this name is replaced when the flowgraph starts.
+  Pointing: azimuth and elevation in degrees, such as A180E40.
 
 file_format: 1

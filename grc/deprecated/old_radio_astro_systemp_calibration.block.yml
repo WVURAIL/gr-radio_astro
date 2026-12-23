@@ -16,35 +16,51 @@ templates:
 
 parameters:
 - id: vec_length
-  label: vec_length
+  label: Vector Length
   dtype: int
+  default: '1024'
 - id: collect
-  label: collect
+  label: Collect
   dtype: string
+  default: 'nocal'
+  options: ['nocal', 'nocal_nofilter', 'hot', 'cold', 'cal']
+  option_labels: ['Smoothed', 'As received', 'Hot reference', 'Cold reference', 'Calibrated']
 - id: samp_rate
-  label: samp_rate
+  label: Sample Rate (Hz)
   dtype: float
+  default: '2.0e6'
 - id: freq
-  label: freq
+  label: Center Frequency (Hz)
   dtype: float
+  default: '1420.4e6'
 - id: prefix
-  label: prefix
+  label: File Name Prefix
   dtype: string
+  default: ''
 - id: spectrumcapture_toggle
-  label: spectrumcapture_toggle
+  label: Save Spectrum
   dtype: string
+  default: 'False'
+  options: ['True', 'False']
+  option_labels: ['Yes', 'No']
 - id: clip_toggle
-  label: clip_toggle
+  label: Clip Edges
   dtype: string
+  default: 'False'
+  options: ['True', 'False']
+  option_labels: ['Yes', 'No']
 - id: az
-  label: az
+  label: Azimuth
   dtype: string
+  default: '180'
 - id: elev
-  label: elev
+  label: Elevation
   dtype: string
+  default: '90'
 - id: location
-  label: location
+  label: Location
   dtype: string
+  default: 'home'
 
 inputs:
 - label: in
@@ -62,6 +78,7 @@ outputs:
   dtype: float
   vlen: ${vec_length}
 - label: tsys
+  domain: stream
   dtype: float
   vlen: ${vec_length}
 

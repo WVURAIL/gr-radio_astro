@@ -12,23 +12,31 @@ templates:
 
 parameters:
 - id: vec_length
-  label: vec_length
+  label: Vector Length
   dtype: int
+  default: '1024'
 - id: samp_rate
-  label: samp_rate
+  label: Sample Rate (Hz)
   dtype: float
+  default: '2.0e6'
 - id: freq
-  label: freq
+  label: Center Frequency (Hz)
   dtype: float
+  default: '1420.4e6'
 - id: prefix
-  label: prefix
+  label: File Name Prefix
   dtype: string
+  default: ''
 - id: graphprint_toggle
-  label: graphprint_toggle
+  label: Save Plot
   dtype: string
+  default: 'False'
+  options: ['True', 'False']
+  option_labels: ['Yes', 'No']
 - id: graphinfo
-  label: graphinfo
+  label: Text for File Name
   dtype: string
+  default: ''
 
 inputs:
 - label: in
