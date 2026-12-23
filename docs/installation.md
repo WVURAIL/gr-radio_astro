@@ -1,11 +1,10 @@
 # Install DSPIRA software
 
-
-These instructions target GNU Radio 3.10 on Ubuntu. Install the dependencies first:
+These instructions are for GNU Radio 3.10 on Ubuntu 22.04, 24.04 or 26.04. Install the dependencies first:
 
 ```sh
 sudo apt-get update
-sudo apt-get install gnuradio-dev gr-osmosdr airspy cmake g++ git python3-h5py python3-matplotlib python3-yaml python3-ephem
+sudo apt-get install gnuradio-dev gr-osmosdr airspy cmake build-essential git python3-h5py python3-matplotlib python3-yaml python3-ephem
 ```
 
 LimeSDR applications also require `gr-limesdr` and a compatible receiver.
@@ -23,8 +22,9 @@ python3 -c "from gnuradio import dspira; print(dspira.__file__)"
 
 Restart GNU Radio Companion and open `applications/spectrometry/calibrated-spectrometer.grc`.
 The processing blocks appear in its **DSPIRA** category.
-The application files and block implementations have one maintained home here.
-Older GNU Radio 3.8 instructions apply only to historical releases.
+
+For GNU Radio 3.8, follow the [Ubuntu 20.04 guide](https://rail.wvu.edu/dspira/gr_radio_astro_Installation_Ubuntu20) instead.
+For GNU Radio 3.7, use the `gr37-maint` branch of [gr-radio_astro](https://github.com/WVURAIL/gr-radio_astro/tree/gr37-maint).
 
 Review receiver settings and calibration values before running an application.
 The spectrometer and interferometers save CSV files in your home directory by default.
@@ -40,5 +40,5 @@ gnuradio-companion
 The selected folder must exist and be writable. You can also edit the `prefix` variables in the flowgraph.
 Experimental lightning detectors save triggered files in their working directory.
 
-Before updating, preserve local receiver settings and edited flowgraphs.
-Run `git pull --ff-only`, then repeat the build, test, and install commands above.
+To update, first save copies of flowgraphs you changed. Then run `git pull --ff-only` in the `dspira-software` folder,
+and repeat the `apt-get install`, build, test, and install commands above. A new version can need more packages.

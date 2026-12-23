@@ -1,5 +1,9 @@
 name: Check classroom applications
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches-ignore: ['dependabot/**']    # their pull requests run the same checks
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -39,7 +43,34 @@ jobs:
           PYTHONNOUSERSITE: "1"
           MPLBACKEND: Agg
       - name: Generate applications and compatible teaching examples
-        run: /usr/bin/python3 scripts/check_generation.py --examples
+        run: /usr/bin/python3 scripts/check_generation.py --examples --all
         env:
           PYTHONNOUSERSITE: "1"
           GRC_BLOCKS_PATH: ${{ github.workspace }}/grc
+  install:
+    name: Install on Ubuntu ${{ matrix.ubuntu }}
+    strategy:
+      fail-fast: false
+      matrix:
+        ubuntu: ["22.04", "24.04", "26.04"]
+    runs-on: ubuntu-24.04
+    container: ubuntu:${{ matrix.ubuntu }}
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      MPLBACKEND: Agg
+    steps:
+      - run: apt-get update && apt-get install -y git ca-certificates
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Follow the installation guide
+        shell: bash
+        run: |
+          set -euo pipefail
+          apt-get install -y $(sed -n 's/^sudo apt-get install //p' docs/installation.md)
+          commands=$(sed -n '/^cmake -S/,/^python3 -c/p' docs/installation.md | sed 's/^sudo //')
+          test "$(echo "$commands" | wc -l)" -eq 5
+          echo "$commands"
+          bash -euxc "$commands"
+      - name: Generate the flowgraphs with the installed blocks
+        run: |
+          apt-get install -y gr-limesdr
+          python3 scripts/check_generation.py --examples

@@ -11,14 +11,20 @@
     "path": "applications/interferometry/limesdr-adding.grc",
     "original_filename": "interferometer_simpleSpectrometer_Lime_adding.grc",
     "generation": "passed",
-    "runtime_tested": false
+    "runtime_tested": false,
+    "needs": [
+      "gr-limesdr"
+    ]
   },
   {
     "title": "LimeSDR multiplying interferometer",
     "path": "applications/interferometry/limesdr-multiplying.grc",
     "original_filename": "interferometer_simpleSpectrometer_Lime_multiplying.grc",
     "generation": "passed",
-    "runtime_tested": false
+    "runtime_tested": false,
+    "needs": [
+      "gr-limesdr"
+    ]
   },
   {
     "title": "Amplitude-threshold lightning detector",
@@ -32,14 +38,20 @@
     "path": "applications/lightning-detection/coincident-derivative.grc",
     "original_filename": "lightning_detector_coincident_deriv.grc",
     "generation": "passed",
-    "runtime_tested": false
+    "runtime_tested": false,
+    "needs": [
+      "gr-limesdr"
+    ]
   },
   {
     "title": "Cross-correlation lightning detector",
     "path": "applications/lightning-detection/cross-correlation-derivative.grc",
     "original_filename": "lightning_detector_cross_corr_deriv.grc",
     "generation": "passed",
-    "runtime_tested": false
+    "runtime_tested": false,
+    "needs": [
+      "gr-limesdr"
+    ]
   },
   {
     "title": "Standard-deviation lightning detector",

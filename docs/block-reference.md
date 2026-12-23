@@ -29,8 +29,16 @@ sample indexing in a simpler setting. They are separate from the installed block
 
 The GRC block identifiers still begin with `radio_astro_` so saved flowgraphs
 can open without an identifier conversion. The blocks appear under **DSPIRA**
-and generate imports from `gnuradio.dspira`. The research package does not
-install these block definitions or implementations.
+and generate imports from `gnuradio.dspira`.
+
+The older `gr-radio_astro` package can stay installed. Its programs import
+`gnuradio.radio_astro` and keep working. Both packages use the same block
+definition files, so Companion shows the blocks of the package installed last:
+
+- To switch to the blocks of this package, run `sudo cmake --install build` again.
+  Do this also after uninstalling `gr-radio_astro`, which removes the shared files.
+- If Companion still shows the other blocks, delete its cache, `~/.cache/grc_gnuradio`
+  (on Ubuntu 26.04, `~/.cache/gnuradio/grc`), and start it again.
 
 Reopen and regenerate older `.grc` files after installing DSPIRA software.
 Previously generated Python scripts retain their old imports; do not assume
@@ -41,13 +49,12 @@ If GNU Radio cannot import `dspira`, use the same Python interpreter for CMake
 and GNU Radio. Read CMake's install output to locate the installed package.
 A custom installation prefix must be on that interpreter's `PYTHONPATH`.
 
-## Research code
+## Related packages
 
-[Radio research software](https://github.com/WVURAIL/radio-research-software)
-contains the separate NSF Integrate/Detect applications, research blocks, and
-transient experiments. It is not part of the DSPIRA installation.
-Some historical research bench examples use the HDF5 recorder maintained here.
-Those examples can use this installed block without duplicating its implementation.
+- [lightwork-software](https://github.com/WVURAIL/lightwork-software) has Glen Langston's programs and their eight blocks.
+  It shares no files with this package, so both can be installed.
+- [transient-search](https://github.com/WVURAIL/transient-search) has the dedispersion block and the pulsar notebooks.
+  Two of its bench graphs use the HDF5 recorder from this package.
 
 ## File names and compatibility
 
