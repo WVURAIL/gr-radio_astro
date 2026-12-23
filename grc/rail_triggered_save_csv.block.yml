@@ -1,5 +1,5 @@
 id: rail_triggered_save_csv
-label: triggered_save_csv
+label: Triggered Save CSV
 category: '[RAIL]/Recording'
 
 templates:
@@ -8,27 +8,34 @@ templates:
 
 parameters:
 - id: save_length
-  label: Save Length
+  label: Vectors to Save
   dtype: float
-  default: 20
+  default: '20'
 - id: vec_length
-  label: vec_length
+  label: Vector Length
   dtype: int
-  default: 4096
-
+  default: '4096'
 - id: notes
-  label: notes
+  label: Text for File Name
   dtype: string
-  default: "_"
+  default: '_'
 
 inputs:
 - label: in0
   domain: stream
   dtype: int
-  vlen: 1
 - label: in1
   domain: stream
   dtype: complex
   vlen: ${vec_length}
+
+documentation: |-
+  Saves a stretch of samples as a CSV file when a trigger arrives.
+
+  in0: the trigger, one value for each vector. 1 starts a recording.
+  in1: vectors of samples. The recording starts with the vector that comes with the trigger. A Delay block before this input saves samples from before the trigger as well.
+
+  The file goes to the folder of the program, with the date, the time and the text in its name. It has one complex sample on each line.
+  Triggers during a recording are ignored.
 
 file_format: 1

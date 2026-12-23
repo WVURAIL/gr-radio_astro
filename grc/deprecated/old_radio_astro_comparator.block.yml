@@ -11,18 +11,16 @@ parameters:
 - id: level
   label: Level
   dtype: float
-  default: 1000
+  default: '1000'
 
 inputs:
 - label: in
   domain: stream
   dtype: float
-  vlen: 1
 
 outputs:
 - label: out
   domain: stream
   dtype: int
-  vlen: 1
 
 file_format: 1

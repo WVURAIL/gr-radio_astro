@@ -9,23 +9,29 @@ templates:
 
 parameters:
 - id: vec_length
-  label: vec_length
+  label: Channels
   dtype: int
+  default: '256'
 - id: dms
-  label: dms
+  label: Dispersion Measure (pc/cm^3)
   dtype: float
+  default: '0.0'
 - id: f_obs
-  label: f_obs
+  label: Center Frequency (MHz)
   dtype: float
+  default: '1420.4'
 - id: bw
-  label: bw
+  label: Bandwidth (MHz)
   dtype: float
+  default: '2.0'
 - id: t_int
-  label: t_int
+  label: Time per Spectrum (ms)
   dtype: float
+  default: '1.0'
 - id: nt
-  label: nt
+  label: Spectra in a Frame
   dtype: int
+  default: '256'
 
 inputs:
 - label: in

@@ -1,5 +1,5 @@
 id: rail_systemp_calibration
-label: systemp_calibration
+label: System Temperature Calibration
 category: '[RAIL]/Calibration'
 
 templates:
@@ -15,35 +15,51 @@ templates:
 
 parameters:
 - id: vec_length
-  label: vec_length
+  label: Vector Length
   dtype: int
+  default: '1024'
 - id: collect
-  label: collect
+  label: Collect
   dtype: string
+  default: 'nocal'
+  options: ['nocal', 'nocal_nofilter', 'hot', 'cold', 'cal']
+  option_labels: ['Smoothed', 'As received', 'Hot reference', 'Cold reference', 'Calibrated']
 - id: samp_rate
-  label: samp_rate
+  label: Sample Rate (Hz)
   dtype: float
+  default: '2.0e6'
 - id: freq
-  label: freq
+  label: Center Frequency (Hz)
   dtype: float
+  default: '1420.4e6'
 - id: prefix
-  label: prefix
+  label: File Name Prefix
   dtype: string
+  default: ''
 - id: spectrumcapture_toggle
-  label: spectrumcapture_toggle
+  label: Save Spectrum
   dtype: string
+  default: 'False'
+  options: ['True', 'False']
+  option_labels: ['Yes', 'No']
 - id: clip_toggle
-  label: clip_toggle
+  label: Clip Edges
   dtype: string
+  default: 'False'
+  options: ['True', 'False']
+  option_labels: ['Yes', 'No']
 - id: az
-  label: az
+  label: Azimuth
   dtype: string
+  default: '180'
 - id: elev
-  label: elev
+  label: Elevation
   dtype: string
+  default: '90'
 - id: location
-  label: location
+  label: Location
   dtype: string
+  default: 'home'
 
 inputs:
 - label: in
@@ -61,7 +77,19 @@ outputs:
   dtype: float
   vlen: ${vec_length}
 - label: tsys
+  domain: stream
   dtype: float
   vlen: ${vec_length}
+
+documentation: |-
+  Removes noise spikes, smooths spectra and calibrates them to kelvins with a hot load and the cold sky.
+
+  Input: power spectra with the lowest frequency first.
+  Outputs: spectrum, gain, and tsys = system temperature in kelvins.
+
+  Collect: nocal = smoothed spectrum, nocal_nofilter = spectrum as received, hot = take the hot reference (300 K), cold = take the cold reference (10 K), cal = calibrated spectrum. Take hot and cold first, then choose cal.
+  Save Spectrum: saves the next spectrum once as a CSV file. Use a QT GUI Push Button that gives "True" when pressed and "False" when released.
+  Clip Edges: True = set a tenth of the channels at each end to 0 in the nocal and cal spectra.
+  File Name Prefix: folder and start of the file name. The date, time, location, azimuth and elevation are added.
 
 file_format: 1

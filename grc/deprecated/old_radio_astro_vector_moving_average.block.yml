@@ -5,7 +5,7 @@ flags: [ python, deprecated ]
 
 templates:
   imports: from gnuradio import rail
-  make: rail.vector_moving_average(${intype},${vec_length}, ${averaging_length}, ${reset_integration})
+  make: rail.vector_moving_average(${intype}, ${vec_length}, ${averaging_length}, ${reset_integration})
   callbacks:
     - set_reset_integration(${reset_integration})
 
@@ -13,7 +13,7 @@ parameters:
 - id: intype
   label: IO Type
   dtype: enum
-  default: 'Complex'
+  default: 'complex'
   options: ['complex', 'float', 'int']
   option_labels: ['Complex', 'Float', 'Int']
   option_attributes:
@@ -21,13 +21,15 @@ parameters:
 - id: vec_length
   label: Vector Length
   dtype: int
+  default: '1024'
 - id: averaging_length
-  label: Number of averages
+  label: Number of Averages
   dtype: int
-
+  default: '10'
 - id: reset_integration
   label: Reset Integration
   dtype: int
+  default: '0'
 
 inputs:
 - label: in
