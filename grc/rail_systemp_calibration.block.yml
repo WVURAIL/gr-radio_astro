@@ -6,6 +6,8 @@ templates:
   imports: from gnuradio import rail
   make: rail.systemp_calibration(${vec_length}, ${collect}, ${samp_rate}, ${freq}, ${prefix}, ${spectrumcapture_toggle}, ${clip_toggle}, ${az}, ${elev}, ${location})
   callbacks:
+    - set_freq(${freq})
+    - set_samp_rate(${samp_rate})
     - set_collect(${collect})
     - set_spectrumcapture_toggle(${spectrumcapture_toggle})
     - set_clip_toggle(${clip_toggle})
@@ -87,7 +89,7 @@ documentation: |-
   Input: power spectra with the lowest frequency first.
   Outputs: spectrum, gain, and tsys = system temperature in kelvins.
 
-  Collect: nocal = smoothed spectrum, nocal_nofilter = spectrum as received, hot = take the hot reference (300 K), cold = take the cold reference (10 K), cal = calibrated spectrum. Take hot and cold first, then choose cal.
+  Collect: nocal = smoothed spectrum, nocal_nofilter = spectrum as received, hot = take the hot reference (300 K), cold = take the cold reference (10 K), cal = calibrated spectrum. Take hot and cold first, then choose cal. Take both again after a change of frequency, sample rate or gain.
   Save Spectrum: saves the next spectrum once as a CSV file. Use a QT GUI Push Button that gives "True" when pressed and "False" when released.
   Clip Edges: True = set a tenth of the channels at each end to 0 in the nocal and cal spectra.
   File Name Prefix: folder and start of the file name. The date, time, location, azimuth and elevation are added.

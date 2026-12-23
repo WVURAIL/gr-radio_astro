@@ -72,5 +72,19 @@ class qa_png_print_spectrum(gr_unittest.TestCase):
             np.testing.assert_allclose(self.figures[0].axes[0].get_xlim(), band)
 
 
+    def test_flowgraph_goes_on_if_a_plot_cannot_be_saved(self):
+        block = self.printer("True")
+        block.prefix = str(self.folder / "file" / "horn_")
+        (self.folder / "file").write_text("a file, so nothing can be saved in it")
+        self.assertEqual(block.work([np.ones((2, 64), np.float32)], []), 2)
+
+    def test_new_frequency_and_sample_rate(self):
+        block = self.printer("True")
+        block.set_freq(100e6)
+        block.set_samp_rate(8e6)
+        block.work([np.ones((1, 64), np.float32)], [])
+        np.testing.assert_allclose(self.figures[0].axes[0].lines[0].get_xdata(), 96 + np.arange(64) / 8)
+
+
 if __name__ == '__main__':
     gr_unittest.run(qa_png_print_spectrum)

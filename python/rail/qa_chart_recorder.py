@@ -81,5 +81,17 @@ class qa_chart_recorder(gr_unittest.TestCase):
             self.assertEqual(len(list(Path(directory).glob("new folder/*.csv"))), 3)
 
 
+    def test_drawing_goes_on_if_a_chart_cannot_be_saved(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory, "folder")
+            folder.write_text("a file, so nothing can be saved in it")
+            block = chart_recorder(3, 1, 1, str(folder / "chart_"), 1.)
+            np.testing.assert_array_equal(self.draw(block, [1, 2]), [[1, 0, 0], [1, 2, 0]])
+            folder.unlink()
+            block.save_file(1)      # the next press tries again
+            self.draw(block, [3])
+            self.assertEqual(len(list(folder.glob("*.csv"))), 1)
+
+
 if __name__ == '__main__':
     gr_unittest.run(qa_chart_recorder)

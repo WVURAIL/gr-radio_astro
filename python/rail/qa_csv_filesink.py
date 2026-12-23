@@ -108,5 +108,25 @@ class qa_csv_filesink(gr_unittest.TestCase):
             self.assertTrue(saved.name.endswith("_Morgantown-WV_N-A_40_spectrum.csv"), saved.name)
 
 
+    def test_flowgraph_goes_on_if_a_file_cannot_be_written(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory, "folder")
+            folder.write_text("a file, so nothing can be saved in it")
+            block = self.sink(folder)
+            self.assertEqual(block.work([np.ones((2, 4), np.float32)], []), 2)
+            folder.unlink()
+            block.work([np.ones((1, 4), np.float32)], [])
+            self.assertEqual(len(self.read_spectra(folder)), 1)
+
+    def test_new_frequency_and_sample_rate(self):
+        with tempfile.TemporaryDirectory() as directory:
+            block = self.sink(directory)
+            block.set_freq(100e6)
+            block.set_samp_rate(8e6)
+            block.work([np.ones((1, 4), np.float32)], [])
+            saved, = Path(directory).glob("*.csv")
+            np.testing.assert_allclose(np.loadtxt(saved, delimiter=",")[:, 0], [96, 98, 100, 102])
+
+
 if __name__ == '__main__':
     gr_unittest.run(qa_csv_filesink)
