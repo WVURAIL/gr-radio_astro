@@ -58,21 +58,17 @@ class systemp_calibration(gr.sync_block):
         self.tcold = 10
     
     def work(self, input_items, output_items):
-        count = min([len(input_items[0])] +
-                    [len(output) for output in output_items])
-        for row in range(count):
-            self._process_spectrum(input_items[0][row],
-                                   output_items[0][row],
-                                   output_items[1][row],
-                                   output_items[2][row])
-        return count
+        in0 = input_items[0]
+        out0 = output_items[0]
+        out1 = output_items[1]
+        out2 = output_items[2]
 
-    def _process_spectrum(self, in0, out0, out1, out2):
+        # <+signal processing here+>
         if self.collect == "cal":
             out0[:] = in0/(self.gain) - self.tsys
         elif self.collect == "hot":
             out0[:] = in0
-            self.hot[:] = in0
+            self.hot[:] = in0[-1]
             self.y = self.hot/self.cold
             self.y[self.y == 1] = 2
             self.tsys = (self.thot - self.y*self.tcold)/(self.y-1)
@@ -81,7 +77,7 @@ class systemp_calibration(gr.sync_block):
             
         elif self.collect == "cold":
             out0[:] = in0
-            self.cold[:] = in0
+            self.cold[:] = in0[-1]
             self.y = self.hot/self.cold
             self.y[self.y == 1] = 2
             self.tsys = (self.thot - self.y*self.tcold)/(self.y-1)
@@ -93,6 +89,7 @@ class systemp_calibration(gr.sync_block):
         out1[:] = self.gain
         out2[:] = self.tsys
 
+        return len(output_items[0])
 
     def set_parameters(self, collect):
         self.collect = collect
