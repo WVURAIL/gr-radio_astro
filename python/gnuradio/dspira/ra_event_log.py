@@ -16,6 +16,7 @@
 # GNU General Public License for more details.
 #
 # HISTORY
+# 26Dec22 DJG log every event, also when several arrive together
 # 23Mar13 GIL no more np.float() or np.int()
 # 21DEC27 GIL finish all frequencies in Hz
 # 21DEC22 GIL all frequencies in Hz
@@ -209,16 +210,18 @@ class ra_event_log(gr.sync_block):
 
     def work(self, input_items, output_items):
         """
-        Work averages all input vectors and outputs one vector for each N inputs
+        Handle each vector with its own tags, also when several arrive together
         """
-        inn = input_items[0]    # vectors of I/Q (complex) samples
-        
-        # get the number of input vectors
-        nv = len(inn)           # number of events in this port
-        
-        # get any tags of a new detected event
-#        tags = self.get_tags_in_window(0, 0, +self.vlen, pmt.to_pmt('event'))
-        tags = self.get_tags_in_window(0, 0, +nv)
+        nv = len(input_items[0])
+        for i in range(nv):
+            self.log_event(self.get_tags_in_window(0, i, i + 1))
+        return nv
+
+    def log_event(self, tags):
+        """
+        Add an event, or the time of a vector, to the log if there are tags
+        """
+        new_event = False
         # if there are tags, then a new event was detected
         if len(tags) > 0:
             for tag in tags:
@@ -227,6 +230,7 @@ class ra_event_log(gr.sync_block):
                 value = pmt.to_python(tag.value)
                 if key == 'MJD':
                     self.emjd = value
+                    new_event = True
 #                    print 'Tag MJD : %15.9f' % (self.emjd)
                 if key == 'UTC':
                     self.eutc = value
@@ -280,63 +284,56 @@ class ra_event_log(gr.sync_block):
             # transfer to 
             self.vmjd += self.vutc
             self.vutc = 0.
-        i = nv - 1
-        # expect only one event in tag group
-        if i > -1:
-            # if a new Modified Julian Day, then an event was detected
-            if self.emjd > self.lastmjd:
-                # log the event
-                self.ecount = self.ecount + 1
-                if self.emjd - self.lastprintmjd > self.printdelta:
-                    print("Event : %15.9f %16d %9.4f %8.4f %4d" % \
-                          (self.emjd, self.evector, self.epeak, \
-                           self.erms, self.ecount))
-                    self.lastprintmjd = self.emjd
-                # round down to integer mjd
-                self.logmjd = int(self.emjd)
-                seconds = (self.emjd - self.logmjd)*86400.
-                isecond = int(seconds)
-                microseconds = (seconds - isecond) * 1.e6
-                outline = self.pformat % (self.emjd, self.evector, isecond, microseconds, self.env, self.voffset, self.epeak, self.erms, self.ecount, self.eoffset)
-                # create log file names here, if new mjd
-                if self.lastlogmjd != self.logmjd:
-                    self.set_logname( "")
-                    self.lastlogmjd = self.logmjd
-                self.lastmjd = self.emjd
-                # now write the log entry
-                try:
-                    # confirm log name is current, sets the full name
-                    # based on date
-                    with open( self.fullname, "a+") as f:
-                        f.write(outline)
-                        f.close()
-                except:
-                    print("Can Not Log")
-                
-            # also log vector time tags to interpolate accurate time
-            if self.vmjd > self.lastvmjd:
-                # log the time of this vector
-                if self.vmjd > self.printmjd:
-                    print("Vector: %15.9f %16d %4d %5d" % (self.vmjd, self.vcount, self.nv, self.voffset))
-                    # print every few minutes (24*60 = 1440 minutes in a day)
-                    self.printmjd = self.vmjd + (2./1440.)   
-                imjd = int(self.vmjd)
-                seconds = (self.vmjd - imjd)*86400.
-                isecond = int(seconds)
-                microseconds = (seconds - isecond) * 1.e6
-                self.lastvmjd = self.vmjd
-                outline = self.vformat % (self.vmjd, self.vcount, isecond, microseconds, self.nv, self.voffset)
-                try:
-                    # confirm log name is current, sets the full name
-                    # based on date
-                    with open( self.fullname, "a+") as f:
-                        f.write(outline)
-                        f.close()
-                except:
-                    print("Can Not Log")
-                
-            # end for all input events
-        return nv
+        if new_event:
+            # log the event
+            self.ecount = self.ecount + 1
+            if self.emjd - self.lastprintmjd > self.printdelta:
+                print("Event : %15.9f %16d %9.4f %8.4f %4d" % \
+                      (self.emjd, self.evector, self.epeak, \
+                       self.erms, self.ecount))
+                self.lastprintmjd = self.emjd
+            # round down to integer mjd
+            self.logmjd = int(self.emjd)
+            seconds = (self.emjd - self.logmjd)*86400.
+            isecond = int(seconds)
+            microseconds = (seconds - isecond) * 1.e6
+            outline = self.pformat % (self.emjd, self.evector, isecond, microseconds, self.env, self.voffset, self.epeak, self.erms, self.ecount, self.eoffset)
+            # create log file names here, if new mjd
+            if self.lastlogmjd != self.logmjd:
+                self.set_logname( "")
+                self.lastlogmjd = self.logmjd
+            self.lastmjd = self.emjd
+            # now write the log entry
+            try:
+                # confirm log name is current, sets the full name
+                # based on date
+                with open( self.fullname, "a+") as f:
+                    f.write(outline)
+                    f.close()
+            except:
+                print("Can Not Log")
+            
+        # also log vector time tags to interpolate accurate time
+        if self.vmjd > self.lastvmjd:
+            # log the time of this vector
+            if self.vmjd > self.printmjd:
+                print("Vector: %15.9f %16d %4d %5d" % (self.vmjd, self.vcount, self.nv, self.voffset))
+                # print every few minutes (24*60 = 1440 minutes in a day)
+                self.printmjd = self.vmjd + (2./1440.)   
+            imjd = int(self.vmjd)
+            seconds = (self.vmjd - imjd)*86400.
+            isecond = int(seconds)
+            microseconds = (seconds - isecond) * 1.e6
+            self.lastvmjd = self.vmjd
+            outline = self.vformat % (self.vmjd, self.vcount, isecond, microseconds, self.nv, self.voffset)
+            try:
+                # confirm log name is current, sets the full name
+                # based on date
+                with open( self.fullname, "a+") as f:
+                    f.write(outline)
+                    f.close()
+            except:
+                print("Can Not Log")
     # end event_log()
 
 

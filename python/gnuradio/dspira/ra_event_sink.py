@@ -44,6 +44,13 @@ import pmt
 from . import radioastronomy
 from .mjd import mjd_to_datetime
 
+def file_name(utc):
+    """
+    Return the file name for an event time, for example 26-12-22T120000_000.eve
+    """
+    return utc.strftime("%y-%m-%dT%H%M%S") + "_%03d.eve" % (utc.microsecond // 1000)
+
+
 class ra_event_sink(gr.sync_block):
     """
     Write Event File.  The input
@@ -328,18 +335,18 @@ class ra_event_sink(gr.sync_block):
 
     def work(self, input_items, output_items):
         """
-        Work averages all input vectors and outputs one vector for each N inputs
+        Handle each vector with its own tags, also when several arrive together
         """
-        inn = input_items[0]    # vectors of I/Q (complex) samples
-        
-        # get the number of input vectors
-        nv = len(inn)           # number of events in this port
+        vectors = input_items[0]    # vectors of I/Q (complex) samples
+        for i, samples in enumerate(vectors):
+            self.write_event(samples, self.get_tags_in_window(0, i, i + 1))
+        return len(vectors)
 
-        # Get tags from ra_vevent block
-#        print 'preparing to get tags: ', nv
-#        tags = self.get_tags_in_window(0, 0, +self.vlen, pmt.to_pmt('event'))
-#
-        tags = self.get_tags_in_window(0, 0, +nv)
+    def write_event(self, samples, tags):
+        """
+        Write one vector to a file, if its tags say that it is a new event
+        """
+        new_event = False
         if len(tags) > 0:
             for tag in tags:
                 # print 'Event Tags detected in sink: ', len(tags)
@@ -347,6 +354,7 @@ class ra_event_sink(gr.sync_block):
                 value = pmt.to_python(tag.value)
                 if key == 'MJD':
                     self.emjd = value
+                    new_event = True
                     # print 'Tag MJD : %15.9f' % (self.emjd)
                 elif key == 'UTC':
                     self.eutc = value;
@@ -383,49 +391,38 @@ class ra_event_sink(gr.sync_block):
             #    (self.vmjd, self.vcount, self.nv))
             self.lastvmjd = self.vmjd
             
-        nout = 0
-        # assume events are not too rapid, only process last in block
-        if nv > 0:
-            i = nv - 1
-            # get the length of one input
-            samples = inn[i]
-            # if new mjd 
-            if self.emjd > self.lastmjd:
-                self.lastmjd = self.emjd
-                self.obs.ydataA = samples.real
-                self.obs.ydataB = samples.imag
-                self.obs.nSamples = len(samples)
-                self.obs.refSample = len(samples)/2    # event is in middle of time sequence
-                if self.eutc != 0.:
-                    # the fraction of the day comes separately, to keep the microseconds
-                    day = int(self.emjd)
-                    if self.ecount < 2:
-                        print("MJD: %d + %0.9f" % (day, self.eutc))
-                    self.emjd = float(day) + self.eutc
-                    utc = mjd_to_datetime(day, self.eutc)
-                    self.eutc = 0.
-                else:
-                    utc = mjd_to_datetime(self.emjd)
-                self.obs.utc = utc
-                # recompute LST, RA, Dec from event time
-                self.obs.azel2radec()
-                self.obs.emjd = self.emjd
-                self.obs.epeak = self.epeak
-                self.obs.erms = self.erms
-                if self.record == radioastronomy.INTRECORD:
-                    # name the file after the event time, for example 26-12-22T120000_000.eve
-                    outname = utc.strftime("%y-%m-%dT%H%M%S") + "_%03d.eve" % (utc.microsecond // 1000)
-                    self.obs.writecount = self.obs.writecount + 1
-                    # need to keep track of total number of spectra averaged
-                    self.obs.write_ascii_file(self.obs.datadir, outname)
-                    print('\a')  # ring the terminal bell
-                self.ecount = self.ecount + 1
-                self.lastRms = self.erms
-            nout = nout+1
-            # try to prevent duplicate 
-            # output latest event count
-        # report all vectors processed
-        return nv
+        if new_event:
+            self.lastmjd = self.emjd
+            self.obs.ydataA = samples.real
+            self.obs.ydataB = samples.imag
+            self.obs.nSamples = len(samples)
+            self.obs.refSample = len(samples)/2    # event is in middle of time sequence
+            if self.eutc != 0.:
+                # the fraction of the day comes separately, to keep the microseconds
+                day = int(self.emjd)
+                if self.ecount < 2:
+                    print("MJD: %d + %0.9f" % (day, self.eutc))
+                self.emjd = float(day) + self.eutc
+                utc = mjd_to_datetime(day, self.eutc)
+                self.eutc = 0.
+            else:
+                utc = mjd_to_datetime(self.emjd)
+            self.obs.utc = utc
+            # recompute LST, RA, Dec from event time
+            self.obs.azel2radec()
+            self.obs.emjd = self.emjd
+            self.obs.epeak = self.epeak
+            self.obs.erms = self.erms
+            if self.record == radioastronomy.INTRECORD:
+                name = utc
+                while os.path.exists(self.obs.datadir + file_name(name)):    # another event in this millisecond
+                    name += datetime.timedelta(milliseconds=1)
+                self.obs.writecount = self.obs.writecount + 1
+                # need to keep track of total number of spectra averaged
+                self.obs.write_ascii_file(self.obs.datadir, file_name(name))
+                print('\a')  # ring the terminal bell
+            self.ecount = self.ecount + 1
+            self.lastRms = self.erms
     # end event_sink()
 
 

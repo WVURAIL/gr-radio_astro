@@ -112,14 +112,15 @@ class TimedSource(gr.sync_block):
 
 
 class EventDetection(RunInScratchFolder):
-    PULSES = ((2100, 1.), (5200, 2.), (10300, 3.))    # sample number and strength, for 256-sample vectors
+    PULSES = ((2100, 1.), (5200, -2.), (10300, 3.j), (13100, -4.j))    # sample number and value, for 256-sample vectors
+    STRENGTHS = 1., 2., 3., 4.
 
-    def samples(self, length, pulses=(), vectors=60):
+    def samples(self, length, pulses=(), vectors=80):
         # The detector finds a pulse about two vectors, or 4000 samples, after it arrives.
         noise = np.random.default_rng(2).normal(0., .05, (vectors * length, 2))
         data = (noise[:, 0] + 1j * noise[:, 1]).astype(np.complex64)
-        for sample, strength in pulses:
-            data[sample] = strength
+        for sample, value in pulses:
+            data[sample] = value
         return data.reshape(-1, length)
 
     def detector(self, length, nsigma=6., bandwidth=BANDWIDTH):
@@ -130,27 +131,27 @@ class EventDetection(RunInScratchFolder):
     def test_each_event_is_centered_and_has_its_own_tags(self):
         for length in (256, 4096):
             with self.subTest(length=length):
-                pulses = [(sample * length // 256, strength) for sample, strength in self.PULSES]
+                pulses = [(sample * length // 256, value) for sample, value in self.PULSES]
                 before = datetime.datetime.now(datetime.timezone.utc)
                 output, sink = run_vectors(self.detector(length), self.samples(length, pulses),
                                            blocks.vector_source_c, blocks.vector_sink_c)
                 magnitude = np.abs(output[1:])    # the first output shows the start of the data
-                np.testing.assert_allclose(magnitude.max(axis=1), [1., 2., 3.], atol=1e-5)
+                np.testing.assert_allclose(magnitude.max(axis=1), self.STRENGTHS, atol=1e-5)
                 np.testing.assert_array_equal(magnitude.argmax(axis=1), length // 2)
                 tags = [{} for _ in output]
                 for tag in sink.tags():
                     tags[tag.offset][pmt.symbol_to_string(tag.key)] = pmt.to_python(tag.value)
                 now = datetime_to_mjd(before.replace(tzinfo=None))
-                for event, strength in zip(tags[1:], (1., 2., 3.)):
+                for event, strength in zip(tags[1:], self.STRENGTHS):
                     self.assertAlmostEqual(event["PEAK"], strength, places=4)
                     # the noise average can include the pulse itself
-                    self.assertAlmostEqual(event["RMS"], .05 * np.sqrt(2.), delta=.02)
+                    self.assertAlmostEqual(event["RMS"], .05 * np.sqrt(2.), delta=.03)
                     self.assertAlmostEqual(event["MJD"], now, delta=60. / 86400.)
                     self.assertAlmostEqual(event["UTC"], event["MJD"] % 1., delta=1e-9)
 
     def test_event_times(self):
-        # 100 kHz makes delays easy to see: one vector lasts 2.6 ms and the detector's buffer 41 ms
-        rate, length = 1.e5, 256
+        # 20 kHz makes delays easy to see: one vector lasts 13 ms and the detector's buffer 205 ms
+        rate, length = 2.e4, 256
         pulses = [(3000 + 5000 * i, 1.) for i in range(5)]
         source = TimedSource(self.samples(length, pulses, vectors=120), rate)
         sink = blocks.vector_sink_c(length)
@@ -165,7 +166,48 @@ class EventDetection(RunInScratchFolder):
             vector, position = divmod(sample, length)
             arrived = source.sent[vector] - (length - position) / rate
             errors.append(event.replace(tzinfo=datetime.timezone.utc).timestamp() - arrived)
-        self.assertLess(abs(np.median(errors)), 2.e-3, errors)
+        self.assertLess(abs(np.median(errors)), 1.e-2, errors)
+
+    def test_weak_signals_are_searched_from_the_start(self):
+        data = self.samples(256, self.PULSES) * .05
+        output, _ = run_vectors(self.detector(256), data, blocks.vector_source_c, blocks.vector_sink_c)
+        np.testing.assert_allclose(np.abs(output[1:]).max(axis=1), np.array(self.STRENGTHS) * .05, rtol=1e-4)
+
+    def test_monitoring_passes_the_input_without_event_tags(self):
+        detect = self.detector(256)
+        detect.set_mode(0)
+        data = self.samples(256, self.PULSES)
+        output, sink = run_vectors(detect, data, blocks.vector_source_c, blocks.vector_sink_c)
+        np.testing.assert_array_equal(output, data)
+        self.assertNotIn("PEAK", [pmt.symbol_to_string(tag.key) for tag in sink.tags()])
+
+    def test_events_that_arrive_together_are_all_recorded(self):
+        # the clock can also step back a little between two events
+        length, tags = 64, []
+        data = np.zeros((3, length), np.complex64)
+        for i, fraction in enumerate((.5, .5 - 2e-9, .5 + 1e-9)):
+            data[i, length // 2] = i + 1.
+            for key, value in (("PEAK", i + 1.), ("RMS", .1), ("MJD", 60000. + fraction), ("UTC", fraction)):
+                tag = gr.tag_t()
+                tag.offset, tag.key, tag.value = i, pmt.intern(key), pmt.from_double(value)
+                tags.append(tag)
+        source = blocks.vector_source_c(data.ravel().tolist(), False, length, tags)
+        sink = dspira.ra_event_sink("Test.not", length, FREQUENCY, BANDWIDTH, radioastronomy.INTRECORD,
+                                    "note", "observer", "telescope", "device", 21., 0., 45.)
+        log = dspira.ra_event_log("", "test", length, BANDWIDTH)
+        flowgraph = gr.top_block()
+        flowgraph.connect(source, sink)
+        flowgraph.connect(source, log)
+        flowgraph.run()
+        found = []
+        for path in glob.glob("../events/*.eve"):
+            event = radioastronomy.Spectrum()
+            event.read_spec_ast(path)
+            self.assertAlmostEqual(np.hypot(event.ydataA, event.ydataB).max(), event.epeak, places=4)
+            found.append(event.epeak)
+        self.assertEqual(sorted(found), [1., 2., 3.])
+        rows = [line for line in open(glob.glob("../eventlog/Event-*.log")[0]) if not line.startswith("#")]
+        self.assertEqual(len(rows), 3)
 
     def test_noise_alone_gives_no_event(self):
         _, sink = run_vectors(self.detector(256, 8.), self.samples(256), blocks.vector_source_c, blocks.vector_sink_c)
@@ -189,8 +231,8 @@ class EventDetection(RunInScratchFolder):
         logged = [line.split() for line in open(logs[0]) if not line.startswith("#")]
         logged = [(float(row[0]), float(row[6])) for row in logged if len(row) == 10]
         files = sorted(glob.glob("../events/*.eve"))
-        self.assertEqual((len(files), len(logged)), (3, 3))
-        for path, strength, (mjd, peak) in zip(files, (1., 2., 3.), logged):
+        self.assertEqual((len(files), len(logged)), (4, 4))
+        for path, strength, (mjd, peak) in zip(files, self.STRENGTHS, logged):
             event = radioastronomy.Spectrum()
             event.read_spec_ast(path)
             magnitude = np.hypot(event.ydataA, event.ydataB)
@@ -227,6 +269,16 @@ class SpectrumBlocks(RunInScratchFolder):
         np.testing.assert_allclose(saved.ydataA[:VLEN], data.sum(axis=0), rtol=1e-5)
         self.assertEqual((saved.bandwidthHz, saved.centerFreqHz, saved.nave), (BANDWIDTH, FREQUENCY, 8))
         self.assertEqual(saved.gains[:3], [21., 12., 13.])
+
+    def test_new_average_length_starts_a_new_average(self):
+        sink = self.sink(8)
+        sink.work([np.full((3, VLEN), 5., np.float32)], [np.zeros(3, np.float32)])
+        sink.set_nave(2)
+        sink.work([np.ones((2, VLEN), np.float32)], [np.zeros(2, np.float32)])
+        saved = radioastronomy.Spectrum()
+        saved.read_spec_ast(glob.glob("../data/*.ast")[0])
+        np.testing.assert_allclose(saved.ydataA[:VLEN], 2.)
+        self.assertEqual(saved.nave, 2)
 
     def test_ground_spectra_are_saved_as_hot(self):
         sink = self.sink(2, elevation=-90.)

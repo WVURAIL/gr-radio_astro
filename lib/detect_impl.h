@@ -146,6 +146,8 @@ namespace gr {
       double get_mjdutc( double * utc); // returns long MJD
 
       void split_time( double mjd, double utc, double * day, double * fraction);
+
+      void tag( const char * key, const pmt::pmt_t &value);
     }; 
   } // namespace dspira
 } // namespace gr
