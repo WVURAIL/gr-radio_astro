@@ -544,9 +544,9 @@ class ra_integrate(gr.sync_block):
             spec = inn[i]
             # deal with average state
             if self.inttype == radioastronomy.INTWAIT:
-                self.ave.ydataB = spec
+                self.ave.ydataB = np.array(spec)   # copy, GNU Radio reuses its buffers
                 self.nintegrate = 1
-                self.ave.ydataA = spec
+                self.ave.ydataA = np.array(spec)
                 self.startutc = now
                 self.obs.utc = now
                 self.obs.count = self.obs.nmedian
