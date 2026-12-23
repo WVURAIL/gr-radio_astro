@@ -25,6 +25,23 @@ def run_vectors(block, data, source=blocks.vector_source_f, sink=blocks.vector_s
     return np.array(output.data()).reshape(-1, vlen), output
 
 
+def run_streams(block, *inputs, calls=None):
+    """Send one array of vectors to each input of a block and return its output vectors.
+
+    calls is the largest number of output vectors in one call, or None for GNU Radio's choice.
+    """
+    vlen = block.output_signature().sizeof_stream_item(0) // 4
+    if calls:
+        block.set_max_noutput_items(calls)
+    flowgraph = gr.top_block()
+    output = blocks.vector_sink_f(vlen)
+    for port, data in enumerate(inputs):
+        flowgraph.connect(blocks.vector_source_f(data.ravel().tolist(), False, data.shape[1]), (block, port))
+    flowgraph.connect(block, output)
+    flowgraph.run()
+    return np.array(output.data()).reshape(-1, vlen)
+
+
 def read_file(name):
     """Return the spectrum or event in a file."""
     spectrum = radioastronomy.Spectrum()
@@ -84,6 +101,14 @@ def pulses_in_noise(length, pulses=(), vectors=80):
     for sample, value in pulses:
         data[sample] = value
     return data.reshape(-1, length)
+
+
+def pulse_trains(heights, nt=200, period=20):
+    """Dedispersed time series with a pulse in every period, one for each height, and the same number with noise."""
+    time = np.arange(nt) % period - period // 2
+    noise = np.random.default_rng(3).normal(10., 1., (2, len(heights), nt))
+    signal = noise[0] + np.array(heights)[:, None] * np.exp(-0.5 * (time / 1.5)**2)
+    return signal.astype(np.float32), noise[1].astype(np.float32)
 
 
 def detector(length, nsigma=6., bandwidth=BANDWIDTH):

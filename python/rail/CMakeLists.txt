@@ -22,6 +22,7 @@ add_subdirectory(bindings)
 GR_PYTHON_INSTALL(
     FILES
     __init__.py
+    _pulse_search.py
     _spectrum_file.py
     angles.py
     ascii_sink.py
@@ -30,16 +31,21 @@ GR_PYTHON_INSTALL(
     comparator.py
     correlate.py
     csv_filesink.py
+    dedisperse_search.py
     event_log.py
     event_sink.py
     filters.py
     hdf5_sink.py
     integration.py
     mjd.py
+    periodic_detection.py
     png_print_spectrum.py
     power_spectrum.py
+    pulse_detection.py
+    pulse_snr.py
     radioastronomy.py
     running_norm_std.py
+    spectral_detection.py
     systemp_calibration.py
     triggered_save_csv.py
     vector_moving_average.py
@@ -66,6 +72,7 @@ GR_ADD_TEST(qa_chart_recorder ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/q
 GR_ADD_TEST(qa_comparator ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_comparator.py)
 GR_ADD_TEST(qa_correlate ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_correlate.py)
 GR_ADD_TEST(qa_csv_filesink ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_csv_filesink.py)
+GR_ADD_TEST(qa_dedisperse_search ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_dedisperse_search.py)
 GR_ADD_TEST(qa_dedispersion ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_dedispersion.py)
 GR_ADD_TEST(qa_definitions ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_definitions.py)
 GR_ADD_TEST(qa_detect ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_detect.py)
@@ -74,10 +81,14 @@ GR_ADD_TEST(qa_event_sink ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_ev
 GR_ADD_TEST(qa_hdf5_sink ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_hdf5_sink.py)
 GR_ADD_TEST(qa_integration ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_integration.py)
 GR_ADD_TEST(qa_nsf_programs ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_nsf_programs.py)
+GR_ADD_TEST(qa_periodic_detection ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_periodic_detection.py)
 GR_ADD_TEST(qa_png_print_spectrum ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_png_print_spectrum.py)
 GR_ADD_TEST(qa_power_spectrum ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_power_spectrum.py)
+GR_ADD_TEST(qa_pulse_detection ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_pulse_detection.py)
+GR_ADD_TEST(qa_pulse_snr ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_pulse_snr.py)
 GR_ADD_TEST(qa_radioastronomy ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_radioastronomy.py)
 GR_ADD_TEST(qa_running_norm_std ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_running_norm_std.py)
+GR_ADD_TEST(qa_spectral_detection ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_spectral_detection.py)
 GR_ADD_TEST(qa_systemp_calibration ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_systemp_calibration.py)
 GR_ADD_TEST(qa_triggered_save_csv ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_triggered_save_csv.py)
 GR_ADD_TEST(qa_vector_moving_average ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_vector_moving_average.py)

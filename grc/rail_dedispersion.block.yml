@@ -1,6 +1,6 @@
 id: rail_dedispersion
 label: Dedispersion
-category: '[RAIL]/Detection'
+category: '[RAIL]/Pulsars'
 
 templates:
   imports: from gnuradio import rail
