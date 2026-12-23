@@ -732,7 +732,7 @@ blocks:
   parameters:
     affinity: ''
     alias: ''
-    bandwidth: Bandwidth*1.E-6
+    bandwidth: Bandwidth
     comment: ''
     logname: ''
     note: Event Detection
@@ -772,7 +772,7 @@ blocks:
 - name: rtlsdr_source_0
   id: rtlsdr_source
   parameters:
-    affinity: '3'
+    affinity: ''
     alias: ''
     ant0: ''
     ant1: ''

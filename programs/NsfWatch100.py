@@ -380,14 +380,13 @@ class NsfWatch100(gr.top_block, Qt.QWidget):
         self.rtlsdr_source_0.set_bb_gain(float(Gain2), 0)
         self.rtlsdr_source_0.set_antenna('', 0)
         self.rtlsdr_source_0.set_bandwidth(Bandwidth, 0)
-        self.rtlsdr_source_0.set_processor_affinity([3])
         self.radio_astro_vmedian_0_0_1_0 = lightwork.vmedian(fftsize, 4)
         self.radio_astro_vmedian_0_0_1 = lightwork.vmedian(fftsize, 4)
         self.radio_astro_vmedian_0_0_0 = lightwork.vmedian(fftsize, 4)
         self.radio_astro_vmedian_0_0 = lightwork.vmedian(fftsize, 4)
         self.radio_astro_vmedian_0 = lightwork.vmedian(fftsize, 4)
-        self.radio_astro_ra_event_sink_0 = lightwork.ra_event_sink(ObsName+"Event.not", fftsize, Frequency, Bandwidth, EventMode, 'Event Detection', 'Observer', Telescope, Device, float(Gain1), Azimuth, Elevation)
-        self.radio_astro_ra_ascii_sink_0 = lightwork.ra_ascii_sink(ObsName+".not", observer, fftsize, Frequency, Bandwidth, Azimuth, Elevation, int(Record), 0, 4**5, nAve, telescope_save, device_save, float(Gain1), float(Gain2), float(Gain3))
+        self.radio_astro_ra_event_sink_0 = lightwork.ra_event_sink(ObsName+"Event.not", fftsize, Frequency, Bandwidth, EventMode, 'Event Detection', observer, Telescope, Device, float(Gain1), Azimuth, Elevation)
+        self.radio_astro_ra_ascii_sink_0 = lightwork.ra_ascii_sink(ObsName+".not", observer, fftsize, Frequency, Bandwidth, Azimuth, Elevation, int(Record), 0, 4**5, nAve, Telescope, device_save, float(Gain1), float(Gain2), float(Gain3))
         self.radio_astro_detect_0 = lightwork.detect(fftsize, nsigma, Frequency, Bandwidth, fftsize/Bandwidth, int(2))
         self.qtgui_number_sink_0 = qtgui.number_sink(
             gr.sizeof_float,
@@ -607,7 +606,6 @@ class NsfWatch100(gr.top_block, Qt.QWidget):
     def set_telescope_save(self, telescope_save):
         self.telescope_save = telescope_save
         self.set_Telescope(self.telescope_save)
-        self.radio_astro_ra_ascii_sink_0.set_site(self.telescope_save)
 
     def get_observers_save(self):
         return self.observers_save
@@ -707,6 +705,7 @@ class NsfWatch100(gr.top_block, Qt.QWidget):
         self._observers_save_config.set('main', 'observers', str(self.observer))
         self._observers_save_config.write(open(self.ConfigFile, 'w'))
         self.radio_astro_ra_ascii_sink_0.set_observers(self.observer)
+        self.radio_astro_ra_event_sink_0.set_observer(self.observer)
 
     def get_nsigma(self):
         return self.nsigma
@@ -768,6 +767,7 @@ class NsfWatch100(gr.top_block, Qt.QWidget):
         self._telescope_save_config.set('main', 'telescope', str(self.Telescope))
         self._telescope_save_config.write(open(self.ConfigFile, 'w'))
         self.radio_astro_ra_event_sink_0.set_telescope(self.Telescope)
+        self.radio_astro_ra_ascii_sink_0.set_site(self.Telescope)
 
     def get_Record(self):
         return self.Record

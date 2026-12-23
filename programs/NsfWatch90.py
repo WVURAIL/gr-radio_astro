@@ -416,7 +416,7 @@ class NsfWatch90(gr.top_block, Qt.QWidget):
         self.sdrplay3_rsp1a_0.set_bandwidth(8000e3)
         self.sdrplay3_rsp1a_0.set_gain_mode(False)
         self.sdrplay3_rsp1a_0.set_gain(-IF_attn, 'IF')
-        self.sdrplay3_rsp1a_0.set_gain(Gain1, 'LNAstate')
+        self.sdrplay3_rsp1a_0.set_gain(int(Gain1), 'LNAstate')
         self.sdrplay3_rsp1a_0.set_freq_corr(0)
         self.sdrplay3_rsp1a_0.set_dc_offset_mode(bool(DcOffsetMode))
         self.sdrplay3_rsp1a_0.set_iq_balance_mode(bool(IQMode))
@@ -432,7 +432,7 @@ class NsfWatch90(gr.top_block, Qt.QWidget):
         self.radio_astro_vmedian_0_0_0 = lightwork.vmedian(fftsize, 4)
         self.radio_astro_vmedian_0_0 = lightwork.vmedian(fftsize, 4)
         self.radio_astro_vmedian_0 = lightwork.vmedian(fftsize, 4)
-        self.radio_astro_ra_event_sink_0 = lightwork.ra_event_sink(ObsName+"Event.not", 2*fftsize, Frequency, Bandwidth, EventMode, 'Event Detection', 'Observer', Telescope, Device, float(Gain1), Azimuth, Elevation)
+        self.radio_astro_ra_event_sink_0 = lightwork.ra_event_sink(ObsName+"Event.not", 2*fftsize, Frequency, Bandwidth, EventMode, 'Event Detection', observer, Telescope, Device, float(Gain1), Azimuth, Elevation)
         self.radio_astro_ra_event_log_0 = lightwork.ra_event_log('', 'Event Detection', 2*fftsize, Bandwidth)
         self.radio_astro_ra_ascii_sink_0 = lightwork.ra_ascii_sink(ObsName+".not", observer, fftsize, Frequency, Bandwidth, Azimuth, Elevation, Record,
             0, 4**5, nAve, telescope_save, device_save, float(Gain1), float(Gain2), float(Gain2))
@@ -854,6 +854,7 @@ class NsfWatch90(gr.top_block, Qt.QWidget):
         	self._observers_save_config.add_section('main')
         self._observers_save_config.set('main', 'observers', str(self.observer))
         self._observers_save_config.write(open(self.ConfigFile, 'w'))
+        self.radio_astro_ra_event_sink_0.set_observer(self.observer)
 
     def get_numin(self):
         return self.numin
@@ -979,7 +980,7 @@ class NsfWatch90(gr.top_block, Qt.QWidget):
     def set_Gain1(self, Gain1):
         self.Gain1 = Gain1
         Qt.QMetaObject.invokeMethod(self._Gain1_line_edit, "setText", Qt.Q_ARG("QString", eng_notation.num_to_str(self.Gain1)))
-        self.sdrplay3_rsp1a_0.set_gain(self.Gain1, 'LNAstate')
+        self.sdrplay3_rsp1a_0.set_gain(int(self.Gain1), 'LNAstate')
         self.radio_astro_ra_event_sink_0.set_gain1( float(self.Gain1))
         self.radio_astro_ra_ascii_sink_0.set_gain1( float(self.Gain1))
         self._Gain1s_config = configparser.ConfigParser()

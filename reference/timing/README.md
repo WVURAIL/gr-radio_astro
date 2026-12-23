@@ -1,4 +1,4 @@
-# gr-radio_astro/misc
+# Clock set-up for several telescopes
 
 ##  This sub-directory contains files associated with synchronizing multiple radio telescopes
 

@@ -184,7 +184,7 @@ class NsfWatchNoGui80(gr.top_block):
         self.radio_astro_vmedian_0_0 = lightwork.vmedian(fftsize, 4)
         self.radio_astro_vmedian_0 = lightwork.vmedian(fftsize, 4)
         self.radio_astro_ra_event_sink_0 = lightwork.ra_event_sink(ObsName+"Event.not", fftsize, Frequency, Bandwidth, True, 'Event Detection', Observer, Telescope, Device, float(IF_attn), Azimuth, Elevation)
-        self.radio_astro_ra_ascii_sink_0 = lightwork.ra_ascii_sink(ObsName+".not", observer, fftsize, Frequency, Bandwidth, Azimuth, Elevation, 1, 0, 4**5, nAve, telescope_save, device_save, float(IF_attn), float(Gain2), float(Gain1))
+        self.radio_astro_ra_ascii_sink_0 = lightwork.ra_ascii_sink(ObsName+".not", observer, fftsize, Frequency, Bandwidth, Azimuth, Elevation, 1, 0, 4**5, nAve, Telescope, device_save, float(IF_attn), float(Gain2), float(Gain1))
         self.radio_astro_detect_0 = lightwork.detect(fftsize, nsigma, Frequency, Bandwidth, fftsize/Bandwidth, True)
         self.fft_vxx_0_0 = fft.fft_vcc(fftsize, True, window.hamming(fftsize), True, 1)
         self.blocks_stream_to_vector_0_0 = blocks.stream_to_vector(gr.sizeof_gr_complex*1, fftsize)
@@ -352,7 +352,6 @@ class NsfWatchNoGui80(gr.top_block):
     def set_telescope_save(self, telescope_save):
         self.telescope_save = telescope_save
         self.set_Telescope(self.telescope_save)
-        self.radio_astro_ra_ascii_sink_0.set_site(self.telescope_save)
 
     def get_observers_save(self):
         return self.observers_save
@@ -571,6 +570,7 @@ class NsfWatchNoGui80(gr.top_block):
         self._telescope_save_config.set('main', 'telescope', str(self.Telescope))
         self._telescope_save_config.write(open(self.ConfigFile, 'w'))
         self.radio_astro_ra_event_sink_0.set_telescope(self.Telescope)
+        self.radio_astro_ra_ascii_sink_0.set_site(self.Telescope)
 
     def get_Samples(self):
         return self.Samples

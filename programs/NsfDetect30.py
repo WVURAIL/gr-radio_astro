@@ -349,7 +349,7 @@ class NsfDetect30(gr.top_block, Qt.QWidget):
         for c in range(6, 8):
             self.top_grid_layout.setColumnStretch(c, 1)
         self.radio_astro_ra_event_sink_0 = lightwork.ra_event_sink(ObsName+".not", fftsize, Frequency, Bandwidth, EventMode, 'Event Detection', Observer, Telescope, Device, float(Gain2), Azimuth, Elevation)
-        self.radio_astro_ra_event_log_0 = lightwork.ra_event_log('', 'Event Detection', fftsize, Bandwidth*1.E-6)
+        self.radio_astro_ra_event_log_0 = lightwork.ra_event_log('', 'Event Detection', fftsize, Bandwidth)
         self.radio_astro_detect_0 = lightwork.detect(fftsize, nsigma, Frequency, Bandwidth, fftsize/Bandwidth, int(Mode))
         self.qtgui_time_sink_x_0_0 = qtgui.time_sink_c(
             fftsize, #size
@@ -842,7 +842,7 @@ class NsfDetect30(gr.top_block, Qt.QWidget):
         self.osmosdr_source_0.set_bandwidth(self.Bandwidth, 0)
         self.qtgui_time_sink_x_0_0.set_samp_rate(self.Bandwidth)
         self.radio_astro_detect_0.set_bw(self.Bandwidth)
-        self.radio_astro_ra_event_log_0.set_sample_rate(self.Bandwidth*1.E-6)
+        self.radio_astro_ra_event_log_0.set_sample_rate(self.Bandwidth)
         self.radio_astro_ra_event_sink_0.set_sample_rate(self.Bandwidth)
 
     def get_Azimuth(self):

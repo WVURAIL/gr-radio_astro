@@ -779,7 +779,7 @@ blocks:
     obstype: '0'
     record: '1'
     setup: ObsName+".not"
-    site: telescope_save
+    site: Telescope
     vlen: fftsize
   states:
     bus_sink: false

@@ -222,6 +222,8 @@ class ra_ascii_sink(gr.sync_block):
     def set_nave(self, nave, dosave=True):
         self.nave = int(nave)
         self.obs.nave = self.nave
+        self.avecount = 0       # start a new average with the new length
+        self.startutc = datetime.datetime.utcnow()
         print('Average N Spectra: %d' % (self.nave))
         self.dt = self.obs.nmedian * self.vlen / self.obs.bandwidthHz
         self.average_sec = self.dt * self.nave
@@ -375,18 +377,18 @@ class ra_ascii_sink(gr.sync_block):
         noutports = len(output_items)
         out = output_items[0]  # all vectors in PORT 0
 
-        iout = 0 # count the number of output vectors
         for i in range(nv):
             spec = inn[i]
             # if just starting a sum
             if self.avecount == 0:
-                self.sum = spec
+                self.sum = np.array(spec)   # copy, GNU Radio reuses its buffers
                 self.average_done = self.dt
             else:
                 # else add to sum
                 self.average_done = self.average_done + self.dt
                 self.sum = self.sum + spec
             self.avecount = self.avecount + 1
+            out[i] = self.average_sec - self.average_done
             # if still averaging, continue
             if self.avecount < self.nave:
                 continue
@@ -441,13 +443,8 @@ class ra_ascii_sink(gr.sync_block):
             self.avecount = 0
             self.startutc = now
 
-        out[:] = self.average_sec - self.average_done
-        iout = iout+1
-        
-        # end for all input vectors
-#        if (nv != iout):
-#            print('Accumulation error:  ', nv, iout)
-        return iout
+        # end for all input vectors, each used once
+        return nv
     # end ascii_sink()
 
 

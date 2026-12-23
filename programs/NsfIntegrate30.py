@@ -401,7 +401,6 @@ class NsfIntegrate30(gr.top_block, Qt.QWidget):
         self.rtlsdr_source_0.set_bb_gain(float(Gain3), 0)
         self.rtlsdr_source_0.set_antenna('', 0)
         self.rtlsdr_source_0.set_bandwidth(Bandwidth, 0)
-        self.rtlsdr_source_0.set_processor_affinity([3])
         self.radio_astro_vmedian_0_1 = lightwork.vmedian(fftsize, 4)
         self.radio_astro_vmedian_0_0_0_0 = lightwork.vmedian(fftsize, 4)
         self.radio_astro_vmedian_0_0_0 = lightwork.vmedian(fftsize, 4)

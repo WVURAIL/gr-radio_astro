@@ -13,7 +13,7 @@ include(GrPybind)
 
 set(CPP_BLOCKS detect vmedian)    # compiled into one Python module below
 set(PYTHON_BLOCKS ra_ascii_sink ra_event_log ra_event_sink ra_integrate ra_vave ra_vmedian)
-set(PYTHON_HELPERS __init__ angles filters jdutil radioastronomy)
+set(PYTHON_HELPERS __init__ angles filters mjd radioastronomy)
 
 foreach(block IN LISTS CPP_BLOCKS PYTHON_BLOCKS)
     set(definition radio_astro_${block}.block.yml)

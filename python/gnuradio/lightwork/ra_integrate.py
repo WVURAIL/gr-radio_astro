@@ -378,10 +378,10 @@ class ra_integrate(gr.sync_block):
         """
         observers = str(observers)
         self.obs.observer = observers
-        self.ave.observers = observers
+        self.ave.observer = observers
         self.ref.observer = observers
-        self.cold.observers = observers
-        self.hot.observers = observers
+        self.cold.observer = observers
+        self.hot.observer = observers
         print("Observers : %s " % ( self.obs.observer))
 
     def set_units(self, units):
@@ -544,9 +544,9 @@ class ra_integrate(gr.sync_block):
             spec = inn[i]
             # deal with average state
             if self.inttype == radioastronomy.INTWAIT:
-                self.ave.ydataB = spec
+                self.ave.ydataB = np.array(spec)   # copy, GNU Radio reuses its buffers
                 self.nintegrate = 1
-                self.ave.ydataA = spec
+                self.ave.ydataA = np.array(spec)
                 self.startutc = now
                 self.obs.utc = now
                 self.obs.count = self.obs.nmedian

@@ -154,7 +154,7 @@ class NsfWatchNoGui60(gr.top_block):
         self.radio_astro_vmedian_0_0_0 = lightwork.vmedian(fftsize, 4)
         self.radio_astro_vmedian_0 = lightwork.vmedian(fftsize, 4)
         self.radio_astro_ra_event_sink_0 = lightwork.ra_event_sink(ObsName+"Event.not", fftsize, Frequency, Bandwidth, True, 'Event Detection', Observer, Telescope, Device, float(Gain1), Azimuth, Elevation)
-        self.radio_astro_ra_ascii_sink_0 = lightwork.ra_ascii_sink(ObsName+".not", observer, fftsize, Frequency, Bandwidth, Azimuth, Elevation, 1, 0, (4**4), nAve, telescope_save, device_save, float(Gain1), float(Gain2), float(Gain3))
+        self.radio_astro_ra_ascii_sink_0 = lightwork.ra_ascii_sink(ObsName+".not", observer, fftsize, Frequency, Bandwidth, Azimuth, Elevation, 1, 0, (4**4), nAve, Telescope, device_save, float(Gain1), float(Gain2), float(Gain3))
         self.radio_astro_detect_0 = lightwork.detect(fftsize, nsigma, Frequency, Bandwidth, fftsize/Bandwidth, True)
         self.osmosdr_source_0 = osmosdr.source(
             args="numchan=" + str(1) + " " + Device
@@ -322,7 +322,6 @@ class NsfWatchNoGui60(gr.top_block):
     def set_telescope_save(self, telescope_save):
         self.telescope_save = telescope_save
         self.set_Telescope(self.telescope_save)
-        self.radio_astro_ra_ascii_sink_0.set_site(self.telescope_save)
 
     def get_observers_save(self):
         return self.observers_save
@@ -525,6 +524,7 @@ class NsfWatchNoGui60(gr.top_block):
         self._telescope_save_config.set('main', 'telescope', str(self.Telescope))
         self._telescope_save_config.write(open(self.ConfigFile, 'w'))
         self.radio_astro_ra_event_sink_0.set_telescope(self.Telescope)
+        self.radio_astro_ra_ascii_sink_0.set_site(self.Telescope)
 
     def get_Samples(self):
         return self.Samples

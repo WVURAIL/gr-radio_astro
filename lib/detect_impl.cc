@@ -19,6 +19,10 @@
  */
 
 /* HISTORY 
+ * 26Dec22 DJG put the tags of an event on that event, not on the next one;
+ *             start with the first nonzero sample, however weak;
+ *             make the buffer long enough for the vectors in use;
+ *             correct event times for the batch and the circular buffer
  * 21Dec27 GIL complete conversion of inputs from MHz to Hz.
  * 21Dec21 GIL patch C++ errors
  * 21Dec10 GIL separate mjd and UTC calculations
@@ -40,8 +44,8 @@
 #include "detect_impl.h"
 #include <iostream>
 #include <chrono>
+#include <stdexcept>
 
-#define EPSILON 0.03    // define small value for waiting for data 
 
 namespace gr {
   namespace lightwork {
@@ -66,7 +70,9 @@ namespace gr {
         d_bw(bw),
         d_t_int(t_int),
         d_nt(nt)
-    { set_vlen( vec_length);  /* initialize all imput values */
+    { if (vec_length < 32 || vec_length > MAX_VLEN)
+        throw std::invalid_argument("detect: vec_length must be 32 to 16384 samples");
+      set_vlen( vec_length);  /* initialize all imput values */
       set_mode( nt);
       set_dms( dms);
       set_bw( bw);
@@ -128,7 +134,7 @@ namespace gr {
       struct timespec ts;
       long r = clock_gettime(CLOCK_REALTIME, &ts);
       char buff[100];
-      time_t now = time(NULL);
+      time_t now = ts.tv_sec;    // time() can still give the second before
       struct tm *ptm = gmtime(&now);
 
       strftime(buff, sizeof buff, "%D %T", gmtime(&ts.tv_sec));
@@ -148,7 +154,7 @@ namespace gr {
       struct timespec ts;
       long r = clock_gettime(CLOCK_REALTIME, &ts);
       char buff[100];
-      time_t now = time(NULL);
+      time_t now = ts.tv_sec;    // time() can still give the second before
       struct tm *ptm = gmtime(&now);
 
       long year = ptm->tm_year + 1900;
@@ -192,7 +198,7 @@ namespace gr {
       struct timespec ts;
       long r = clock_gettime(CLOCK_REALTIME, &ts);
       char buff[100];
-      time_t now = time(NULL);
+      time_t now = ts.tv_sec;    // time() can still give the second before
       struct tm *ptm = gmtime(&now);
 
       long year = ptm->tm_year + 1900;
@@ -228,6 +234,26 @@ namespace gr {
     } // end of get_mjdutc()
 
     void
+    detect_impl::tag( const char * key, const pmt::pmt_t &value)
+    // describe the next output vector
+    {
+      add_item_tag(0, nitems_written(0), pmt::mp(key), value);
+    } // end of tag()
+
+    void
+    detect_impl::split_time( double mjd, double utc, double * day, double * fraction)
+    // mjd is the time now, utc is a fraction of the same day.
+    // A time just before midnight belongs to the day before.
+    {
+      *day = double(long(mjd));
+      *fraction = utc;
+      if (*fraction < 0.)
+	{ *day -= 1.;
+	  *fraction += 1.;
+	}
+    } // end of split_time()
+
+    void
     detect_impl::forecast (int noutput_items, gr_vector_int &ninput_items_required)
     {
       /* <+forecast+> e.g. ninput_items_required[0] = noutput_items */
@@ -261,7 +287,6 @@ namespace gr {
       d_bw = bw;
       
       printf("Input Bandwidth: %7.1f (MHz)\n", bw*1.e-6);
-      bufferdelay = float(MAX_VLEN/2)/d_bw;
     }
       
     void 
@@ -291,24 +316,10 @@ namespace gr {
       
     void 
     detect_impl::set_vlen ( int invlen)
-    { vlen = invlen;
-      if (vlen < 32) 
-	{ vlen = 32;
-	    printf("Vector Length too short, using %5d\n", vlen);
-	}
-      else if (vlen > MAX_VLEN) 
-	{ vlen = MAX_VLEN;
-	    printf("Vector Length too large, using %5d\n", vlen);
-	}
-      d_vec_length = vlen;
-      vlen2 = vlen/2;
-      nmaxcount = vlen;    // set detection pause for 1 vector
-      // vectors do not yet work;  circular = std::vector<gr_complex>(vlen);
-      // now must initialize indicies
-      inext = 0;
-      bufferfull = false;
-      inext2 = vlen2 + 1;
-      // printf("Buffer is not full: %5d\n", inext2);
+    { // GNU Radio fixes the length of the vectors when the program starts
+      if (invlen != d_vec_length)
+	printf("Restart the program to change the vector length from %d to %d\n",
+	       d_vec_length, invlen);
     } // end of set_vlen()
       
     int
@@ -342,15 +353,15 @@ namespace gr {
       // and after the event.   Deal with circular buffer
 
       // if event is within the circular buffer 
-      if ((i >= 0) && ((i + length) < MAX_BUFF))
+      if ((i >= 0) && ((i + length) < buffsize))
 	{ for (long j = jstart; j < length; j++)
 	    { samples[j] = circular[i];
 	      i++;
 	    }
 	}
       else if (i < 0)   // if before beging of buffer, on other end
-	{ i += MAX_BUFF;
-	  length = MAX_BUFF - i;
+	{ i += buffsize;
+	  length = buffsize - i;
        	  // printf("Two part-shift; Move 1: i=%ld, length=%ld\n", i, length);
 	  for (long j = 0; j < length; j++)
 	    { samples[j] = circular[i];
@@ -367,7 +378,7 @@ namespace gr {
 	}
       else
 	{  /* near end of circular buffer */
-	  length = MAX_BUFF - i;
+	  length = buffsize - i;
 	  if (length > vlen)
 	    length = vlen;
 	  // printf("End Two part+shift; Move 1: i=%ld, length=%ld\n", i, length);  
@@ -398,11 +409,13 @@ namespace gr {
 	detected = 0;
       gr_complex rp = 0;
       double mag2 = 0, mjd = 0., dtd = 0, utc = 0;
+      double day = 0, event_utc = 0, event_rms = 0;
+      long event_offset = 0;
       
-      // get time all samples arrive for any events found
+      // the last sample arrived about now
       mjd = get_mjdutc( &utc);
-      // buffer has N vectors added, offset to time of first sample
-      dtd = float(datalen);
+      // N vectors arrived, go back to the time of the first sample
+      dtd = double(datalen);
       dtd = dtd/d_bw;
       //      if (! initialized) {
 	//	if (printcount < 5) {
@@ -412,7 +425,7 @@ namespace gr {
 	//	printcount++;
       // } /* end if not initialized */
       
-      utc += (dtd/86400.);  // convert time offset to days
+      utc -= (dtd/86400.);  // convert time offset to days
       vcount += ninputs;
 
       // fill the circular buffer
@@ -435,10 +448,10 @@ namespace gr {
 	    } // end if RMS sum complete
 	      
 	  inext++;               // update index to next sample to save
-	  if (inext >= MAX_BUFF) // if at end of buffer, loop
+	  if (inext >= buffsize) // if at end of buffer, loop
 	     inext = 0;
 	  inext2++;              // update position for search 
-	  if (inext2 >= MAX_BUFF) // if at end of circular buffer
+	  if (inext2 >= buffsize) // if at end of circular buffer
 	    inext2 = 0;           // go back to beginning
 	  if (bufferfull)         // when buffer is full, find peaks
 	    {
@@ -446,31 +459,20 @@ namespace gr {
 		  (circular[inext2].real() < -nsigma_rms) ||
 		  (circular[inext2].imag() > nsigma_rms) ||
 		  (circular[inext2].imag() < -nsigma_rms))
-		{ // truncate RMS for RMS matching
+		{ // remember this event, its tags are added when it is sent on
 		  detected = 1;
+		  // truncate RMS for RMS matching
 		  rms = int( rms * 100000.); 
 		  rms = rms / 100000.;   
 		  imax2 = inext2;
 		  peak = sqrt(circular2[inext2]);
-		  add_item_tag(0, // Port number
-			       nitems_written(0) + 1, // Offset
-			       pmt::mp("PEAK"), // Key
-			       pmt::from_double(peak) // Value
-			       );
-		  add_item_tag(0, // Port number
-			       nitems_written(0) + 1, // Offset
-			       pmt::mp("RMS"), // Key
-			       pmt::from_double(rms) // Value
-			       );
-		  // time now is after all samples have arrived.
-		  // the event was found at sample inext2
-		  // first count samples since started loop
-		  // dmjd is the beginning of the buffer, now add offset.
-		  // Notice the sample might have been in buffere before,
-		  // so dt can be negative
-		  
-		  dtd = float(j);
-		  dtd = dtd - float(vlen2);
+		  event_rms = rms;
+		  event_offset = inext2;
+		  // utc is the time of the first sample of this batch.
+		  // Sample j arrived j samples later. The event is older:
+		  // sample inext2 has waited in the circular buffer since
+		  // buffsize - vlen2 - 2 samples before sample j.
+		  dtd = double(j) - double(buffsize - vlen2 - 2);
 		  if (ecount < 1) {
 		    printf("Event: dtd: %15.6f (delta)\n", dtd);
 		    printf("Event: bw : %15.6f (bw)\n", d_bw);
@@ -480,40 +482,8 @@ namespace gr {
 		    printf("MJD: %15.6f; Peak=%8.4f+/-%6.4f (dt=%9.6fs)\n", \
 			   mjd, peak, rms, dtd);
 		  }
-		  utc -= (dtd/86400.);   // convert to days
-		  utc -= dt0;    // delay through gnuradio + device (days)
-		  /* if utc is present the receive side code should
-		     take integer MJD and add fraction of a day utc. */
-		  add_item_tag(0, // Port number
-			       nitems_written(0) + 1, // Offset
-			       pmt::mp("MJD"), // Key
-			       pmt::from_double(mjd) // Value
-			       );
-		  add_item_tag(0, // Port number
-			       nitems_written(0) + 1, // Offset
-			       pmt::mp("UTC"), // Key
-			       pmt::from_double(utc) // Value
-			       );
-		  add_item_tag(0, // Port number
-			       nitems_written(0) + 1, // Offset
-			       pmt::mp("EVECTOR"), // Key
-			       pmt::from_uint64(vcount) // Value
-			       );
-		  add_item_tag(0, // Port number
-			       nitems_written(0) + 1, // Offset
-			       pmt::mp("EOFFSET"), // Key
-			       pmt::from_long(inext2) // Value
-			       );
-		  add_item_tag(0, // Port number
-			       nitems_written(0) + 1, // Offset
-			       pmt::mp("VOFFSET"), // Key
-			       pmt::from_long(inext0) // Value
-			       );
-		  add_item_tag(0, // Port number
-			       nitems_written(0) + 1, // Offset
-			       pmt::mp("ENV"), // Key
-			       pmt::from_long(ninputs) // Value
-			       );
+		  // subtract the delay through gnuradio + device (days)
+		  split_time( mjd, utc + (dtd/86400.) - dt0, &day, &event_utc);
 
 		  update_buffer();     // center event in samples[]
 		  nsum = 0;            // restart Sum count
@@ -531,10 +501,12 @@ namespace gr {
 	for (int iii = 0; iii <  datalen; iii++)
 	  {output[iii] = input[iii];
 	  } // end for all input vectors	    }
-	// if still zero, then not suitable for initialization
+	// only zeros means that the receiver has not started yet
+	bool empty = true;
+	for (long iii = 0; iii < datalen && empty; iii++)
+	  empty = (input[iii] == gr_complex(0, 0));
 	rp = input[vlen2]; // get middle value in input
-	if (((rp.real() < EPSILON) and (rp.real() > -EPSILON)) and 
-	    ((rp.imag() < EPSILON) and (rp.imag() > -EPSILON)))
+	if (empty)
 	  {
 	  nzero = nzero + ninputs;
 	  return 0;   // return noting no data yet
@@ -560,6 +532,16 @@ namespace gr {
 	}
 
       if (detected == 1) {
+	// the tags describe the event vector that is sent on. If utc is present the
+	// receive side code should take integer MJD and add fraction of a day utc.
+	tag("PEAK", pmt::from_double(peak));
+	tag("RMS", pmt::from_double(event_rms));
+	tag("MJD", pmt::from_double(day + event_utc));
+	tag("UTC", pmt::from_double(event_utc));
+	tag("EVECTOR", pmt::from_uint64(vcount));
+	tag("EOFFSET", pmt::from_long(event_offset));
+	tag("VOFFSET", pmt::from_long(inext0));
+	tag("ENV", pmt::from_long(ninputs));
 	// repeated output the last event
 	jjj = 0;
 	for (nout = 0; nout < ninputs; nout++)
@@ -575,33 +557,13 @@ namespace gr {
 	// second or so.
 	if (vcount > logvcount)
 	  {
-	    utc -= dt0;
-	    // printf("Mjd: %16.6d\n", dmjd);
-	    add_item_tag(0, // Port number
-		       nitems_written(0) + 1, // Offset
-		       pmt::mp("VMJD"), // Key
-		       pmt::from_double(mjd) // Value
-		       );
-	    add_item_tag(0, // Port number
-		       nitems_written(0) + 1, // Offset
-		       pmt::mp("VUTC"), // Key
-		       pmt::from_double(utc) // Value
-		       );
-	    add_item_tag(0, // Port number
-		       nitems_written(0) + 1, // Offset
-		       pmt::mp("VCOUNT"), // Key
-		       pmt::from_uint64(vcount) // Value
-		       );
-	    add_item_tag(0, // Port number
-		       nitems_written(0) + 1, // Offset
-		       pmt::mp("NV"), // Key
-		       pmt::from_uint64(ninputs) // Value
-		       );
-	    add_item_tag(0, // Port number
-		       nitems_written(0) + 1, // Offset
-		       pmt::mp("VOFFSET"), // Key
-		       pmt::from_long(inext0) // Value
-		       );
+	    double vector_utc;    // time of the first sample of this batch
+	    split_time( mjd, utc - dt0, &day, &vector_utc);
+	    tag("VMJD", pmt::from_double(day + vector_utc));
+	    tag("VUTC", pmt::from_double(vector_utc));
+	    tag("VCOUNT", pmt::from_uint64(vcount));
+	    tag("NV", pmt::from_uint64(ninputs));
+	    tag("VOFFSET", pmt::from_long(inext0));
 	    // add a vector count log entry every 10 seconds or so
 	    logvcount = vcount + 100000;
 	  } // end if time to log MJD vs vector count
