@@ -24,7 +24,6 @@
 #include <gnuradio/rail/vmedian.h>
 
 #define MAX_VLEN (16384)
-#define MAX_DECIMATE (14)
 
 namespace gr {
   namespace rail {

@@ -23,10 +23,17 @@ class qa_vmedian(gr_unittest.TestCase):
         self.data = np.random.default_rng(1).normal(10., 1., (48, VLEN)).astype(np.float32)
 
     def test_medians_drop_the_extremes(self):
-        for n in (3, 4, 6):
+        self.data = np.random.default_rng(1).normal(10., 1., (120, VLEN)).astype(np.float32)
+        for n in range(3, 41):
             with self.subTest(n=n):
                 output, _ = run_vectors(vmedian(VLEN, n), self.data)
                 np.testing.assert_allclose(output, trimmed_mean(self.data, n), rtol=1e-5)
+
+    def test_fewer_than_three_vectors_count_as_three(self):
+        for n in (-1, 0, 1, 2):
+            with self.subTest(n=n):
+                output, _ = run_vectors(vmedian(VLEN, n), self.data)
+                np.testing.assert_allclose(output, trimmed_mean(self.data, 3), rtol=1e-5)
 
     def test_median_of_long_vectors(self):
         for length in (4096, 16384):

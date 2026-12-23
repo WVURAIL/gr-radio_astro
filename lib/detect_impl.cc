@@ -19,7 +19,8 @@
  */
 
 /* HISTORY 
- * 26Dec22 DJG put the tags of an event on that event, not on the next one;
+ * 26Dec22 DJG when monitoring pass on all input vectors, not one from each call;
+ *             put the tags of an event on that event, not on the next one;
  *             start with the first nonzero sample, however weak;
  *             send on every event, also when one call finds several;
  *             make the buffer long enough for the vectors in use;
@@ -522,18 +523,15 @@ namespace gr {
 	    } // end if buffer full
 	} // end for all samples
 	      
+      if (d_nt == 0) // if monitoring input, just output input 
+	{
+	  std::copy(input, input + datalen, output);
+	  return ninputs;
+	}
+
       if (first && nevents == 0)
 	{ // show the initial samples
 	  std::copy(input, input + d_vec_length, output);
-	  return 1;
-	}
-
-      if (d_nt == 0) // if monitoring input, just output input 
-	{
-	  // always output the last event
-	  for (int iii = 0; iii <  datalen; iii++)
-	    { output[iii] = input[iii];
-	    }
 	  return 1;
 	}
 
