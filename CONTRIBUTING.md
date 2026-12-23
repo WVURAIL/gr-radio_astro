@@ -1,0 +1,66 @@
+# Contributing
+
+Open an [issue](https://github.com/WVURAIL/gr-rail/issues) or a pull request, or write to [rail@wvu.edu](mailto:rail@wvu.edu).
+
+## What belongs here
+
+Everything here is GNU Radio: blocks, flowgraphs, and programs made from flowgraphs. Other work has its own place:
+
+| Work | Repository |
+| --- | --- |
+| Lessons, worksheets, and scripts for lessons | [dspira-site](https://github.com/WVURAIL/dspira-site) |
+| Telescope and amplifier designs | [dspira-hardware](https://github.com/WVURAIL/dspira-hardware) |
+| Pulsar and FRB notebooks and recordings | [transient-search](https://github.com/WVURAIL/transient-search) |
+| LightWork memos | [lightwork-memos](https://github.com/WVURAIL/lightwork-memos) |
+
+## Layout
+
+The package has GNU Radio's [standard layout](https://wiki.gnuradio.org/index.php/OutOfTreeModules):
+
+| Folder | What it holds |
+| --- | --- |
+| `python/rail` | Blocks in Python, and a test `qa_<block>.py` for every block |
+| `lib`, `include` | Blocks in C++ |
+| `grc` | Definitions for GNU Radio Companion. `grc/deprecated` has the old names from gr-radio_astro |
+| `examples` | Flowgraphs and programs |
+| `docs` | Guides |
+| `apps`, `cmake` | Files that GNU Radio's build needs |
+
+## Add a block
+
+GNU Radio's own tool makes the files, puts them in the right folders and adds them to the build:
+
+```sh
+gr_modtool add moving_sum_vff
+```
+
+Name a block after what it does, in lowercase with underscores.
+If it has versions for several data types, end the name with the input and output type: `ff` is float in and out, `cc` is complex in and out, and a `v` means vectors, as in `vff`.
+The tool uses that name everywhere, and the block's ID in Companion becomes `rail_moving_sum_vff`.
+
+GNU Radio passes any number of items to a block at a time. Test that the result does not depend on it.
+
+## Change a flowgraph or program
+
+The Python files in `examples/nsf` are made from the flowgraphs beside them.
+Change the flowgraph, then make the program again, for example with `grcc NsfIntegrate24.grc` in that folder.
+GNU Radio 3.10.1 makes files that every later 3.10 version can run.
+
+## Keep the existing names
+
+Saved flowgraphs, lessons and memos depend on the block IDs and their settings, on the program names, and on the file formats.
+If a block needs a new name, move its old definition to `grc/deprecated`.
+
+## Check your change
+
+Install the packages in the [installation guide](docs/installation.md), then run:
+
+```sh
+cmake -S . -B build -DPYTHON_EXECUTABLE=/usr/bin/python3
+cmake --build build
+ctest --test-dir build --output-on-failure
+/usr/bin/python3 .github/check_flowgraphs.py
+```
+
+The last command generates every flowgraph and compares the saved programs with them. It skips flowgraphs whose receiver driver is not installed.
+None of these checks use a receiver, so say which one you tested with.
