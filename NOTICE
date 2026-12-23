@@ -11,6 +11,10 @@ ascii_sink, calibrated_integration, event_sink and event_log, with the modules
 radioastronomy and filters.
 Kevin Bandura and John Makous wrote the classroom blocks. The classroom flowgraphs are by
 Pranav Sanghavi, Kevin Bandura, John Makous and others in the DSPIRA course.
+Andrew Dyck wrote the pulsar search in 2019: the flowgraphs and data in examples/transient
+and the blocks dedisperse_search, pulse_detection, pulse_snr, periodic_detection and
+spectral_detection. They come from https://github.com/WVURAIL/gr-transient, which keeps their
+history. Pranav Sanghavi set up that project.
 Franco Venturi and EJ Kreinar brought the package to newer versions of GNU Radio, and
 Franco Venturi wrote examples/nsf/demorsp1a.grc.
 Dylan Gormley brought the parts together in 2026, corrected and tested them.
