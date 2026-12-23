@@ -67,9 +67,12 @@ class chart_recorder(gr.sync_block):
         return len(output_items[0])
 
     def _save(self):
-        with create_file(self.prefix, "_continuum.csv") as stream:
-            np.savetxt(stream, np.column_stack((self.time_values, self.output_array)), delimiter=",")
-        self.textfilename = stream.name
+        try:
+            with create_file(self.prefix, "_continuum.csv") as stream:
+                np.savetxt(stream, np.column_stack((self.time_values, self.output_array)), delimiter=",")
+            self.textfilename = stream.name
+        except OSError as problem:      # such as a full disk; the flowgraph goes on
+            print("Chart not saved:", problem)
 
     def start_run(self, chart_run):
         self.chart_run = chart_run

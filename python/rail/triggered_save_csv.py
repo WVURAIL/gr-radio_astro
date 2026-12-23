@@ -26,6 +26,8 @@ class triggered_save_csv(gr.sync_block):
         notes: text for the file name
     """
     def __init__(self, save_length=20, vec_length=4096, notes="_"):
+        if save_length < 1:
+            raise ValueError("save_length must be 1 or more")
         gr.sync_block.__init__(self,
             name="triggered_save_csv",
             in_sig=[np.int32, (np.complex64,vec_length)],
@@ -53,7 +55,10 @@ class triggered_save_csv(gr.sync_block):
         return len(input_items[0])
 
     def _save(self):
-        with create_file("", f"_{self.notes}_timestream.csv") as stream:
-            np.savetxt(stream, self.output_array.flatten(), delimiter=',')
-        self.textfilename = stream.name
-        print("Saved", self.textfilename)
+        try:
+            with create_file("", f"_{self.notes}_timestream.csv") as stream:
+                np.savetxt(stream, self.output_array.flatten(), delimiter=',')
+            self.textfilename = stream.name
+            print("Saved", self.textfilename)
+        except OSError as problem:      # such as a full disk; the flowgraph goes on
+            print("Samples not saved:", problem)

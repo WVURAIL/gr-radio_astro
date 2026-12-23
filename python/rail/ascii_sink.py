@@ -14,6 +14,9 @@
 # GNU General Public License for more details.
 #
 # HISTORY
+# 26Dec22 DJG go on if a file can not be written, use ./data if ../data can not be made
+# 26Dec22 DJG do not replace a file of the same second, count at least one spectrum
+# 26Dec22 DJG an average starts with the data of its first spectrum, not earlier
 # 26Dec22 DJG start a new average after a change of frequency, bandwidth, pointing or gain
 # 26Dec22 DJG copy Watch.not before reading it, a new notes file lost the telescope location
 # 26Dec22 DJG write spectra also when the notes file describes events
@@ -35,7 +38,6 @@
 # 18APR18 GIL update arguments
 # 18APR13 GIL first functioning version
 
-import os
 import sys
 import copy
 import datetime
@@ -70,13 +72,13 @@ class ascii_sink(gr.sync_block):
         )
         vlen = int(vlen)
         self.vlen = vlen
-        self.nave = self.new_nave = int(nave)
+        self.nave = self.new_nave = max(1, int(nave))
         self.avecount = 0
         self.record = radioastronomy.INTWAIT
         self.sum = np.zeros(vlen)
         self.lock = threading.RLock()    # for one_at_a_time
         self.nskip = 0                   # spectra to leave out after a change
-        self.find_notes(noteName)
+        self.noteName = radioastronomy.find_notes(noteName)
         self.obs = radioastronomy.Spectrum()
         self.obs.read_spec_ast(self.noteName)    # read the parameters 
         self.obs.observer = observers
@@ -94,8 +96,7 @@ class ascii_sink(gr.sync_block):
         self.obs.utc = now
         self.average_done = 0.0  # no data averaged yet
         self.setupdir = "./"
-        if not os.path.exists(self.obs.datadir):
-            os.makedirs(self.obs.datadir)
+        self.savedir = radioastronomy.make_folder(self.obs.datadir)
         nd = len(self.obs.datadir)
         if self.obs.datadir[nd-1] != '/':
             self.obs.datadir = self.obs.datadir + "/"
@@ -118,30 +119,6 @@ class ascii_sink(gr.sync_block):
         self.set_record(record)
         self.save_setup()
         self.nskip = 0                   # all spectra from here on are new
-
-    def find_notes(self, noteName):
-        """
-        Set the name of the notes file.  A new one starts as a copy of Watch.not
-        """
-        self.noteName = str(noteName)
-        # split out extension name
-        noteParts = self.noteName.split('.')
-        #always use .not extension for notes files
-        self.noteName = noteParts[0]+'.not'
-        if len(noteParts) > 2:
-            print('!!! Warning, unexpected Notes File name! ')
-            print('!!! Using file: ', self.noteName)
-        else:
-            if os.path.isfile( self.noteName):
-                print('Setup File       : ', self.noteName)
-            else:
-                if os.path.isfile( "Watch.not"):
-                    try:
-                        import shutil
-                        shutil.copyfile( "Watch.not", self.noteName)
-                        print("Created %s from file: Watch.not" % (self.noteName))
-                    except:
-                        print("! Create the Note file %s, and try again !" % (self.noteName))
 
     @one_at_a_time
     def set_frequency(self, frequency, dosave=True):
@@ -256,7 +233,7 @@ class ascii_sink(gr.sync_block):
 
     @one_at_a_time
     def set_nave(self, nave, dosave=True):
-        self.new_nave = int(nave)    # used from the next spectrum on, see start_average()
+        self.new_nave = max(1, int(nave))    # used from the next spectrum on, see start_average()
         self.obs.nave = self.new_nave
         print('Average N Spectra: %d' % (self.new_nave))
         self.dt = self.obs.nmedian * self.vlen / self.obs.bandwidthHz
@@ -271,7 +248,16 @@ class ascii_sink(gr.sync_block):
         """
         self.nave = self.new_nave
         self.avecount = 0
-        self.startutc = datetime.datetime.utcnow()
+        self.average_done = 0.
+        self.startutc = None         # known when the first spectrum arrives
+
+    @one_at_a_time
+    def start(self):
+        """
+        GNU Radio calls this when the flowgraph starts, also after a pause
+        """
+        self.start_average()
+        return True
 
     def get_setup(self):
         """
@@ -286,7 +272,7 @@ class ascii_sink(gr.sync_block):
         The settings of the program stay, the file can have older ones
         """
         old = copy.deepcopy(self.obs)
-        self.find_notes(noteName)
+        self.noteName = radioastronomy.find_notes(noteName)
         self.obs.read_spec_ast(self.noteName)    # read the parameters 
         for name in ('observer', 'site', 'noteA', 'device', 'datadir', 'centerFreqHz', 'bandwidthHz',
                      'telaz', 'telel', 'nmedian', 'nave', 'nSpec', 'nTime', 'nSamples', 'nChan', 'refChan',
@@ -299,8 +285,8 @@ class ascii_sink(gr.sync_block):
         """
         The setup files is a full spectrum
         """
-        self.obs.write_ascii_file(self.setupdir, self.noteName)
-        print('Updated: %s' % (self.noteName))
+        if self.obs.save_file(self.setupdir, self.noteName):
+            print('Updated: %s' % (self.noteName))
         
     def update_len(self, spectrum):
         """
@@ -439,13 +425,14 @@ class ascii_sink(gr.sync_block):
             if self.nskip > 0:           # older data, start a new average without it
                 self.nskip = self.nskip - 1
                 self.start_average()
-                self.average_done = 0.
                 out[i] = self.average_sec
                 continue
             if self.new_nave != self.nave:
                 self.start_average()
             # if just starting a sum
             if self.avecount == 0:
+                if self.startutc is None:   # the data of this spectrum came in just before
+                    self.startutc = datetime.datetime.utcnow() - datetime.timedelta(seconds=(nv - i)*self.dt)
                 self.sum = np.array(spec)   # copy, GNU Radio reuses its buffers
                 self.average_done = self.dt
             else:
@@ -489,8 +476,8 @@ class ascii_sink(gr.sync_block):
                 # need to keep track of total number of spectra averaged
                 tempcount = self.obs.count
                 self.obs.count = self.obs.nmedian * self.nave
-                self.obs.write_ascii_file( self.obs.datadir, outname)
-                print('\a')  # ring the terminal bell
+                if self.obs.save_file(self.savedir, outname, replace=False):
+                    print('\a')  # ring the terminal bell
                 # must restore the count for possible changes in nave
                 self.obs.count = tempcount
             else:

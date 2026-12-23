@@ -42,6 +42,11 @@ class Dedispersion(unittest.TestCase):
         self.assertEqual((int(output.argmax()), output.max()), (200, channels))
         self.assertLess(dedisperse(frames, 0., f_obs, bw).max(), channels / 2)
 
+    def test_time_per_spectrum_must_be_positive(self):
+        for t_int in (0., -1.):
+            with self.assertRaises(ValueError):
+                rail.dedispersion(64, 30., 1400., 100., t_int, 256)
+
     def test_companion_definition(self):
         definition = yaml.safe_load((ROOT / "grc/rail_dedispersion.block.yml").read_text())
         self.assertEqual(definition["id"], "rail_dedispersion")    # saved graphs use this name

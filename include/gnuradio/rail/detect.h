@@ -41,13 +41,13 @@ namespace gr {
      * 1. Vector length, 32 to 16384
      * 2. Number of sigma to declare an event
      * 3. Center frequency (Hz), only reported
-     * 4. Bandwidth (Hz) used to unwind the time of the event in circular buffer
+     * 4. Bandwidth (Hz), 1000 or more, used to unwind the time of the event in circular buffer
      * 5. Sample delay (s), only reported
      * 6. Mode: 0: Monitor, just pass input data,
      *          any other number: Detect events
      * output:
      * 1: Vector of complex I/Q samples.  Each event is output once, with its
-     *    peak in the middle
+     *    peak in the middle.  The first vector is the start of the data, without tags
      * Events have these tags:
      * MJD      Modified Julian Date of the event
      * UTC      fraction of the day, more precise than in MJD

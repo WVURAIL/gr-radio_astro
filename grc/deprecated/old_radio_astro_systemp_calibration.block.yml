@@ -7,6 +7,8 @@ templates:
   imports: from gnuradio import rail
   make: rail.systemp_calibration(${vec_length}, ${collect}, ${samp_rate}, ${freq}, ${prefix}, ${spectrumcapture_toggle}, ${clip_toggle}, ${az}, ${elev}, ${location})
   callbacks:
+    - set_freq(${freq})
+    - set_samp_rate(${samp_rate})
     - set_collect(${collect})
     - set_spectrumcapture_toggle(${spectrumcapture_toggle})
     - set_clip_toggle(${clip_toggle})

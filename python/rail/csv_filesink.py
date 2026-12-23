@@ -22,7 +22,7 @@
 
 import numpy as np
 from gnuradio import gr
-from ._spectrum_file import write_spectrum
+from ._spectrum_file import channel_frequencies, write_spectrum
 
 class csv_filesink(gr.sync_block):
     """
@@ -59,7 +59,7 @@ class csv_filesink(gr.sync_block):
         self.elev = elev
         self.location = location
 
-        self.frequencies = freq - samp_rate/2 + np.arange(self.vec_length)*samp_rate/self.vec_length
+        self.frequencies = channel_frequencies(freq, samp_rate, self.vec_length)
         self.N_long_counter = 0
 
     def work(self, input_items, output_items):
@@ -77,8 +77,19 @@ class csv_filesink(gr.sync_block):
         return len(input_items[0])
 
     def _save(self, spectrum):
-        self.textfilename = write_spectrum(
-            self.prefix, self.location, self.az, self.elev, self.frequencies, spectrum)
+        try:
+            self.textfilename = write_spectrum(
+                self.prefix, self.location, self.az, self.elev, self.frequencies, spectrum)
+        except OSError as problem:      # such as a full disk; the flowgraph goes on
+            print("Spectrum not saved:", problem)
+
+    def set_freq(self, freq):
+        self.freq = freq
+        self.frequencies = channel_frequencies(self.freq, self.samp_rate, self.vec_length)
+
+    def set_samp_rate(self, samp_rate):
+        self.samp_rate = samp_rate
+        self.frequencies = channel_frequencies(self.freq, self.samp_rate, self.vec_length)
 
     def set_save_toggle(self, save_toggle):
         self.save_toggle = save_toggle

@@ -4,8 +4,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 
+import datetime
 import glob
 import os
+import shutil
 import threading
 import time
 import unittest.mock
@@ -14,13 +16,13 @@ import numpy as np
 from gnuradio import blocks, gr, gr_unittest
 from gnuradio.rail import ascii_sink, radioastronomy
 
-from qa_helpers import BANDWIDTH, FREQUENCY, VLEN, RunInScratchFolder, read_file
+from qa_helpers import BANDWIDTH, FREQUENCY, VLEN, RunInScratchFolder, TimedSource, block_folder, read_file
 
 
 class qa_ascii_sink(RunInScratchFolder):
 
-    def make_sink(self, nave, elevation=45.):
-        return ascii_sink("Test.not", "observer", VLEN, FREQUENCY, BANDWIDTH, 180., elevation,
+    def make_sink(self, nave, elevation=45., notes="Test.not"):
+        return ascii_sink(notes, "observer", VLEN, FREQUENCY, BANDWIDTH, 180., elevation,
                           radioastronomy.INTRECORD, radioastronomy.OBSSURVEY, 4, nave,
                           "telescope", "device", 21., 12., 13.)
 
@@ -84,12 +86,12 @@ class qa_ascii_sink(RunInScratchFolder):
         sink = self.make_sink(2)
         write, window = radioastronomy.Spectrum.write_ascii_file, []
 
-        def write_slowly(*arguments):
+        def write_slowly(*arguments, **options):
             if not window:
                 window.append(threading.Thread(target=sink.set_frequency, args=(1421.e6,)))
                 window[0].start()
                 window[0].join(.2)
-            write(*arguments)
+            write(*arguments, **options)
 
         with unittest.mock.patch.object(radioastronomy.Spectrum, "write_ascii_file", write_slowly):
             self.feed(sink, 1., 2)
@@ -133,6 +135,63 @@ class qa_ascii_sink(RunInScratchFolder):
         self.assertEqual(sink.get_obstype(), radioastronomy.OBSCOLD)
         sink.set_elevation(-90.)
         self.assertEqual(sink.get_obstype(), radioastronomy.OBSHOT)
+
+
+    def test_files_of_the_same_second_are_all_kept(self):
+        sinks = [self.make_sink(2), self.make_sink(2)]    # as for two horns
+        with unittest.mock.patch.object(radioastronomy, "aveutcs",
+                                        return_value=(datetime.datetime(2026, 12, 22, 12), 1.)):
+            for level in (1., 2.):
+                for i, sink in enumerate(sinks):
+                    self.feed(sink, level + 10. * i, 2)
+        names = [os.path.basename(path) for path in glob.glob("../data/*")]
+        self.assertEqual(sorted(names), ["26-12-22T120000" + end for end in (".ast", "_2.ast", "_3.ast", "_4.ast")])
+        self.assertEqual(sorted(read_file("../data/" + name).ydataA[5] for name in names), [2., 4., 22., 24.])
+
+    def test_an_average_has_at_least_one_spectrum(self):
+        sink = self.make_sink(0)
+        self.feed(sink, 3., 1)
+        saved = read_file(glob.glob("../data/*.ast")[0])
+        self.assertEqual((saved.nave, saved.count), (1, 4))
+        sink.set_nave(-2)
+        self.assertEqual(sink.new_nave, 1)
+
+    def test_observation_goes_on_if_a_file_cannot_be_written(self):
+        sink = self.make_sink(2)
+        shutil.rmtree("../data")    # as if the USB stick was pulled out
+        self.feed(sink, 1., 2)
+        os.mkdir("../data")
+        self.feed(sink, 2., 2)
+        path, = glob.glob("../data/*.ast")
+        np.testing.assert_allclose(read_file(path).ydataA[:VLEN], 4.)
+        os.remove("Test.not")
+        os.mkdir("Test.not")
+        sink.set_gain1(7.)          # the notes file cannot be written either
+
+    def test_data_folder_beside_the_program(self):
+        block_folder("../data")     # as for a program in the home folder, which cannot make /home/data
+        sink = self.make_sink(2)
+        self.feed(sink, 1., 2)
+        self.assertEqual(len(glob.glob("data/*.ast")), 1)
+        self.assertEqual(read_file("Test.not").datadir, "../data/")    # tried again at the next start
+
+    def test_times_begin_with_the_data(self):
+        period, nave = .1, 5
+        nmedian = int(period * BANDWIDTH / VLEN)
+        sink = ascii_sink("Test.not", "observer", VLEN, FREQUENCY, BANDWIDTH, 180., 45., radioastronomy.INTRECORD, 0,
+                          nmedian, nave, "telescope", "device", 21., 12., 13.)
+        for _ in range(2):          # the program starts, and goes on after a pause
+            time.sleep(1.)
+            source, end = TimedSource(np.ones((nave + 2, VLEN), np.float32), period), blocks.null_sink(gr.sizeof_float)
+            flowgraph = gr.top_block()
+            flowgraph.connect(source, sink, end)
+            flowgraph.run()
+            path, = glob.glob("../data/*.ast")
+            saved = read_file(path)
+            self.assertAlmostEqual(saved.durationSec, nave * period, delta=.3)
+            middle = source.sent[nave - 1] - nave * period / 2.
+            self.assertAlmostEqual(saved.utc.replace(tzinfo=datetime.timezone.utc).timestamp(), middle, delta=.3)
+            os.remove(path)
 
 
 if __name__ == '__main__':

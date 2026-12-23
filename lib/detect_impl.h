@@ -33,6 +33,7 @@
 
 #define MAX_VLEN 16384    // longest vector, in samples
 #define MIN_BUFF 4096L    // the circular buffer is never shorter than this
+#define MIN_BW 1000.      // smallest bandwidth, in Hz.  A smaller number is probably in MHz
 
 // constants for calculating Modified Julian Date
 #define DaysPer400Years   (365L*400 + 97)

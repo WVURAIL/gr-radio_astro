@@ -16,6 +16,7 @@
 # GNU General Public License for more details.
 #
 # HISTORY
+# 26Dec22 DJG go on if a new log can not be written, use ./eventlog if ../eventlog can not be made
 # 26Dec22 DJG log every event, also when several arrive together
 # 26Dec22 DJG use the log file name if there is one, not always the date
 # 26Dec22 DJG do not report the MJD tag as unknown
@@ -37,6 +38,7 @@ import datetime
 import numpy as np
 from gnuradio import gr
 import pmt
+from . import radioastronomy
 
 class event_log(gr.sync_block):
     """
@@ -68,7 +70,7 @@ class event_log(gr.sync_block):
         now = datetime.datetime.utcnow()
         self.startutc = now
         self.setupdir = "./"
-        self.logdir = "../eventlog"
+        self.logdir = radioastronomy.make_folder("../eventlog")
         self.logname = str(logname)
         self.lastlogname = ""
         self.fullname = self.logdir
@@ -107,7 +109,7 @@ class event_log(gr.sync_block):
         Set the sample rate to know the time resolution
         """
         bandwidth = float(bandwidth)
-        if bandwidth < 10000.:
+        if bandwidth < 1000.:
             print("Invalid Bandwidth: ", bandwidth)
             return
         self.bandwidth = bandwidth
@@ -153,14 +155,7 @@ class event_log(gr.sync_block):
         if self.lastlogname == self.logname:
             return
 
-        # create the log directory if it does not exist
-        if not os.path.exists(self.logdir):
-            try:
-                os.makedirs(self.logdir)
-            except:
-                print("Can not Create Log Directory: %s" % (self.logdir))
-                exit()
-        self.fullname = self.logdir + "/" + self.logname            
+        self.fullname = self.logdir + self.logname
 
         self.lastlogname = logname
 
@@ -169,20 +164,24 @@ class event_log(gr.sync_block):
             print("Using Event Log: %s" % (self.lastlogname))
             return
             
-        with open( self.fullname, "w") as f:
-            outline = "# Event Log Opened on %s\n" % (self.startutc.isoformat())
-            f.write(outline)
-            outline = "# %s\n" % (self.note)
-            f.write(outline)
-            outline = "# bandwidth = %15.6f Hz\n" % (self.bandwidth)
-            f.write(outline)
-            outline = "# vlen      = %6d\n" % (self.vlen)
-            f.write(outline)
-            outline = "#E       MJD           vector #   second  micro.sec  NV  Zero#   Peak       RMS    Event# Offset\n"
-            f.write(outline)
-            outline = "#V       MJD           vector #   second  micro.sec  NV  Zero#\n"
-            f.write(outline)
-            f.close()
+        try:
+            with open( self.fullname, "w") as f:
+                outline = "# Event Log Opened on %s\n" % (self.startutc.isoformat())
+                f.write(outline)
+                outline = "# %s\n" % (self.note)
+                f.write(outline)
+                outline = "# bandwidth = %15.6f Hz\n" % (self.bandwidth)
+                f.write(outline)
+                outline = "# vlen      = %6d\n" % (self.vlen)
+                f.write(outline)
+                outline = "#E       MJD           vector #   second  micro.sec  NV  Zero#   Peak       RMS    Event# Offset\n"
+                f.write(outline)
+                outline = "#V       MJD           vector #   second  micro.sec  NV  Zero#\n"
+                f.write(outline)
+                f.close()
+        except OSError as problem:
+            print("! Can not write %s: %s" % (self.fullname, problem.strerror or problem))
+            return
         # save new log for checking name change
         print("Created New Event Log: %s" % (self.lastlogname))
         return

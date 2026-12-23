@@ -28,3 +28,6 @@ class comparator(gr.sync_block):
     def work(self, input_items, output_items):
         output_items[0][:] = input_items[0] > self.level
         return len(output_items[0])
+
+    def set_level(self, level):
+        self.level = level

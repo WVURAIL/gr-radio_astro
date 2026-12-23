@@ -21,7 +21,7 @@
 
 
 import numpy as np
-from ._spectrum_file import write_spectrum
+from ._spectrum_file import channel_frequencies, write_spectrum
 from gnuradio import gr
 
 
@@ -77,8 +77,6 @@ class systemp_calibration(gr.sync_block):
         self.tsys = 50*np.ones(vec_length)
         self.thot = 300
         self.tcold = 10
-        self.frequencies = np.zeros(vec_length)
-        self.frequencies = np.arange(freq - samp_rate/2, freq + samp_rate/2, samp_rate/vec_length)[:vec_length]
         self.a = np.zeros(self.vec_length)
         self.x = np.zeros(vec_length)
 
@@ -88,11 +86,7 @@ class systemp_calibration(gr.sync_block):
         self.spectrum_mask_clipped[:self.Nclip_lo] = 0
         self.spectrum_mask_clipped[vec_length - self.Nclip_hi:] = 0
 
-        # The channels that give the threshold for noise spikes: 1420.2 MHz to 1420.8 MHz, where the HI
-        # peaks might appear, or the middle of the spectrum if it does not reach them.
-        self.threshold_channels = (self.frequencies >= 1420.2e6) & (self.frequencies <= 1420.8e6)
-        if not self.threshold_channels.any():
-            self.threshold_channels = self.spectrum_mask_clipped == 1
+        self.set_frequencies()
 
         # To do a gaussian smoothing to the data, assign values to the gaussian kernal.
         # Note: The parameter k defines the size of the window used in smoothing; "fwhm" defines the width of the gaussian fit.
@@ -223,8 +217,29 @@ class systemp_calibration(gr.sync_block):
 
         if self.spectrumcapture_toggle:
             self.spectrumcapture_toggle = False
-            self.textfilename = write_spectrum(
-                self.prefix, self.location, self.az, self.elev, self.frequencies, self.spectrum)
+            try:
+                self.textfilename = write_spectrum(
+                    self.prefix, self.location, self.az, self.elev, self.frequencies, self.spectrum)
+            except OSError as problem:      # such as a full disk; the flowgraph goes on
+                print("Spectrum not saved:", problem)
+
+    def set_frequencies(self):
+        self.frequencies = channel_frequencies(self.freq, self.samp_rate, self.vec_length)
+
+        # The channels that give the threshold for noise spikes: 1420.2 MHz to 1420.8 MHz, where the HI
+        # peaks might appear, or the middle of the spectrum if it does not reach them.
+        threshold_channels = (self.frequencies >= 1420.2e6) & (self.frequencies <= 1420.8e6)
+        if not threshold_channels.any():
+            threshold_channels = self.spectrum_mask_clipped == 1
+        self.threshold_channels = threshold_channels
+
+    def set_freq(self, freq):
+        self.freq = freq
+        self.set_frequencies()
+
+    def set_samp_rate(self, samp_rate):
+        self.samp_rate = samp_rate
+        self.set_frequencies()
 
     #Check if collect Chooser block or spectrumcapture_toggle are changed:
 

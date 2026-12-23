@@ -116,7 +116,7 @@ documentation: |-
   Inttype: 0 = wait, 1 = average, 2 = average and save the hot, cold or reference spectrum.
   The files are Hot.hot, Cold.ast and Ref.ast in the folder of the program. They are written after 21 spectra and then after every 20 more, and are read when the program starts.
   Obstype: 0 = survey, 1 = hot load, 2 = cold sky, 3 = reference. With 1 or 2 the elevation decides: above 0 is cold sky, 0 or less is hot load.
-  Units: 0 = counts, 1 = dB, 2 = kelvins, 3 = kelvins with a straight line subtracted. Kelvins need a hot load and a cold sky spectrum.
+  Units: 0 = counts, 1 = dB, 2 = kelvins, 3 = kelvins with a straight line subtracted. Kelvins need a hot load and a cold sky spectrum. Take both again after a change of frequency, bandwidth or gain.
   With Units 3, hot and ref show short averages of the latest spectra, to see changes quickly.
   N Median: how many spectra were combined into each input spectrum.
 

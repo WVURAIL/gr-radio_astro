@@ -24,6 +24,11 @@ def create_file(prefix, ending, mode="x"):
             timestamp += timedelta(microseconds=1)
 
 
+def channel_frequencies(freq, samp_rate, vec_length):
+    """Return the frequency of each channel in Hz, with the center frequency in channel vec_length/2."""
+    return freq - samp_rate/2 + np.arange(vec_length)*samp_rate/vec_length
+
+
 def write_spectrum(prefix, location, azimuth, elevation, frequencies, spectrum):
     """Save frequencies (given in Hz, written in MHz) and signal as two columns; return the file name."""
     with create_file(prefix, f"_{location}_{azimuth}_{elevation}_spectrum.csv") as stream:
