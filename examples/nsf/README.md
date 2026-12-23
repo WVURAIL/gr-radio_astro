@@ -61,9 +61,12 @@ West is negative, and decimal degrees such as `-79.84` also work. Some memos cal
 - Press Enter after you type a value. Until then the program uses the old one.
 - Set the elevation before you record. Above 0 means the sky, saved as `.ast` files; 0 or below means the ground, saved as `.hot` files.
 - Choose **AVERAGE** to record spectra and **Write** to record events. Some programs have boxes to tick instead: **Write Spectra**, **Write Events** or **Event Write**.
-- Programs with a window wait until you start the recording. The `NoGui` programs and `NsfWatch80Web` record at once, so check their settings files first.
+- Programs with a window wait until you start the recording. The `NoGui` programs and `NsfWatch80Web` record at once, so check their settings files first. Press Ctrl+C to stop a `NoGui` program.
+- If you change a gain while you save a calibration, choose **Wait** and then **Save** again. Otherwise the calibration can mix both gains.
 - Restart the program after you change the FFT size, the sample size or the device.
+- An FFT size can be 32 to 16,384. If a program does not start after you typed a wrong value, correct the value in its settings file, for example `Integrate24.conf`.
 - `bias=1` in the **Dev** box sends power for an amplifier up the antenna cable. Change it to `bias=0` if yours has its own power.
+- For a PlutoSDR, the **Dev** box has its address, such as `uri=ip:pluto.local`. `NsfIntegrate31` and `NsfIntegrate45` do not have this box: change the `device` line in `Integrate31.conf` or `Integrate45.conf`.
 
 ![NsfDetect60 with a noise source](../../docs/images/detect60-noise-source.png)
 
@@ -109,16 +112,20 @@ These programs started as copies of the ones in [gr-radio_astro](https://github.
 Here all of them use GNU Radio 3.10.
 These differences change the recorded data:
 
+- Programs wait until you start the recording, except the `NoGui` programs and `NsfWatch80Web`. In gr-radio_astro many of them record at once.
 - Each event file has the time, peak and noise level of its own event. In gr-radio_astro since 2021 it has those of the event before, and about 1 event in 400 gets a time one second early.
 - Events that arrive together are saved, if they are at least one sample window apart. Weak signals are searched from the start.
 - Saved sky positions are right. In gr-radio_astro they are up to 0.4 degrees off, and a declination or Galactic latitude between 0 and -1 degree is saved without its minus sign.
 - Averages count each spectrum once. In gr-radio_astro the `NsfIntegrate` programs also count spectra that never arrived, so calibration files made there, and the temperatures calculated from them, can be wrong. This includes the supplied `Hot.hot`, `Cold.ast` and `Ref.ast`. Make them again.
-- `Count` in a spectrum file is the number of spectra in the average. In gr-radio_astro it is too high.
+- `Count` in a spectrum file is the number of spectra in the average. In gr-radio_astro it is the square of `NAVE`. For those files, use `NAVE` times `NMEDIAN`.
 - A frequency, bandwidth, observer or telescope name typed in the window reaches the saved files at once. In gr-radio_astro several programs go on writing the values they started with.
-- A new averaging time, frequency, bandwidth, gain or pointing starts a new average. In gr-radio_astro the first spectrum after a change can mix both.
+- A new averaging time, frequency, bandwidth, gain or pointing starts a new average in the recorded spectra. In gr-radio_astro the first spectrum after a change can mix both.
 - All three gains are saved with events, each under its own number, and the third gain box of `NsfWatch25`, `NsfWatch100` and `NsfWatch100NoGui` works.
+- `NsfIntegrate60` uses the azimuth and elevation that you type. In gr-radio_astro it has lists, and changes an elevation of 45 to 40.
+- `NsfIntegrate60` and `NsfWatch60` keep the averaging time when you change the bandwidth or the FFT size. In gr-radio_astro they go back to the one they started with.
+- `NsfDetect25` uses the gains that you type. In gr-radio_astro it turns on automatic gain.
 - The trigger level is kept when a program restarts. In gr-radio_astro six programs forget it.
-- The **Dev** box of the PlutoSDR programs sets the address that they open.
+- The PlutoSDR programs open the address in their settings. It needs `uri=` in front: if you bring a `.conf` file with `ip:pluto.local`, change it to `uri=ip:pluto.local`. The driver ignores the old form.
 - Events can have up to 16,384 samples. In gr-radio_astro only 2048 are kept. Longer events lose the rest and their noise level is too low, so `NsfWatch90`, `NsfWatch90NoGui` and `NsfWatch100NoGui` react to weaker signals there.
 - An FFT size of 4096 works. In gr-radio_astro the `NsfIntegrate` and `NsfWatch` programs, except those for the PlutoSDR, then save nothing.
 - `NsfIntegrate60` and `NsfWatch60` do not turn on automatic IQ balance. It nearly removes the I channel within seconds. A spectral line then looks too weak, with a false copy on the other side of the center.
