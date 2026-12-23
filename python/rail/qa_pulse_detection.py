@@ -41,6 +41,13 @@ class qa_pulse_detection(gr_unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "2 or more"):
             rail.pulse_detection(n_dms=1)
 
+    def test_noise_that_never_changes(self):
+        signal, noise = pulse_trains([10, 10, 10, 10])
+        for level in (0., 3.):
+            output, text = self.search(signal, np.full_like(noise, level))
+            np.testing.assert_array_equal(output, np.zeros((1, 200)))
+            self.assertEqual(text, ["NO PULSAR DETECTED"])
+
     def test_frames_in_a_call(self):
         signal, noise = pulse_trains([0, 4, 10, 12, 0, 1, 2, 1, 10, 0, 11, 1])
         single, text = self.search(signal, noise, calls=1)

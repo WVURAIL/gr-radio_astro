@@ -190,6 +190,28 @@ class qa_calibrated_integration(RunInScratchFolder):
         saved = read_file("Hot.hot")
         self.assertEqual(saved.gains[0], 40.)
         np.testing.assert_allclose(saved.ydataA[:VLEN] / saved.nave, 100.)
+        block.set_inttype(INTRECORD)
+        self.feed(block, 1., 30)
+        set_gain(50.)                # while averaging
+        self.feed(block, 100., 60)
+        np.testing.assert_allclose(block.ave.ydataA, 100.)
+        np.testing.assert_allclose(block.hot.ydataA, 100.)
+
+    def test_a_mistake_in_the_notes_file(self):
+        block = self.make_block(INTSAVE, OBSHOT, -90.)
+        with open("Test.not", "rb") as notes:
+            lines = notes.readlines()
+        for mistake in (b"# \n", "# OBSERVER  = J\u00fcrgen\n".encode("latin-1"), b"# SECONDS   = many\n"):
+            with self.subTest(mistake):
+                with open("Test.not", "wb") as notes:
+                    notes.writelines(lines[:3] + [mistake] + lines[3:])
+                with contextlib.suppress(FileNotFoundError):
+                    os.remove("Hot.hot")
+                block.set_inttype(INTRECORD)
+                block.set_inttype(INTSAVE)
+                self.feed(block, 5., 50)
+                saved = read_file("Hot.hot")
+                np.testing.assert_allclose(saved.ydataA[:VLEN] / saved.nave, 5.)
 
     def test_the_input_is_not_changed(self):
         # other blocks read the same buffer

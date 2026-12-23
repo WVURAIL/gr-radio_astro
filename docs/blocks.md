@@ -11,7 +11,7 @@ GNU Radio Companion lists these blocks under **RAIL**. Double-click a block and 
 | Running Standard Deviation | `running_norm_std` | Standard deviation of each channel over the latest spectra |
 | **Calibration** | | |
 | System Temperature Calibration | `systemp_calibration` | Calibrates spectra to kelvins from a hot load and the cold sky, and can save a spectrum |
-| Calibrated Integration | `calibrated_integration` | Averages spectra, keeps hot, cold and reference spectra, and calibrates to kelvins. A new frequency, bandwidth or pointing starts a new average |
+| Calibrated Integration | `calibrated_integration` | Averages spectra, keeps hot, cold and reference spectra, and calibrates to kelvins. A new frequency, bandwidth, gain or pointing starts a new average |
 | **Detection** | | |
 | Event Detect | `detect` | Finds samples that stand out from the noise and outputs the samples around each one. Written in C++ |
 | Comparator | `comparator` | Gives 1 while a signal is above a level, and 0 otherwise |

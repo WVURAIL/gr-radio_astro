@@ -121,5 +121,6 @@ documentation: |-
   N Median: how many spectra were combined into each input spectrum.
 
   A new frequency, bandwidth, azimuth or elevation starts a new average. The first two spectra after it are left out, because they can still have older data.
+  A new gain starts one too. The gains come from the notes file, which ASCII Spectrum Sink keeps up to date.
 
 file_format: 1

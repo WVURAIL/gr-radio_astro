@@ -212,13 +212,25 @@ class calibrated_integration(gr.sync_block):
         self.epsilons = np.full(self.vlen, EPSILON)
         self.nskip = 0                           # all spectra from here on are new
 
+    def read_notes_file(self, spectrum):
+        """
+        Read the notes file into a spectrum. Return False if there is a mistake in it.
+        People edit it by hand, and a mistake must not stop the program
+        """
+        try:
+            spectrum.read_spec_ast(self.noteName)
+        except (ValueError, IndexError) as error:
+            print("There is a mistake in the notes file %s: %s" % (self.noteName, error))
+            return False
+        return True
+
     def read_notes(self, spectrum):
         """
         Read the notes file for the values that only the recording block sets, such as the gains.
         This block's own settings stay, the file can have older ones
         """
         now = copy.copy(self.obs)
-        spectrum.read_spec_ast(self.noteName)
+        self.read_notes_file(spectrum)
         spectrum.nSpec = 1                       # make sure we're working with spectra
         spectrum.nTime = 0                       # not events
         spectrum.nSamples = 0
@@ -236,7 +248,8 @@ class calibrated_integration(gr.sync_block):
         Start a new average if a gain changed. Only the notes file has the gains of the receiver
         """
         notes = radioastronomy.Spectrum()
-        notes.read_spec_ast(self.noteName)
+        if not self.read_notes_file(notes):
+            return False
         gains = [float(gain) for gain in notes.gains]
         changed = gains != self.gains
         if changed:
@@ -623,10 +636,10 @@ class calibrated_integration(gr.sync_block):
                 # only record aveaged spectra
                 # now, if updating hot, cold or references spectra
                 # if saving files, must reload any configuration changes updated by the sinks
-                dosave = (self.inttype == radioastronomy.INTSAVE) and \
-                    (self.nintegrate > 1) and (self.nintegrate % 20 == 1)
-                if dosave and self.check_gains():
-                    dosave = False                 # this average has spectra of both gains
+                check = (self.nintegrate > 1) and (self.nintegrate % 20 == 1)
+                if check and self.check_gains():
+                    check = False                  # this average has spectra of both gains
+                dosave = check and (self.inttype == radioastronomy.INTSAVE)
                 if dosave:
                     if self.obstype == radioastronomy.OBSHOT:
                         self.read_notes(self.hot)    # read the parameters 
