@@ -38,6 +38,9 @@ Name a block after what it does, in lowercase with underscores.
 If it has versions for several data types, end the name with the input and output type: `ff` is float in and out, `cc` is complex in and out, and a `v` means vectors, as in `vff`.
 The tool uses that name everywhere, and the block's ID in Companion becomes `rail_moving_sum_vff`.
 
+In the new `grc/rail_moving_sum_vff.block.yml`, set the category to one of the groups under RAIL, for example `'[RAIL]/Averaging'`.
+Give every setting a default and a readable label without underscores, and write the documentation.
+
 GNU Radio passes any number of items to a block at a time. Test that the result does not depend on it.
 
 ## Change a flowgraph or program
