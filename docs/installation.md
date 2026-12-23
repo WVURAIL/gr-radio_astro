@@ -42,7 +42,7 @@ If you run Glen Langston's programs, [update your copy of them](../examples/nsf/
 ## Older packages
 
 - **gr-radio_astro** can stay installed. Its programs and flowgraphs keep using its own blocks.
-- **dspira-software** and **lightwork-software** are now part of gr-rail. Uninstall them first: in the folder of each, run `sudo cmake --build build --target uninstall`.
+- **dspira-software** and **lightwork-software** are now part of gr-rail. Uninstall them first: in the folder of each, run `sudo xargs rm -f < build/install_manifest.txt`. The same command in the `gr-rail` folder removes gr-rail.
 
 If Companion still shows blocks of a package you removed, close it, delete its cache and start it again.
 The cache is `~/.cache/grc_gnuradio`, or `~/.cache/gnuradio/grc` on Ubuntu 26.04.
