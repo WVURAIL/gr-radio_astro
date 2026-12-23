@@ -12,7 +12,15 @@ from gnuradio import gr
 
 class running_norm_std(gr.sync_block):
     """
-    docstring for block running_norm_std
+    Standard deviation of the last running_length vectors, element by element.
+
+    At the start it uses the vectors received so far, so the first output is
+    zero.
+
+    Args:
+        intype: complex, float or int
+        vec_length: number of values in a vector
+        running_length: number of vectors in the standard deviation
     """
     def __init__(self, intype, vec_length, running_length ):
         if intype == complex:
@@ -22,7 +30,7 @@ class running_norm_std(gr.sync_block):
         elif intype == int:
             datatype = np.int32
         else:
-            raise
+            raise ValueError("intype must be complex, float or int")
         gr.sync_block.__init__(self,
             name="running_norm_std",
             in_sig=[(datatype, int(vec_length))],
@@ -30,21 +38,19 @@ class running_norm_std(gr.sync_block):
         self.datatype = datatype
         self.running_length = running_length
         self.vec_length = vec_length
-        self._std1 = np.zeros(self.vec_length, dtype=self.datatype)
         self.data_history = np.zeros((self.running_length, self.vec_length), dtype=self.datatype)
         self.history_count = 0
         self.start_count = 0
 
 
     def work(self, input_items, output_items):
-        out = output_items[0]
-        in0_all = input_items[0]
-        for in_input, in0 in enumerate(in0_all):
+        out = output_items[0].reshape(-1, self.vec_length)
+        for row, in0 in enumerate(input_items[0]):
             self.data_history[self.history_count] = in0
             self.history_count += 1
             if self.history_count == self.running_length:
                 self.history_count = 0
-
-            self._std1 = self.data_history.std(axis=0)
-            output_items[0][in_input,:] = self._std1
-        return len(output_items[0])
+            if self.start_count < self.running_length:
+                self.start_count += 1
+            out[row] = self.data_history[:self.start_count].std(axis=0)
+        return len(out)

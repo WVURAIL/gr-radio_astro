@@ -22,40 +22,33 @@
 
 import numpy as np
 from ._spectrum_file import write_spectrum
-try:
-    import h5py
-except:
-    print ("Python package:")
-    print ("   h5py")
-    print ("Not found.  If needed, at the command line type:")
-    print ("pip install h5py")
-    print ("")
-    
 from gnuradio import gr
 
 
 class systemp_calibration(gr.sync_block):
     """
-    systemp_calibration - takes input from a spectrometer.
-        In:  Data stream of spectra
-        Several vectors are output:
-        out0: Latest Spectrum - either raw or denoised, with or without calibration, depending on user's choice.
-        out1: Gain - updated whenever "hot" or "cold" calibrations are done.
-        out2: System Temperature - updated whenever "hot" or "cold" calibrations are done.
+    Smooth and calibrate spectra with a hot and a cold reference.
+
+    Out 0 is the spectrum, out 1 the gain and out 2 the system temperature. The
+    gain and the system temperature are updated by each hot or cold spectrum.
+    The system temperature is one number, the median over the spectrum.
 
     The input signal is denoised using 2 methods:
-       1. Noise spikes are removed using a moving median method;
-       2. The spectrum is smoothed using a moving average weighted with a Gaussian function about each point.
-    
-    Once the system temperature is determined as a function of frequency, its final value is taken as the average of the system temperature over the spectrum.
-    
-    Parameters:
-    (1) vec_length - vector length in channels
-    (2) collect - controlled by a Chooser block, which needs 4 options with the variables: nocal (= raw spectrum), cal (= spectrum with calibrations), hot (= hot calibration), cold (= cold calibration)
-    (3) samp_rate - used to calculate frequency values for spectrum output; set in a Variable box.
-    (4) freq - center frequency used to calculate frequency values for spectrum output; set in a Variable box.
-    (5) prefix - used in the filename to describe the pathlength; set in a Variable box. 
-    (6) spectrumcapture_toggle - determines whether the spectrum is captured to a file written to the pathlength described by the prefix variable, and written with the filename = prefix + timenow + "_spectrum.csv".
+       1. Noise spikes are replaced by the median of the channels around them.
+       2. The spectrum is smoothed with a Gaussian window.
+
+    Args:
+        vec_length: number of channels in a spectrum
+        collect: "nocal" for smoothed spectra, "cal" for calibrated spectra in
+            kelvin, "hot" and "cold" to take the hot reference (300 K) and the
+            cold one (10 K), "nocal_nofilter" for the spectra as they come
+        samp_rate: sample rate, which is the width of the spectrum, in Hz
+        freq: center frequency in Hz
+        prefix: folder and start of the file name
+        spectrumcapture_toggle: "True" to save the next spectrum as a CSV file
+        clip_toggle: "True" to set the outer 10 percent on each side to zero in
+            the "nocal" and "cal" spectra
+        az, elev, location: text for the file name
     """
     def __init__(self, vec_length, collect, samp_rate, freq, prefix, spectrumcapture_toggle, clip_toggle, az, elev, location):
         gr.sync_block.__init__(self,
@@ -86,16 +79,20 @@ class systemp_calibration(gr.sync_block):
         self.tcold = 10
         self.frequencies = np.zeros(vec_length)
         self.frequencies = np.arange(freq - samp_rate/2, freq + samp_rate/2, samp_rate/vec_length)[:vec_length]
-        self.data_array = np.zeros((vec_length,2))
         self.a = np.zeros(self.vec_length)
         self.x = np.zeros(vec_length)
 
-        self.Nclip_lo = 410
-        self.Nclip_hi = 410
+        self.Nclip_lo = self.Nclip_hi = round(0.1*self.vec_length)
         self.spectrum_mask_full = np.ones(vec_length)
         self.spectrum_mask_clipped = np.ones(vec_length)
         self.spectrum_mask_clipped[:self.Nclip_lo] = 0
         self.spectrum_mask_clipped[vec_length - self.Nclip_hi:] = 0
+
+        # The channels that give the threshold for noise spikes: 1420.2 MHz to 1420.8 MHz, where the HI
+        # peaks might appear, or the middle of the spectrum if it does not reach them.
+        self.threshold_channels = (self.frequencies >= 1420.2e6) & (self.frequencies <= 1420.8e6)
+        if not self.threshold_channels.any():
+            self.threshold_channels = self.spectrum_mask_clipped == 1
 
         # To do a gaussian smoothing to the data, assign values to the gaussian kernal.
         # Note: The parameter k defines the size of the window used in smoothing; "fwhm" defines the width of the gaussian fit.
@@ -225,11 +222,9 @@ class systemp_calibration(gr.sync_block):
         out2[:] = self.tsys
 
         if self.spectrumcapture_toggle:
-            self.data_array[:, 0] = np.round(self.frequencies / 1e6, decimals=4)
-            self.data_array[:, 1] = np.round(self.spectrum, decimals=4)
-            self.textfilename = write_spectrum(
-                self.prefix, self.location, self.az, self.elev, self.data_array)
             self.spectrumcapture_toggle = False
+            self.textfilename = write_spectrum(
+                self.prefix, self.location, self.az, self.elev, self.frequencies, self.spectrum)
 
     #Check if collect Chooser block or spectrumcapture_toggle are changed:
 
@@ -237,7 +232,8 @@ class systemp_calibration(gr.sync_block):
         self.collect = collect
 
     def set_spectrumcapture_toggle(self, spectrumcapture_toggle):
-        if self.spectrumcapture_toggle == False:
+        # A push button sends "True" when it is pressed and "False" when it is released.
+        if spectrumcapture_toggle in (True, "True"):
             self.spectrumcapture_toggle = True
 
     def set_clip_toggle(self, clip_toggle):
@@ -258,9 +254,9 @@ class systemp_calibration(gr.sync_block):
         # Copy the input data into a simpler array:
         # self.a[:] = self.in0[0,:].copy()
 
-        # Set threshold to 120% of the spectrum average for data in spectrum between 1420.2 MHz and 1420.8 MHz where the HI peaks might appear.
+        # Set threshold to 120% of the spectrum average in the threshold channels.
         # Test for data points exceeding the threshhold:   
-        self.threshold = 1.2*np.mean(self.a[2541:2786])
+        self.threshold = 1.2*np.mean(self.a[self.threshold_channels])
 
             # abovethresh_index = array of indices of data that spike above the threshold
             # Find data points above threshold
@@ -292,9 +288,9 @@ class systemp_calibration(gr.sync_block):
     # 1. Smoothing of spectral data. This window covers a narrower range to minimize and artificial shifting of peaks.
     def gauss_smoothing_spec(self):
         # Smooth filtered_spike data array with gaussian average, using the coefficients defined for spectrum data.
-        self.filtered_out0 = np.convolve(self.filtered_spike,self.gauss_window_spec, mode='same')
+        self.filtered_out0 = np.convolve(self.filtered_spike,self.gauss_window_spec)[self.k_spec:][:self.vec_length]
 
     #2. Smoothing of hot and cold calibration spectra. This window covers a broader range, where we are assuming the hot
     #   and cold spectra are smooth without peaks.
     def gauss_smoothing_cal(self):
-        self.filtered_out0 = np.convolve(self.filtered_spike,self.gauss_window_cal, mode='same')
+        self.filtered_out0 = np.convolve(self.filtered_spike,self.gauss_window_cal)[self.k_cal:][:self.vec_length]
