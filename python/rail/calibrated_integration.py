@@ -120,6 +120,7 @@ class calibrated_integration(gr.sync_block):
         self.lock = threading.RLock()    # for one_at_a_time
         self.nintegrate = 0
         self.nskip = 0                   # spectra to leave out after a change
+        self.gains = None                # gains of the spectra in the average, for check_gains()
         self.noteName = radioastronomy.find_notes(noteName)
         self.lastfile = ""
         self.obstype = obstype
@@ -229,6 +230,19 @@ class calibrated_integration(gr.sync_block):
         spectrum.telaz = now.telaz
         spectrum.telel = now.telel
         spectrum.nmedian = now.nmedian
+
+    def check_gains(self):
+        """
+        Start a new average if a gain changed. Only the notes file has the gains of the receiver
+        """
+        notes = radioastronomy.Spectrum()
+        notes.read_spec_ast(self.noteName)
+        gains = [float(gain) for gain in notes.gains]
+        changed = gains != self.gains
+        if changed:
+            self.gains = gains
+            self.nskip = NSKIP
+        return changed
 
     def update_len(self, spectrum):
         """
@@ -386,6 +400,7 @@ class calibrated_integration(gr.sync_block):
         Update the recording integration type, one of WAIT, RECORD or Save
         """
         self.inttype = int(inttype)
+        self.check_gains()
         print("Integration Type : %s" % (radioastronomy.intlabels[self.inttype]))
         
     @one_at_a_time
@@ -610,6 +625,8 @@ class calibrated_integration(gr.sync_block):
                 # if saving files, must reload any configuration changes updated by the sinks
                 dosave = (self.inttype == radioastronomy.INTSAVE) and \
                     (self.nintegrate > 1) and (self.nintegrate % 20 == 1)
+                if dosave and self.check_gains():
+                    dosave = False                 # this average has spectra of both gains
                 if dosave:
                     if self.obstype == radioastronomy.OBSHOT:
                         self.read_notes(self.hot)    # read the parameters 

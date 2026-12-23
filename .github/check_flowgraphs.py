@@ -100,6 +100,18 @@ def blocks_in(path):
                                             if block["states"]["state"] not in (False, "disabled")}
 
 
+def check_imports(source):
+    """Raise ValueError if a program imports two modules under one name: it stops at the start on some versions."""
+    imported = {}
+    for node in ast.parse(source).body:
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            for name in node.names:
+                module = name.name if isinstance(node, ast.Import) else f"{node.module}.{name.name}"
+                other = imported.setdefault(name.asname or name.name, module)
+                if other != module:
+                    raise ValueError(f"it imports {other} and {module} under the same name")
+
+
 def check(platform, path, folder):
     """Generate one flowgraph in the folder. Raise ValueError with the reason if something is wrong."""
     from gnuradio.grc.core import Messages
@@ -118,6 +130,7 @@ def check(platform, path, folder):
     program = Path(getattr(program, "file_path", program))    # GNU Radio 3.10.12 returns the generator
     source = program.read_text()
     compile(source, program.name, "exec")
+    check_imports(source)
     saved = path.with_suffix(".py")
     if saved.exists():
         if options["id"] != path.stem:
