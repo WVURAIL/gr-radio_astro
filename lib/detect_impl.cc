@@ -19,6 +19,7 @@
  */
 
 /* HISTORY 
+ * 26Dec22 DJG put the tags of an event on that event, not on the next one
  * 21Dec27 GIL complete conversion of inputs from MHz to Hz.
  * 21Dec21 GIL patch C++ errors
  * 21Dec10 GIL separate mjd and UTC calculations
@@ -453,12 +454,12 @@ namespace gr {
 		  imax2 = inext2;
 		  peak = sqrt(circular2[inext2]);
 		  add_item_tag(0, // Port number
-			       nitems_written(0) + 1, // Offset
+			       nitems_written(0), // Offset
 			       pmt::mp("PEAK"), // Key
 			       pmt::from_double(peak) // Value
 			       );
 		  add_item_tag(0, // Port number
-			       nitems_written(0) + 1, // Offset
+			       nitems_written(0), // Offset
 			       pmt::mp("RMS"), // Key
 			       pmt::from_double(rms) // Value
 			       );
@@ -485,32 +486,32 @@ namespace gr {
 		  /* if utc is present the receive side code should
 		     take integer MJD and add fraction of a day utc. */
 		  add_item_tag(0, // Port number
-			       nitems_written(0) + 1, // Offset
+			       nitems_written(0), // Offset
 			       pmt::mp("MJD"), // Key
 			       pmt::from_double(mjd) // Value
 			       );
 		  add_item_tag(0, // Port number
-			       nitems_written(0) + 1, // Offset
+			       nitems_written(0), // Offset
 			       pmt::mp("UTC"), // Key
 			       pmt::from_double(utc) // Value
 			       );
 		  add_item_tag(0, // Port number
-			       nitems_written(0) + 1, // Offset
+			       nitems_written(0), // Offset
 			       pmt::mp("EVECTOR"), // Key
 			       pmt::from_uint64(vcount) // Value
 			       );
 		  add_item_tag(0, // Port number
-			       nitems_written(0) + 1, // Offset
+			       nitems_written(0), // Offset
 			       pmt::mp("EOFFSET"), // Key
 			       pmt::from_long(inext2) // Value
 			       );
 		  add_item_tag(0, // Port number
-			       nitems_written(0) + 1, // Offset
+			       nitems_written(0), // Offset
 			       pmt::mp("VOFFSET"), // Key
 			       pmt::from_long(inext0) // Value
 			       );
 		  add_item_tag(0, // Port number
-			       nitems_written(0) + 1, // Offset
+			       nitems_written(0), // Offset
 			       pmt::mp("ENV"), // Key
 			       pmt::from_long(ninputs) // Value
 			       );
@@ -578,27 +579,27 @@ namespace gr {
 	    utc -= dt0;
 	    // printf("Mjd: %16.6d\n", dmjd);
 	    add_item_tag(0, // Port number
-		       nitems_written(0) + 1, // Offset
+		       nitems_written(0), // Offset
 		       pmt::mp("VMJD"), // Key
 		       pmt::from_double(mjd) // Value
 		       );
 	    add_item_tag(0, // Port number
-		       nitems_written(0) + 1, // Offset
+		       nitems_written(0), // Offset
 		       pmt::mp("VUTC"), // Key
 		       pmt::from_double(utc) // Value
 		       );
 	    add_item_tag(0, // Port number
-		       nitems_written(0) + 1, // Offset
+		       nitems_written(0), // Offset
 		       pmt::mp("VCOUNT"), // Key
 		       pmt::from_uint64(vcount) // Value
 		       );
 	    add_item_tag(0, // Port number
-		       nitems_written(0) + 1, // Offset
+		       nitems_written(0), // Offset
 		       pmt::mp("NV"), // Key
 		       pmt::from_uint64(ninputs) // Value
 		       );
 	    add_item_tag(0, // Port number
-		       nitems_written(0) + 1, // Offset
+		       nitems_written(0), // Offset
 		       pmt::mp("VOFFSET"), // Key
 		       pmt::from_long(inext0) // Value
 		       );
