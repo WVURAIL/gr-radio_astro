@@ -131,5 +131,26 @@ class qa_systemp_calibration(gr_unittest.TestCase):
             np.testing.assert_array_equal(np.flatnonzero(spectrum), np.arange(edge, length - edge))
 
 
+    def test_calibration_goes_on_if_a_file_cannot_be_written(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory, "folder")
+            folder.write_text("a file, so nothing can be saved in it")
+            block = self.calibration(str(folder / "capture_"), length=4)
+            block.set_spectrumcapture_toggle("True")
+            self.run_calibration(block, np.ones((2, 4), np.float32))
+            folder.unlink()
+            block.set_spectrumcapture_toggle("True")    # the next press tries again
+            self.run_calibration(block, np.ones((1, 4), np.float32))
+            self.assertEqual(len(list(folder.glob("*.csv"))), 1)
+
+    def test_new_frequency_and_sample_rate(self):
+        for block in (self.calibration(freq=1000e6), self.calibration(freq=1420.4e6)):
+            block.set_freq(1419e6)
+            block.set_samp_rate(5e6)
+            new = systemp_calibration(4096, "hot", 5e6, 1419e6, "", False, "False", "180", "40", "test")
+            np.testing.assert_array_equal(block.frequencies, new.frequencies)
+            np.testing.assert_array_equal(block.threshold_channels, new.threshold_channels)
+
+
 if __name__ == '__main__':
     gr_unittest.run(qa_systemp_calibration)

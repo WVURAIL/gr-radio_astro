@@ -9,6 +9,7 @@
 import os
 from pathlib import Path
 import tempfile
+from unittest.mock import patch
 
 import numpy as np
 from gnuradio import blocks, gr, gr_unittest
@@ -65,6 +66,14 @@ class qa_triggered_save_csv(gr_unittest.TestCase):
         first, second = self.recordings()
         np.testing.assert_array_equal(first, self.vectors(*range(30, 50)))
         np.testing.assert_array_equal(second, self.vectors(*range(70, 90)))
+
+
+    def test_flowgraph_goes_on_if_a_file_cannot_be_written(self):
+        block = triggered_save_csv(1, 2, "test")
+        with patch.object(np, "savetxt", side_effect=OSError(28, "No space left on device")):
+            self.assertEqual(block.work([np.array([1], np.int32), self.vectors(1)], []), 1)
+        self.assertEqual(block.work([np.array([1], np.int32), self.vectors(2)], []), 1)
+        np.testing.assert_array_equal(np.loadtxt(block.textfilename, dtype=complex), self.vectors(2)[0])
 
 
 if __name__ == '__main__':

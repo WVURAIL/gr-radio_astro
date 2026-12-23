@@ -52,7 +52,7 @@ class hdf5_sink(gr.sync_block):
         freq_step: width of a channel in Hz
         notes: anything worth knowing about the observation
     """
-    def __init__(self, intype, n_inputs, vec_length, save_toggle, fname='default.h5', pointing = "AZ,EL", freq_start=1419.0, freq_step=0.002, notes = 'default' ):
+    def __init__(self, intype, n_inputs, vec_length, save_toggle, fname='default.h5', pointing = "AZ,EL", freq_start=1419.0e6, freq_step=2.0e3, notes = 'default' ):
         if h5py is None:
             raise ImportError("hdf5_sink needs h5py. On Ubuntu: sudo apt install python3-h5py")
         if intype == complex:
@@ -67,7 +67,9 @@ class hdf5_sink(gr.sync_block):
             name="hdf5_sink",
             in_sig=n_inputs*[(datatype, vec_length)],
             out_sig=None)
-        self.h5 = h5py.File(os.path.expanduser(fname), 'w')
+        path = os.path.expanduser(fname)
+        os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+        self.h5 = h5py.File(path, 'w')
         self.h5.attrs["file_name"] = fname
         self.h5.attrs["notes"] = notes
         self.h5.attrs["start_time"] = time.time()
@@ -88,13 +90,18 @@ class hdf5_sink(gr.sync_block):
         count = len(input_items[0])
         if self.save_toggle == "True" and count:
             rows = np.stack([stream.reshape(count, self.vec_size) for stream in input_items], axis=1)
-            first, self.n = self.n, self.n + count*self.n_inputs
-            for dataset in (self.timeDataset, self.inputDataset, self.spectrumDataset):
-                dataset.resize(self.n, axis=0)
-            self.timeDataset[first:] = time.time()
-            self.inputDataset[first:, 0] = np.tile(np.arange(self.n_inputs), count)
-            self.spectrumDataset[first:] = rows.reshape(-1, self.vec_size)
-            self.h5.flush()     # keeps the recording if the program or the computer stops
+            first, last = self.n, self.n + count*self.n_inputs
+            try:
+                for dataset in (self.timeDataset, self.inputDataset, self.spectrumDataset):
+                    dataset.resize(last, axis=0)
+                self.timeDataset[first:] = time.time()
+                self.inputDataset[first:, 0] = np.tile(np.arange(self.n_inputs), count)
+                self.spectrumDataset[first:] = rows.reshape(-1, self.vec_size)
+                self.h5.flush()     # keeps the recording if the program or the computer stops
+                self.n = last
+            except (OSError, RuntimeError) as problem:
+                # such as a full disk; the flowgraph goes on, and the next vectors use these rows
+                print("Vectors not saved:", problem)
         return count
 
     def set_save_toggle(self, save_toggle):

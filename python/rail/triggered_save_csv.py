@@ -55,7 +55,10 @@ class triggered_save_csv(gr.sync_block):
         return len(input_items[0])
 
     def _save(self):
-        with create_file("", f"_{self.notes}_timestream.csv") as stream:
-            np.savetxt(stream, self.output_array.flatten(), delimiter=',')
-        self.textfilename = stream.name
-        print("Saved", self.textfilename)
+        try:
+            with create_file("", f"_{self.notes}_timestream.csv") as stream:
+                np.savetxt(stream, self.output_array.flatten(), delimiter=',')
+            self.textfilename = stream.name
+            print("Saved", self.textfilename)
+        except OSError as problem:      # such as a full disk; the flowgraph goes on
+            print("Samples not saved:", problem)
