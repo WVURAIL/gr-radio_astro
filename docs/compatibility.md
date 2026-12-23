@@ -52,10 +52,10 @@ Manual capture saves the first processed spectrum after a request, once per requ
 CSV timestamps include microseconds, and files are created exclusively so an earlier capture is never overwritten.
 Repeated timestamps advance by a microsecond until the filename is available.
 Tests compare batched calibration with individual calls and run a finite GNU Radio recording flowgraph.
-See the [calibration and CSV regression tests](../tests/blocks/test_spectrum_batches.py).
+See the [calibration and CSV regression tests](../python/dspira/qa_spectrum_batches.py).
 
-The [integration tests](../tests/blocks/qa_integration.py) check that each complete
-group of spectra produces its own mean. The [correlation tests](../tests/blocks/qa_correlate.py)
+The [integration tests](../python/dspira/qa_integration.py) check that each complete
+group of spectra produces its own mean. The [correlation tests](../python/dspira/qa_correlate.py)
 check that each time step uses its own input vectors and that the GNU Radio Companion
 definition constructs the block with matching port sizes.
 
