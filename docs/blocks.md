@@ -2,37 +2,39 @@
 
 GNU Radio Companion lists these blocks under **RAIL**. Double-click a block and open its documentation tab for its settings.
 
-| Block | What it does |
-| --- | --- |
-| **Averaging** | |
-| `integration` | Averages each group of spectra into one |
-| `vector_moving_average` | Average of the latest spectra. It can be reset |
-| `vmedian` | Median of 3 or 4 spectra. With more, it drops the highest and lowest value and averages the rest. Written in C++ |
-| `running_norm_std` | Standard deviation of each channel over the latest spectra |
-| **Calibration** | |
-| `systemp_calibration` | Calibrates spectra to kelvins from a hot load and the cold sky, and can save a spectrum |
-| `calibrated_integration` | Averages spectra, keeps hot, cold and reference spectra, and calibrates to kelvins |
-| **Detection** | |
-| `detect` | Finds samples that stand out from the noise and outputs the samples around each one. Written in C++ |
-| `comparator` | Gives 1 while a signal is above a level, and 0 otherwise |
-| `dedispersion` | Lines up the channels of a dispersed pulse and adds them. Written in C++ |
-| **Math** | |
-| `correlate` | Multiplies each pair of inputs, for an interferometer |
-| `power_spectrum` | Power spectrum of each vector of samples |
-| **Recording** | |
-| `ascii_sink` | Saves averaged spectra as text files, with the observer, telescope and pointing |
-| `event_sink` | Saves the events of `detect` as text files |
-| `event_log` | Writes a log of the events |
-| `csv_filesink` | Saves spectra as CSV files |
-| `hdf5_sink` | Records spectra in one HDF5 file |
-| `triggered_save_csv` | Saves a stretch of samples as a CSV file when its trigger input is 1 |
-| `chart_recorder` | Keeps the latest values of a signal for a strip chart, and can save them |
-| `png_print_spectrum` | Saves a plot of a spectrum as a PNG file |
+| Block | Name in Python | What it does |
+| --- | --- | --- |
+| **Averaging** | | |
+| Integration | `integration` | Averages each group of spectra into one |
+| Vector Moving Average | `vector_moving_average` | Average of the latest spectra. It can be reset |
+| Vector Median | `vmedian` | Median of 3 or 4 spectra. With more, it drops the highest and lowest value and averages the rest. Written in C++ |
+| Running Standard Deviation | `running_norm_std` | Standard deviation of each channel over the latest spectra |
+| **Calibration** | | |
+| System Temperature Calibration | `systemp_calibration` | Calibrates spectra to kelvins from a hot load and the cold sky, and can save a spectrum |
+| Calibrated Integration | `calibrated_integration` | Averages spectra, keeps hot, cold and reference spectra, and calibrates to kelvins. A new frequency, bandwidth or pointing starts a new average |
+| **Detection** | | |
+| Event Detect | `detect` | Finds samples that stand out from the noise and outputs the samples around each one. Written in C++ |
+| Comparator | `comparator` | Gives 1 while a signal is above a level, and 0 otherwise |
+| Dedispersion | `dedispersion` | Lines up the channels of a dispersed pulse and adds them. Written in C++ |
+| **Math** | | |
+| Correlate | `correlate` | Multiplies each pair of inputs, for an interferometer |
+| Power Spectrum | `power_spectrum` | Power spectrum of each vector of samples |
+| **Recording** | | |
+| ASCII Spectrum Sink | `ascii_sink` | Saves averaged spectra as text files, with the observer, telescope and pointing |
+| Event Sink | `event_sink` | Saves the events of `detect` as text files |
+| Event Log | `event_log` | Writes a log of the events |
+| CSV File Sink | `csv_filesink` | Saves spectra as CSV files |
+| HDF5 Sink | `hdf5_sink` | Records spectra in one HDF5 file. Each start replaces an earlier file with the same name |
+| Triggered Save CSV | `triggered_save_csv` | Saves a stretch of samples as a CSV file when its trigger input is 1 |
+| Chart Recorder | `chart_recorder` | Keeps the latest values of a signal for a strip chart, and can save them |
+| PNG Print Spectrum | `png_print_spectrum` | Saves a plot of a spectrum as a PNG file |
 
-`detect` sends each event on in an output vector of its own. After an event it waits for one vector length before it looks for the next.
-If a receiver starts with zeros, `detect` takes their duration as the receiver's delay and subtracts it from all event times.
+**Event Detect** sends each event on in an output vector of its own. After an event it waits for one vector length before it looks for the next.
+If a receiver starts with zeros, it takes their duration as the receiver's delay and subtracts it from all event times.
 
-`correlate` puts the products of all pairs of inputs in one long output vector. For three inputs the order is (0,0), (0,1), (0,2), (1,1), (1,2), (2,2). Each product is the first input times the complex conjugate of the second.
+**Correlate** puts the products of all pairs of inputs in one long output vector. For three inputs the order is (0,0), (0,1), (0,2), (1,1), (1,2), (2,2). Each product is the first input times the complex conjugate of the second.
+
+**CSV File Sink** and **HDF5 Sink** record only while their Save setting is True, and new ones start with False.
 
 The helper modules `radioastronomy`, `angles`, `mjd` and `filters` are installed with the blocks. They read and write Glen Langston's files.
 
