@@ -1,0 +1,54 @@
+id: radio_astro_csv_filesink
+label: csv_filesink (old name)
+category: '[RAIL]/Deprecated'
+flags: [ python, deprecated ]
+
+templates:
+  imports: from gnuradio import rail
+  make: rail.csv_filesink( ${vec_length}, ${samp_rate}, ${freq}, ${prefix}, ${save_toggle}, ${integration_select}, ${short_long_time_scale}, ${az}, ${elev}, ${location})
+  callbacks:
+    - set_save_toggle(${save_toggle})
+    - set_integration_select(${integration_select})
+    - set_az(${az})
+    - set_elev(${elev})
+    - set_location(${location})
+
+parameters:
+- id: vec_length
+  label: vec_length
+  dtype: int
+- id: samp_rate
+  label: samp_rate
+  dtype: float
+- id: freq
+  label: freq
+  dtype: float
+- id: prefix
+  label: prefix
+  dtype: string
+- id: save_toggle
+  label: save_toggle
+  dtype: string
+- id: integration_select
+  label: integration_select
+  dtype: int
+- id: short_long_time_scale
+  label: short_long_time_scale
+  dtype: int
+- id: az
+  label: az
+  dtype: string
+- id: elev
+  label: elev
+  dtype: string
+- id: location
+  label: location
+  dtype: string
+
+inputs:
+- label: in
+  domain: stream
+  dtype: float
+  vlen: ${vec_length}
+
+file_format: 1

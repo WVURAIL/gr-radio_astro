@@ -1,0 +1,32 @@
+id: radio_astro_correlate
+label: correlate (old name)
+category: '[RAIL]/Deprecated'
+flags: [ python, deprecated ]
+
+templates:
+  imports: from gnuradio import rail
+  make: rail.correlate(${n_inputs}, ${vec_length})
+
+parameters:
+- id: n_inputs
+  label: n_inputs
+  default: '2'
+  dtype: int
+- id: vec_length
+  label: vec_length
+  dtype: int
+
+inputs:
+- label: in
+  domain: stream
+  dtype: complex
+  vlen: ${vec_length}
+  multiplicity: ${n_inputs}
+
+outputs:
+- label: out
+  domain: stream
+  dtype: complex
+  vlen: ${vec_length * (n_inputs + 1) * n_inputs // 2}
+
+file_format: 1

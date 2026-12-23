@@ -14,7 +14,7 @@
 /* BINDTOOL_GEN_AUTOMATIC(0)                                                       */
 /* BINDTOOL_USE_PYGCCXML(0)                                                        */
 /* BINDTOOL_HEADER_FILE(detect.h)                                        */
-/* BINDTOOL_HEADER_FILE_HASH(c89588e5e9c841fff8ab893bb3369c15)
+/* BINDTOOL_HEADER_FILE_HASH(68afdb3dc74724455424a41f9025fb9f)                     */
 /***********************************************************************************/
 
 #include <pybind11/complex.h>
@@ -23,14 +23,14 @@
 
 namespace py = pybind11;
 
-#include <gnuradio/radio_astro/detect.h>
+#include <gnuradio/rail/detect.h>
 // pydoc.h is automatically generated in the build directory
 #include <detect_pydoc.h>
 
 void bind_detect(py::module& m)
 {
 
-    using detect    = gr::radio_astro::detect;
+    using detect    = gr::rail::detect;
 
     py::class_<detect, gr::block, gr::basic_block,
         std::shared_ptr<detect>>(m, "detect", D(detect))

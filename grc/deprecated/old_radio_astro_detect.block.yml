@@ -1,0 +1,47 @@
+id: radio_astro_detect
+label: detect (old name)
+category: '[RAIL]/Deprecated'
+flags: [ python, deprecated ]
+
+templates:
+  imports: from gnuradio import rail
+  make: rail.detect(${vec_length}, ${dms}, ${f_obs}, ${bw}, ${t_int}, ${mode})
+  callbacks:
+    - set_dms(${dms})
+    - set_vlen(${vec_length})
+    - set_bw(${bw})
+    - set_freq(${f_obs})
+    - set_mode(${mode})
+parameters:
+- id: vec_length
+  label: vec_length
+  dtype: int
+- id: dms
+  label: N Sigma
+  dtype: float
+- id: f_obs
+  label: f_obs (Hz)
+  dtype: float
+- id: bw
+  label: bw (Hz)
+  dtype: float
+- id: t_int
+  label: t_int
+  dtype: float
+- id: mode
+  label: Mode
+  dtype: int
+
+inputs:
+- label: in
+  domain: stream
+  dtype: complex
+  vlen: ${vec_length}
+
+outputs:
+- label: out
+  domain: stream
+  dtype: complex
+  vlen: ${vec_length}
+
+file_format: 1

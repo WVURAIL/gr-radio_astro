@@ -23,13 +23,13 @@
 import numpy as np
 from gnuradio import gr
 
-class powerSpectrum(gr.sync_block):
+class power_spectrum(gr.sync_block):
     """
-    First try at a new block.  Computes powerSpectrum of a timestream vector
+    First try at a new block.  Computes power_spectrum of a timestream vector
     """
     def __init__(self, vec_length):
         gr.sync_block.__init__(self,
-            name="powerSpectrum",
+            name="power_spectrum",
             in_sig=[(np.complex64, vec_length)],
             out_sig=[(np.complex64, vec_length)])
 

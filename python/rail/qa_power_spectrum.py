@@ -21,7 +21,7 @@
 
 from gnuradio import gr, gr_unittest
 # from gnuradio import blocks
-from powerSpectrum import powerSpectrum
+from gnuradio.rail import power_spectrum
 
 class qa_powerSpectrum(gr_unittest.TestCase):
 

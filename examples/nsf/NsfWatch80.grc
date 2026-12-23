@@ -993,8 +993,8 @@ blocks:
     coordinate: [320, 584]
     rotation: 0
     state: enabled
-- name: radio_astro_detect_0
-  id: radio_astro_detect
+- name: rail_detect_0
+  id: rail_detect
   parameters:
     affinity: ''
     alias: ''
@@ -1014,8 +1014,8 @@ blocks:
     coordinate: [880, 76]
     rotation: 0
     state: enabled
-- name: radio_astro_ra_ascii_sink_0
-  id: radio_astro_ra_ascii_sink
+- name: rail_ascii_sink_0
+  id: rail_ascii_sink
   parameters:
     affinity: ''
     alias: ''
@@ -1036,7 +1036,7 @@ blocks:
     obstype: '0'
     record: Record
     setup: ObsName+".not"
-    site: telescope_save
+    site: Telescope
     vlen: fftsize
   states:
     bus_sink: false
@@ -1045,12 +1045,12 @@ blocks:
     coordinate: [48, 316]
     rotation: 0
     state: enabled
-- name: radio_astro_ra_event_log_0
-  id: radio_astro_ra_event_log
+- name: rail_event_log_0
+  id: rail_event_log
   parameters:
     affinity: ''
     alias: ''
-    bandwidth: '1.0'
+    bandwidth: Bandwidth
     comment: ''
     logname: ''
     note: Event Detection
@@ -1062,8 +1062,8 @@ blocks:
     coordinate: [1072, 288]
     rotation: 0
     state: enabled
-- name: radio_astro_ra_event_sink_0
-  id: radio_astro_ra_event_sink
+- name: rail_event_sink_0
+  id: rail_event_sink
   parameters:
     affinity: ''
     alias: ''
@@ -1075,7 +1075,7 @@ blocks:
     frequency: Frequency
     gain1: float(IF_attn)
     note: Event Detection
-    observer: Observer
+    observer: observer
     record: EventMode
     setup: ObsName+"Event.not"
     telescope: Telescope
@@ -1087,8 +1087,8 @@ blocks:
     coordinate: [1072, 28]
     rotation: 0
     state: enabled
-- name: radio_astro_vmedian_0
-  id: radio_astro_vmedian
+- name: rail_vmedian_0
+  id: rail_vmedian
   parameters:
     affinity: ''
     alias: ''
@@ -1104,8 +1104,8 @@ blocks:
     coordinate: [686, 317]
     rotation: 0
     state: enabled
-- name: radio_astro_vmedian_0_0
-  id: radio_astro_vmedian
+- name: rail_vmedian_0_0
+  id: rail_vmedian
   parameters:
     affinity: ''
     alias: ''
@@ -1121,8 +1121,8 @@ blocks:
     coordinate: [501, 317]
     rotation: 0
     state: enabled
-- name: radio_astro_vmedian_0_0_0
-  id: radio_astro_vmedian
+- name: rail_vmedian_0_0_0
+  id: rail_vmedian
   parameters:
     affinity: ''
     alias: ''
@@ -1138,8 +1138,8 @@ blocks:
     coordinate: [317, 317]
     rotation: 0
     state: enabled
-- name: radio_astro_vmedian_0_0_1
-  id: radio_astro_vmedian
+- name: rail_vmedian_0_0_1
+  id: rail_vmedian
   parameters:
     affinity: ''
     alias: ''
@@ -1155,8 +1155,8 @@ blocks:
     coordinate: [501, 245]
     rotation: 180
     state: enabled
-- name: radio_astro_vmedian_0_0_1_0
-  id: radio_astro_vmedian
+- name: rail_vmedian_0_0_1_0
+  id: rail_vmedian
   parameters:
     affinity: ''
     alias: ''
@@ -1209,18 +1209,18 @@ blocks:
 connections:
 - [blocks_complex_to_float_0, '0', qtgui_histogram_sink_x_0, '0']
 - [blocks_complex_to_float_0, '1', qtgui_histogram_sink_x_0, '1']
-- [blocks_complex_to_mag_squared_0, '0', radio_astro_vmedian_0_0_1, '0']
+- [blocks_complex_to_mag_squared_0, '0', rail_vmedian_0_0_1, '0']
 - [blocks_stream_to_vector_0_0, '0', fft_vxx_0, '0']
-- [blocks_stream_to_vector_0_0, '0', radio_astro_detect_0, '0']
+- [blocks_stream_to_vector_0_0, '0', rail_detect_0, '0']
 - [fft_vxx_0, '0', blocks_complex_to_mag_squared_0, '0']
-- [radio_astro_detect_0, '0', radio_astro_ra_event_log_0, '0']
-- [radio_astro_detect_0, '0', radio_astro_ra_event_sink_0, '0']
-- [radio_astro_ra_ascii_sink_0, '0', qtgui_number_sink_0, '0']
-- [radio_astro_vmedian_0, '0', radio_astro_ra_ascii_sink_0, '0']
-- [radio_astro_vmedian_0_0, '0', radio_astro_vmedian_0, '0']
-- [radio_astro_vmedian_0_0_0, '0', radio_astro_vmedian_0_0, '0']
-- [radio_astro_vmedian_0_0_1, '0', radio_astro_vmedian_0_0_1_0, '0']
-- [radio_astro_vmedian_0_0_1_0, '0', radio_astro_vmedian_0_0_0, '0']
+- [rail_detect_0, '0', rail_event_log_0, '0']
+- [rail_detect_0, '0', rail_event_sink_0, '0']
+- [rail_ascii_sink_0, '0', qtgui_number_sink_0, '0']
+- [rail_vmedian_0, '0', rail_ascii_sink_0, '0']
+- [rail_vmedian_0_0, '0', rail_vmedian_0, '0']
+- [rail_vmedian_0_0_0, '0', rail_vmedian_0_0, '0']
+- [rail_vmedian_0_0_1, '0', rail_vmedian_0_0_1_0, '0']
+- [rail_vmedian_0_0_1_0, '0', rail_vmedian_0_0_0, '0']
 - [sdrplay3_rsp1a_0, '0', blocks_complex_to_float_0, '0']
 - [sdrplay3_rsp1a_0, '0', blocks_stream_to_vector_0_0, '0']
 

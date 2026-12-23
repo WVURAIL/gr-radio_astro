@@ -1,0 +1,42 @@
+id: radio_astro_dedispersion
+label: dedispersion (old name)
+category: '[RAIL]/Deprecated'
+flags: [ python, deprecated ]
+
+templates:
+  imports: from gnuradio import rail
+  make: rail.dedispersion(${vec_length}, ${dms}, ${f_obs}, ${bw}, ${t_int}, ${nt})
+
+parameters:
+- id: vec_length
+  label: vec_length
+  dtype: int
+- id: dms
+  label: dms
+  dtype: float
+- id: f_obs
+  label: f_obs
+  dtype: float
+- id: bw
+  label: bw
+  dtype: float
+- id: t_int
+  label: t_int
+  dtype: float
+- id: nt
+  label: nt
+  dtype: int
+
+inputs:
+- label: in
+  domain: stream
+  dtype: float
+  vlen: ${vec_length * nt}
+
+outputs:
+- label: out
+  domain: stream
+  dtype: float
+  vlen: ${nt}
+
+file_format: 1

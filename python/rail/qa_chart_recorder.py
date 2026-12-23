@@ -21,7 +21,7 @@
 
 from gnuradio import gr, gr_unittest
 # from gnuradio import blocks
-from chart_recorder import chart_recorder
+from gnuradio.rail import chart_recorder
 
 class qa_chart_recorder(gr_unittest.TestCase):
 

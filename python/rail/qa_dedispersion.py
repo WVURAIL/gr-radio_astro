@@ -1,48 +1,54 @@
-#!/usr/bin/env python
-# -*- coding: utf-8 -*-
-#
-# Copyright 2020 DSPIRA.
-#
-# This is free software; you can redistribute it and/or modify
-# it under the terms of the GNU General Public License as published by
-# the Free Software Foundation; either version 3, or (at your option)
-# any later version.
-#
-# This software is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-# GNU General Public License for more details.
-#
-# You should have received a copy of the GNU General Public License
-# along with this software; see the file COPYING.  If not, write to
-# the Free Software Foundation, Inc., 51 Franklin Street,
-# Boston, MA 02110-1301, USA.
-#
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Checks of the dedispersion block. Each frame holds nt spectra of vec_length channels."""
+from pathlib import Path
+import unittest
 
-from gnuradio import gr, gr_unittest
-# from gnuradio import blocks
-try:
-  from gnuradio.radio_astro import dedispersion
-except ImportError:
-    import os
-    import sys
-    dirname, filename = os.path.split(os.path.abspath(__file__))
-    sys.path.append(os.path.join(dirname, "bindings"))
-    from gnuradio.radio_astro import dedispersion
+import numpy as np
+import yaml
+from gnuradio import blocks, gr, rail
 
-class qa_dedispersion(gr_unittest.TestCase):
-
-    def setUp(self):
-        self.tb = gr.top_block()
-
-    def tearDown(self):
-        self.tb = None
-
-    def test_001_t(self):
-        # set up fg
-        self.tb.run()
-        # check data
+ROOT = Path(__file__).resolve().parents[2]
+DISPERSION = 4148808.    # ms MHz^2 for DM 1
 
 
-if __name__ == '__main__':
-    gr_unittest.run(qa_dedispersion)
+def dedisperse(frames, dm, f_obs=1000., bw=200., t_int=1.):
+    """Send frames (frame, time, channel) through the block; return (frame, time)."""
+    _, nt, channels = frames.shape
+    flowgraph = gr.top_block()
+    sink = blocks.vector_sink_f(nt)
+    block = rail.dedispersion(channels, dm, f_obs, bw, t_int, nt)
+    flowgraph.connect(blocks.vector_source_f(frames.ravel().tolist(), False, nt * channels), block, sink)
+    flowgraph.run()
+    return np.array(sink.data()).reshape(-1, nt)
+
+
+class Dedispersion(unittest.TestCase):
+    def test_no_dispersion_sums_the_channels_of_each_frame(self):
+        frames = np.arange(48, dtype=np.float32).reshape(4, 3, 4)
+        np.testing.assert_allclose(dedisperse(frames, 0.), frames.sum(axis=2))
+
+    def test_known_shifts(self):
+        frames = np.array([[[0, 10], [0, 20], [0, 30]]], dtype=np.float32)
+        np.testing.assert_allclose(dedisperse(frames, 1.), [[30, 10, 20]])
+        np.testing.assert_allclose(dedisperse(frames, 8.), [[20, 30, 10]])
+
+    def test_dispersed_pulse_is_lined_up(self):
+        nt, channels, f_obs, bw, dm = 256, 64, 1400., 100., 30.
+        frequency = f_obs - bw / 2 + bw * np.arange(channels) / channels
+        delay = np.round(DISPERSION * dm * (1 / frequency[0] ** 2 - 1 / frequency ** 2)).astype(int)
+        frames = np.zeros((1, nt, channels), np.float32)
+        frames[0, (200 - delay) % nt, np.arange(channels)] = 1.
+        output = dedisperse(frames, dm, f_obs, bw)[0]
+        self.assertEqual((int(output.argmax()), output.max()), (200, channels))
+        self.assertLess(dedisperse(frames, 0., f_obs, bw).max(), channels / 2)
+
+    def test_companion_definition(self):
+        definition = yaml.safe_load((ROOT / "grc/rail_dedispersion.block.yml").read_text())
+        self.assertEqual(definition["id"], "rail_dedispersion")    # saved graphs use this name
+        self.assertEqual(definition["templates"]["imports"], "from gnuradio import rail")
+        self.assertEqual(definition["templates"]["make"],
+                         "rail.dedispersion(${vec_length}, ${dms}, ${f_obs}, ${bw}, ${t_int}, ${nt})")
+
+
+if __name__ == "__main__":
+    unittest.main()

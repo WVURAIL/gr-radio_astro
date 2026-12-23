@@ -1,0 +1,44 @@
+id: radio_astro_vector_moving_average
+label: vector_moving_average (old name)
+category: '[RAIL]/Deprecated'
+flags: [ python, deprecated ]
+
+templates:
+  imports: from gnuradio import rail
+  make: rail.vector_moving_average(${intype},${vec_length}, ${averaging_length}, ${reset_integration})
+  callbacks:
+    - set_reset_integration(${reset_integration})
+
+parameters:
+- id: intype
+  label: IO Type
+  dtype: enum
+  default: 'Complex'
+  options: ['complex', 'float', 'int']
+  option_labels: ['Complex', 'Float', 'Int']
+  option_attributes:
+    type: [complex, float, int]
+- id: vec_length
+  label: Vector Length
+  dtype: int
+- id: averaging_length
+  label: Number of averages
+  dtype: int
+
+- id: reset_integration
+  label: Reset Integration
+  dtype: int
+
+inputs:
+- label: in
+  domain: stream
+  dtype: ${intype}
+  vlen: ${vec_length}
+
+outputs:
+- label: out
+  domain: stream
+  dtype: ${intype}
+  vlen: ${vec_length}
+
+file_format: 1

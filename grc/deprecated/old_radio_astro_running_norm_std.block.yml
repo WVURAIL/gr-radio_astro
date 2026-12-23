@@ -1,0 +1,38 @@
+id: radio_astro_running_norm_std
+label: running_norm_std (old name)
+category: '[RAIL]/Deprecated'
+flags: [ python, deprecated ]
+
+templates:
+  imports: from gnuradio import rail
+  make: rail.running_norm_std(${intype},${vec_length}, ${running_length})
+
+parameters:
+- id: intype
+  label: IO Type
+  dtype: enum
+  default: 'Complex'
+  options: ['complex', 'float', 'int']
+  option_labels: ['Complex', 'Float', 'Int']
+  option_attributes:
+    type: [complex, float, int]
+- id: vec_length
+  label: Vector Length
+  dtype: int
+- id: running_length
+  label: Number of previous samples to use in running std
+  dtype: int
+
+inputs:
+- label: in
+  domain: stream
+  dtype: ${intype}
+  vlen: ${vec_length}
+
+outputs:
+- label: out
+  domain: stream
+  dtype: ${intype}
+  vlen: ${vec_length}
+
+file_format: 1

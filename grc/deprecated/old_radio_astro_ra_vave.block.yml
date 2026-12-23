@@ -1,0 +1,33 @@
+id: radio_astro_ra_vave
+label: ra_vave (old name)
+category: '[RAIL]/Deprecated'
+flags: [ python, deprecated ]
+
+templates:
+  imports: from gnuradio import rail
+  make: rail.integration(${vlen}, ${decimate})
+  callbacks:
+    - set_n_integrations(${decimate})
+parameters:
+- id: decimate
+  label: Vec Decimate
+  dtype: int
+  default: '4'
+- id: vlen
+  label: Vec Length
+  dtype: int
+  default: '1024'
+
+inputs:
+- label: in
+  domain: stream
+  dtype: float
+  vlen: ${vlen}
+  optional: 0
+outputs:
+- label: out
+  domain: stream
+  dtype: float
+  vlen: ${vlen}
+
+file_format: 1

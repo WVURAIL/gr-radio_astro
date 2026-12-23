@@ -1,0 +1,35 @@
+id: radio_astro_chart_recorder
+label: chart_recorder (old name)
+category: '[RAIL]/Deprecated'
+flags: [ python, deprecated ]
+
+templates:
+  imports: from gnuradio import rail
+  make: rail.chart_recorder(${scan_length}, ${chart_run}, ${save_to_file}, ${prefix}, ${integration_time})
+  callbacks:
+    - save_file(${save_to_file})
+    - start_run(${chart_run})
+parameters:
+- id: scan_length
+  label: scan_length
+  dtype: float
+- id: chart_run
+  label: chart_run
+  dtype: int
+- id: save_to_file
+  label: save_to_file
+  dtype: int
+- id: integration_time
+  label: integration_time
+  dtype: float
+
+inputs:
+- label: in
+  dtype: float
+
+outputs:
+- label: out
+  dtype: float
+  vlen: ${scan_length}
+
+file_format: 1

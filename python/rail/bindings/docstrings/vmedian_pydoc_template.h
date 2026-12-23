@@ -7,7 +7,7 @@
  *
  */
 #include "pydoc_macros.h"
-#define D(...) DOC(gr,radio_astro, __VA_ARGS__ )
+#define D(...) DOC(gr,rail, __VA_ARGS__ )
 /*
   This file contains placeholders for docstrings for the Python bindings.
   Do not edit! These were automatically extracted during the binding process
@@ -16,18 +16,18 @@
 
 
  
- static const char *__doc_gr_radio_astro_vmedian = R"doc()doc";
+ static const char *__doc_gr_rail_vmedian = R"doc()doc";
 
 
- static const char *__doc_gr_radio_astro_vmedian_vmedian = R"doc()doc";
+ static const char *__doc_gr_rail_vmedian_vmedian = R"doc()doc";
 
 
- static const char *__doc_gr_radio_astro_vmedian_make = R"doc()doc";
-
-  
- static const char *__doc_gr_radio_astro_vmedian_set_vlen = R"doc()doc";
+ static const char *__doc_gr_rail_vmedian_make = R"doc()doc";
 
   
- static const char *__doc_gr_radio_astro_vmedian_set_mode = R"doc()doc";
+ static const char *__doc_gr_rail_vmedian_set_vlen = R"doc()doc";
+
+  
+ static const char *__doc_gr_rail_vmedian_set_mode = R"doc()doc";
 
   

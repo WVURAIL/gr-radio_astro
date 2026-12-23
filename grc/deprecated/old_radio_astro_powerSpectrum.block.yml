@@ -1,0 +1,25 @@
+id: radio_astro_powerSpectrum
+label: powerSpectrum (old name)
+category: '[RAIL]/Deprecated'
+flags: [ python, deprecated ]
+
+templates:
+  imports: from gnuradio import rail
+  make: rail.power_spectrum(${vec_length})
+
+parameters:
+- id: vec_length
+  label: Vector Length
+  dtype: int
+
+inputs:
+- label: in
+  domain: stream
+  vlen: ${vec_length}
+
+outputs:
+- label: output
+  domain: stream
+  vlen: ${vec_length}
+
+file_format: 1

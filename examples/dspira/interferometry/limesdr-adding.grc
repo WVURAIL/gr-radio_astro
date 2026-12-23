@@ -32,6 +32,14 @@ options:
     state: enabled
 
 blocks:
+- name: import_output_paths
+  id: import
+  parameters:
+    imports: import os
+  states:
+    coordinate: [8, 160]
+    rotation: 0
+    state: enabled
 - name: N_long_integration
   id: variable
   parameters:
@@ -125,7 +133,7 @@ blocks:
   id: variable
   parameters:
     comment: ''
-    value: '"/home/john/dspira_2021/interferometer_data/test_files/adding/"'
+    value: os.path.join(os.path.expanduser(os.environ.get("DSPIRA_OUTPUT_DIR", "~")), "adding_")
   states:
     bus_sink: false
     bus_source: false
@@ -137,7 +145,7 @@ blocks:
   id: variable
   parameters:
     comment: ''
-    value: '"/home/john/dspira_2021/interferometer_data/test_files/hornA/"'
+    value: os.path.join(os.path.expanduser(os.environ.get("DSPIRA_OUTPUT_DIR", "~")), "hornA_")
   states:
     bus_sink: false
     bus_source: false
@@ -149,7 +157,7 @@ blocks:
   id: variable
   parameters:
     comment: ''
-    value: '"/home/john/dspira_2021/interferometer_data/test_files/hornB/"'
+    value: os.path.join(os.path.expanduser(os.environ.get("DSPIRA_OUTPUT_DIR", "~")), "hornB_")
   states:
     bus_sink: false
     bus_source: false
@@ -199,6 +207,7 @@ blocks:
     label4: ''
     labels: '[]'
     num_opts: '2'
+    option0: '"False"'
     option1: '"True"'
     option2: '2'
     option3: '3'
@@ -862,8 +871,8 @@ blocks:
     coordinate: [1336, 492.0]
     rotation: 180
     state: true
-- name: radio_astro_csv_filesink_0_0_0
-  id: radio_astro_csv_filesink
+- name: rail_csv_filesink_0_0_0
+  id: rail_csv_filesink
   parameters:
     affinity: ''
     alias: ''
@@ -885,8 +894,8 @@ blocks:
     coordinate: [368, 780.0]
     rotation: 180
     state: true
-- name: radio_astro_csv_filesink_0_1
-  id: radio_astro_csv_filesink
+- name: rail_csv_filesink_0_1
+  id: rail_csv_filesink
   parameters:
     affinity: ''
     alias: ''
@@ -908,8 +917,8 @@ blocks:
     coordinate: [1460.0, 32]
     rotation: 90
     state: true
-- name: radio_astro_csv_filesink_0_1_0
-  id: radio_astro_csv_filesink
+- name: rail_csv_filesink_0_1_0
+  id: rail_csv_filesink
   parameters:
     affinity: ''
     alias: ''
@@ -931,8 +940,8 @@ blocks:
     coordinate: [1524.0, 600]
     rotation: 270
     state: true
-- name: radio_astro_vector_moving_average_0_0
-  id: radio_astro_vector_moving_average
+- name: rail_vector_moving_average_0_0
+  id: rail_vector_moving_average
   parameters:
     affinity: ''
     alias: ''
@@ -950,8 +959,8 @@ blocks:
     coordinate: [1264, 268.0]
     rotation: 0
     state: true
-- name: radio_astro_vector_moving_average_0_0_0
-  id: radio_astro_vector_moving_average
+- name: rail_vector_moving_average_0_0_0
+  id: rail_vector_moving_average
   parameters:
     affinity: ''
     alias: ''
@@ -969,8 +978,8 @@ blocks:
     coordinate: [1264, 380.0]
     rotation: 0
     state: true
-- name: radio_astro_vector_moving_average_0_1
-  id: radio_astro_vector_moving_average
+- name: rail_vector_moving_average_0_1
+  id: rail_vector_moving_average
   parameters:
     affinity: ''
     alias: ''
@@ -992,17 +1001,17 @@ blocks:
 connections:
 - [blocks_add_xx_0, '0', fft_vxx_0_1, '0']
 - [blocks_complex_to_real_0, '0', qtgui_vector_sink_f_0_0_0, '0']
-- [blocks_complex_to_real_0, '0', radio_astro_csv_filesink_0_0_0, '0']
+- [blocks_complex_to_real_0, '0', rail_csv_filesink_0_0_0, '0']
 - [blocks_complex_to_real_1, '0', qtgui_vector_sink_f_0_1, '0']
-- [blocks_complex_to_real_1, '0', radio_astro_csv_filesink_0_1, '0']
+- [blocks_complex_to_real_1, '0', rail_csv_filesink_0_1, '0']
 - [blocks_complex_to_real_1_0, '0', qtgui_vector_sink_f_0_1_0, '0']
-- [blocks_complex_to_real_1_0, '0', radio_astro_csv_filesink_0_1_0, '0']
+- [blocks_complex_to_real_1_0, '0', rail_csv_filesink_0_1_0, '0']
 - [blocks_integrate_xx_0_0_0_0, '0', blocks_integrate_xx_0_0_0_1_0, '0']
 - [blocks_integrate_xx_0_0_0_0_0, '0', blocks_integrate_xx_0_0_0_1_0_0, '0']
-- [blocks_integrate_xx_0_0_0_1_0, '0', radio_astro_vector_moving_average_0_0, '0']
-- [blocks_integrate_xx_0_0_0_1_0_0, '0', radio_astro_vector_moving_average_0_0_0,
+- [blocks_integrate_xx_0_0_0_1_0, '0', rail_vector_moving_average_0_0, '0']
+- [blocks_integrate_xx_0_0_0_1_0_0, '0', rail_vector_moving_average_0_0_0,
   '0']
-- [blocks_integrate_xx_0_0_0_1_1, '0', radio_astro_vector_moving_average_0_1, '0']
+- [blocks_integrate_xx_0_0_0_1_1, '0', rail_vector_moving_average_0_1, '0']
 - [blocks_integrate_xx_0_0_0_2, '0', blocks_integrate_xx_0_0_0_1_1, '0']
 - [blocks_multiply_conjugate_cc_0_0, '0', blocks_integrate_xx_0_0_0_0, '0']
 - [blocks_multiply_conjugate_cc_0_0_0, '0', blocks_integrate_xx_0_0_0_0_0, '0']
@@ -1019,9 +1028,9 @@ connections:
 - [fft_vxx_0_1, '0', blocks_multiply_conjugate_cc_0_1, '1']
 - [limesdr_source_0, '0', blocks_stream_to_vector_0, '0']
 - [limesdr_source_0, '1', blocks_stream_to_vector_0_0, '0']
-- [radio_astro_vector_moving_average_0_0, '0', blocks_complex_to_real_1, '0']
-- [radio_astro_vector_moving_average_0_0_0, '0', blocks_complex_to_real_1_0, '0']
-- [radio_astro_vector_moving_average_0_1, '0', blocks_complex_to_real_0, '0']
+- [rail_vector_moving_average_0_0, '0', blocks_complex_to_real_1, '0']
+- [rail_vector_moving_average_0_0_0, '0', blocks_complex_to_real_1_0, '0']
+- [rail_vector_moving_average_0_1, '0', blocks_complex_to_real_0, '0']
 
 metadata:
   file_format: 1

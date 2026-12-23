@@ -32,6 +32,14 @@ options:
     state: enabled
 
 blocks:
+- name: import_output_paths
+  id: import
+  parameters:
+    imports: import os
+  states:
+    coordinate: [8, 160]
+    rotation: 0
+    state: enabled
 - name: N_long_integration
   id: variable
   parameters:
@@ -123,7 +131,7 @@ blocks:
   id: variable
   parameters:
     comment: ''
-    value: sinc*np.hamming(4*vec_length)
+    value: sinc_window*np.hamming(4*vec_length)
   states:
     bus_sink: false
     bus_source: false
@@ -299,7 +307,7 @@ blocks:
   id: variable
   parameters:
     comment: ''
-    value: '"/home/kbandura/Spectra2021/"'
+    value: os.path.join(os.path.expanduser(os.environ.get("DSPIRA_OUTPUT_DIR", "~")), "spectrum_")
   states:
     bus_sink: false
     bus_source: false
@@ -390,7 +398,7 @@ blocks:
     coordinate: [688, 764.0]
     rotation: 0
     state: true
-- name: sinc
+- name: sinc_window
   id: variable
   parameters:
     comment: ''
@@ -446,7 +454,7 @@ blocks:
 - name: vec_length
   id: variable
   parameters:
-    comment: ''
+    comment: Set this before starting. It cannot change while the program runs.
     value: '4096'
   states:
     bus_sink: false
@@ -1590,8 +1598,8 @@ blocks:
     coordinate: [820.0, 1136]
     rotation: 270
     state: enabled
-- name: radio_astro_csv_filesink_0
-  id: radio_astro_csv_filesink
+- name: rail_csv_filesink_0
+  id: rail_csv_filesink
   parameters:
     affinity: ''
     alias: ''
@@ -1613,8 +1621,8 @@ blocks:
     coordinate: [656, 932.0]
     rotation: 180
     state: enabled
-- name: radio_astro_integration_0
-  id: radio_astro_integration
+- name: rail_integration_0
+  id: rail_integration
   parameters:
     affinity: ''
     alias: ''
@@ -1630,8 +1638,8 @@ blocks:
     coordinate: [1280, 412.0]
     rotation: 180
     state: enabled
-- name: radio_astro_png_print_spectrum_0
-  id: radio_astro_png_print_spectrum
+- name: rail_png_print_spectrum_0
+  id: rail_png_print_spectrum
   parameters:
     affinity: ''
     alias: ''
@@ -1649,8 +1657,8 @@ blocks:
     coordinate: [424, 948.0]
     rotation: 180
     state: true
-- name: radio_astro_systemp_calibration_0
-  id: radio_astro_systemp_calibration
+- name: rail_systemp_calibration_0
+  id: rail_systemp_calibration
   parameters:
     affinity: ''
     alias: ''
@@ -1674,8 +1682,8 @@ blocks:
     coordinate: [1012.0, 800]
     rotation: 270
     state: enabled
-- name: radio_astro_vector_moving_average_0
-  id: radio_astro_vector_moving_average
+- name: rail_vector_moving_average_0
+  id: rail_vector_moving_average
   parameters:
     affinity: ''
     alias: ''
@@ -1701,13 +1709,13 @@ connections:
 - [blocks_delay_0, '0', blocks_stream_to_vector_0_0, '0']
 - [blocks_delay_0_0, '0', blocks_stream_to_vector_0_0_0, '0']
 - [blocks_delay_0_0_0, '0', blocks_stream_to_vector_0_0_0_0, '0']
-- [blocks_integrate_xx_0_0_0, '0', radio_astro_integration_0, '0']
+- [blocks_integrate_xx_0_0_0, '0', rail_integration_0, '0']
 - [blocks_multiply_conjugate_cc_0, '0', blocks_complex_to_real_1, '0']
 - [blocks_multiply_const_vxx_0, '0', blocks_add_xx_0, '0']
 - [blocks_multiply_const_vxx_0_0, '0', blocks_add_xx_0, '1']
 - [blocks_multiply_const_vxx_0_0_0, '0', blocks_add_xx_0, '2']
 - [blocks_multiply_const_vxx_0_0_0_0, '0', blocks_add_xx_0, '3']
-- [blocks_selector_0, '0', radio_astro_systemp_calibration_0, '0']
+- [blocks_selector_0, '0', rail_systemp_calibration_0, '0']
 - [blocks_stream_to_vector_0, '0', blocks_multiply_const_vxx_0, '0']
 - [blocks_stream_to_vector_0_0, '0', blocks_multiply_const_vxx_0_0, '0']
 - [blocks_stream_to_vector_0_0_0, '0', blocks_multiply_const_vxx_0_0_0, '0']
@@ -1719,14 +1727,14 @@ connections:
 - [osmosdr_source_0, '0', blocks_delay_0_0, '0']
 - [osmosdr_source_0, '0', blocks_delay_0_0_0, '0']
 - [osmosdr_source_0, '0', blocks_stream_to_vector_0, '0']
-- [radio_astro_integration_0, '0', blocks_selector_0, '0']
-- [radio_astro_integration_0, '0', radio_astro_vector_moving_average_0, '0']
-- [radio_astro_systemp_calibration_0, '0', qtgui_vector_sink_f_0_0_1, '0']
-- [radio_astro_systemp_calibration_0, '0', radio_astro_csv_filesink_0, '0']
-- [radio_astro_systemp_calibration_0, '0', radio_astro_png_print_spectrum_0, '0']
-- [radio_astro_systemp_calibration_0, '1', qtgui_vector_sink_f_0_0, '0']
-- [radio_astro_systemp_calibration_0, '2', qtgui_vector_sink_f_0_0_0, '0']
-- [radio_astro_vector_moving_average_0, '0', blocks_selector_0, '1']
+- [rail_integration_0, '0', blocks_selector_0, '0']
+- [rail_integration_0, '0', rail_vector_moving_average_0, '0']
+- [rail_systemp_calibration_0, '0', qtgui_vector_sink_f_0_0_1, '0']
+- [rail_systemp_calibration_0, '0', rail_csv_filesink_0, '0']
+- [rail_systemp_calibration_0, '0', rail_png_print_spectrum_0, '0']
+- [rail_systemp_calibration_0, '1', qtgui_vector_sink_f_0_0, '0']
+- [rail_systemp_calibration_0, '2', qtgui_vector_sink_f_0_0_0, '0']
+- [rail_vector_moving_average_0, '0', blocks_selector_0, '1']
 
 metadata:
   file_format: 1

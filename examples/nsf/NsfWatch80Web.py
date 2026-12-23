@@ -21,7 +21,7 @@ import sys
 import signal
 from argparse import ArgumentParser
 from gnuradio.eng_arg import eng_float, intx
-from gnuradio import radio_astro
+from gnuradio import rail
 from gnuradio import sdrplay3
 import configparser
 
@@ -190,14 +190,14 @@ class NsfWatch80Web(gr.top_block):
         self.sdrplay3_rsp1a_0.set_debug_mode(bool(DebugOn))
         self.sdrplay3_rsp1a_0.set_sample_sequence_gaps_check(False)
         self.sdrplay3_rsp1a_0.set_show_gain_changes(True)
-        self.radio_astro_vmedian_0_0_1_0 = radio_astro.vmedian(fftsize, 4)
-        self.radio_astro_vmedian_0_0_1 = radio_astro.vmedian(fftsize, 4)
-        self.radio_astro_vmedian_0_0_0 = radio_astro.vmedian(fftsize, 4)
-        self.radio_astro_vmedian_0_0 = radio_astro.vmedian(fftsize, 4)
-        self.radio_astro_vmedian_0 = radio_astro.vmedian(fftsize, 4)
-        self.radio_astro_ra_event_sink_0 = radio_astro.ra_event_sink(ObsName+"Event.not", fftsize, Frequency, Bandwidth, True, 'Event Detection', Observer, Telescope, Device, float(IF_attn), Azimuth, Elevation)
-        self.radio_astro_ra_ascii_sink_0 = radio_astro.ra_ascii_sink(ObsName+".not", observer, fftsize, Frequency, Bandwidth, Azimuth, Elevation, Record, 0, 4**5, nAve, telescope_save, device_save, float(IF_attn), float(Gain2), float(Gain1))
-        self.radio_astro_detect_0 = radio_astro.detect(fftsize, nsigma, Frequency, Bandwidth, fftsize/Bandwidth, True)
+        self.rail_vmedian_0_0_1_0 = rail.vmedian(fftsize, 4)
+        self.rail_vmedian_0_0_1 = rail.vmedian(fftsize, 4)
+        self.rail_vmedian_0_0_0 = rail.vmedian(fftsize, 4)
+        self.rail_vmedian_0_0 = rail.vmedian(fftsize, 4)
+        self.rail_vmedian_0 = rail.vmedian(fftsize, 4)
+        self.rail_event_sink_0 = rail.event_sink(ObsName+"Event.not", fftsize, Frequency, Bandwidth, True, 'Event Detection', Observer, Telescope, Device, float(IF_attn), Azimuth, Elevation)
+        self.rail_ascii_sink_0 = rail.ascii_sink(ObsName+".not", observer, fftsize, Frequency, Bandwidth, Azimuth, Elevation, Record, 0, 4**5, nAve, telescope_save, device_save, float(IF_attn), float(Gain2), float(Gain1))
+        self.rail_detect_0 = rail.detect(fftsize, nsigma, Frequency, Bandwidth, fftsize/Bandwidth, True)
         self.fft_vxx_0_0 = fft.fft_vcc(fftsize, True, window.hamming(fftsize), True, 1)
         self.bokehgui_vector_sink_x_0 = bokehgui.vec_sink_c_proc(fftsize,
                              "",                     1                    )
@@ -218,10 +218,10 @@ class NsfWatch80Web(gr.top_block):
         self.bokehgui_vector_sink_x_0_plot = bokehgui.vec_sink_c(self.plot_lst, self.bokehgui_vector_sink_x_0, update_time = 1000, legend_list = legend_list, is_message =False)
 
         self.bokehgui_vector_sink_x_0_plot.set_y_axis([-.9, .9])
-        self.bokehgui_vector_sink_x_0_plot.set_y_label('Inensity' + '(' +'Counts'+')')
+        self.bokehgui_vector_sink_x_0_plot.set_y_label('Intensity' + '(' +'Counts'+')')
         self.bokehgui_vector_sink_x_0_plot.set_x_label('Time' + '(' +"Microseconds"+')')
 
-        self.bokehgui_vector_sink_x_0_plot.set_x_values((0,1))
+        self.bokehgui_vector_sink_x_0_plot.set_x_values([i*1.e6/Bandwidth for i in range(fftsize)])
         self.bokehgui_vector_sink_x_0_plot.enable_grid(False)
         self.bokehgui_vector_sink_x_0_plot.enable_axis_labels(True)
         self.bokehgui_vector_sink_x_0_plot.enable_legend(True)
@@ -249,18 +249,18 @@ class NsfWatch80Web(gr.top_block):
         ##################################################
         # Connections
         ##################################################
-        self.connect((self.blocks_complex_to_mag_squared_0, 0), (self.radio_astro_vmedian_0_0_1, 0))
+        self.connect((self.blocks_complex_to_mag_squared_0, 0), (self.rail_vmedian_0_0_1, 0))
         self.connect((self.blocks_stream_to_vector_0_0, 0), (self.fft_vxx_0_0, 0))
-        self.connect((self.blocks_stream_to_vector_0_0, 0), (self.radio_astro_detect_0, 0))
+        self.connect((self.blocks_stream_to_vector_0_0, 0), (self.rail_detect_0, 0))
         self.connect((self.fft_vxx_0_0, 0), (self.blocks_complex_to_mag_squared_0, 0))
-        self.connect((self.radio_astro_detect_0, 0), (self.bokehgui_vector_sink_x_0, 0))
-        self.connect((self.radio_astro_detect_0, 0), (self.radio_astro_ra_event_sink_0, 0))
-        self.connect((self.radio_astro_ra_ascii_sink_0, 0), (self.blocks_null_sink_0, 0))
-        self.connect((self.radio_astro_vmedian_0, 0), (self.radio_astro_ra_ascii_sink_0, 0))
-        self.connect((self.radio_astro_vmedian_0_0, 0), (self.radio_astro_vmedian_0, 0))
-        self.connect((self.radio_astro_vmedian_0_0_0, 0), (self.radio_astro_vmedian_0_0, 0))
-        self.connect((self.radio_astro_vmedian_0_0_1, 0), (self.radio_astro_vmedian_0_0_1_0, 0))
-        self.connect((self.radio_astro_vmedian_0_0_1_0, 0), (self.radio_astro_vmedian_0_0_0, 0))
+        self.connect((self.rail_detect_0, 0), (self.bokehgui_vector_sink_x_0, 0))
+        self.connect((self.rail_detect_0, 0), (self.rail_event_sink_0, 0))
+        self.connect((self.rail_ascii_sink_0, 0), (self.blocks_null_sink_0, 0))
+        self.connect((self.rail_vmedian_0, 0), (self.rail_ascii_sink_0, 0))
+        self.connect((self.rail_vmedian_0_0, 0), (self.rail_vmedian_0, 0))
+        self.connect((self.rail_vmedian_0_0_0, 0), (self.rail_vmedian_0_0, 0))
+        self.connect((self.rail_vmedian_0_0_1, 0), (self.rail_vmedian_0_0_1_0, 0))
+        self.connect((self.rail_vmedian_0_0_1_0, 0), (self.rail_vmedian_0_0_0, 0))
         self.connect((self.sdrplay3_rsp1a_0, 0), (self.blocks_stream_to_vector_0_0, 0))
 
 
@@ -270,8 +270,8 @@ class NsfWatch80Web(gr.top_block):
     def set_ObsName(self, ObsName):
         self.ObsName = ObsName
         self.set_ConfigFile(self.ObsName+".conf")
-        self.radio_astro_ra_ascii_sink_0.set_setup(self.ObsName+".not")
-        self.radio_astro_ra_event_sink_0.set_setup(self.ObsName+"Event.not")
+        self.rail_ascii_sink_0.set_setup(self.ObsName+".not")
+        self.rail_event_sink_0.set_setup(self.ObsName+"Event.not")
 
     def get_ConfigFile(self):
         return self.ConfigFile
@@ -407,7 +407,7 @@ class NsfWatch80Web(gr.top_block):
     def set_telescope_save(self, telescope_save):
         self.telescope_save = telescope_save
         self.Telescope.set_value(self.telescope_save)
-        self.radio_astro_ra_ascii_sink_0.set_site(self.telescope_save)
+        self.rail_ascii_sink_0.set_site(self.telescope_save)
 
     def get_observers_save(self):
         return self.observers_save
@@ -445,7 +445,7 @@ class NsfWatch80Web(gr.top_block):
     def set_device_save(self, device_save):
         self.device_save = device_save
         self.set_Device(self.device_save)
-        self.radio_astro_ra_ascii_sink_0.set_device(self.device_save)
+        self.rail_ascii_sink_0.set_device(self.device_save)
 
     def get_IQMode_save(self):
         return self.IQMode_save
@@ -467,8 +467,8 @@ class NsfWatch80Web(gr.top_block):
         	self._IF_attn_save_config.add_section('main')
         self._IF_attn_save_config.set('main', 'ifattn', str(self.IF_attn))
         self._IF_attn_save_config.write(open(self.ConfigFile, 'w'))
-        self.radio_astro_ra_ascii_sink_0.set_gain1(float(self.IF_attn))
-        self.radio_astro_ra_event_sink_0.set_gain1(float(self.IF_attn))
+        self.rail_ascii_sink_0.set_gain1(float(self.IF_attn))
+        self.rail_event_sink_0.set_gain1(float(self.IF_attn))
 
     def get_Gain1s(self):
         return self.Gain1s
@@ -539,9 +539,9 @@ class NsfWatch80Web(gr.top_block):
         self._Bandwidths_config.set('main', 'bandwidth', str(self.Bandwidth))
         self._Bandwidths_config.write(open(self.ConfigFile, 'w'))
         self.set_samp_rate(self.Bandwidth)
-        self.radio_astro_detect_0.set_bw(self.Bandwidth)
-        self.radio_astro_ra_ascii_sink_0.set_bandwidth(self.Bandwidth)
-        self.radio_astro_ra_event_sink_0.set_sample_rate(self.Bandwidth)
+        self.rail_detect_0.set_bw(self.Bandwidth)
+        self.rail_ascii_sink_0.set_bandwidth(self.Bandwidth)
+        self.rail_event_sink_0.set_sample_rate(self.Bandwidth)
 
     def get_Azimuth_save(self):
         return self.Azimuth_save
@@ -568,7 +568,7 @@ class NsfWatch80Web(gr.top_block):
         	self._observers_save_config.add_section('main')
         self._observers_save_config.set('main', 'observers', str(self.observer))
         self._observers_save_config.write(open(self.ConfigFile, 'w'))
-        self.radio_astro_ra_ascii_sink_0.set_observers(self.observer)
+        self.rail_ascii_sink_0.set_observers(self.observer)
 
     def get_nsigma(self):
         return self.nsigma
@@ -582,7 +582,7 @@ class NsfWatch80Web(gr.top_block):
         	self._nsigmas_config.add_section('main')
         self._nsigmas_config.set('main', 'nsigma', str(self.nsigma))
         self._nsigmas_config.write(open(self.ConfigFile, 'w'))
-        self.radio_astro_detect_0.set_dms(self.nsigma)
+        self.rail_detect_0.set_dms(self.nsigma)
 
     def get_nAve(self):
         return self.nAve
@@ -595,7 +595,7 @@ class NsfWatch80Web(gr.top_block):
         	self._nAves_config.add_section('main')
         self._nAves_config.set('main', 'nave', str(self.nAve))
         self._nAves_config.write(open(self.ConfigFile, 'w'))
-        self.radio_astro_ra_ascii_sink_0.set_nave(self.nAve)
+        self.rail_ascii_sink_0.set_nave(self.nAve)
 
     def get_fftsize(self):
         return self.fftsize
@@ -608,13 +608,13 @@ class NsfWatch80Web(gr.top_block):
         	self._fftsize_save_config.add_section('main')
         self._fftsize_save_config.set('main', 'fftsize', str(self.fftsize))
         self._fftsize_save_config.write(open(self.ConfigFile, 'w'))
-        self.radio_astro_detect_0.set_vlen(self.fftsize)
-        self.radio_astro_ra_event_sink_0.set_vlen(self.fftsize)
-        self.radio_astro_vmedian_0.set_vlen(self.fftsize)
-        self.radio_astro_vmedian_0_0.set_vlen(self.fftsize)
-        self.radio_astro_vmedian_0_0_0.set_vlen(self.fftsize)
-        self.radio_astro_vmedian_0_0_1.set_vlen(self.fftsize)
-        self.radio_astro_vmedian_0_0_1_0.set_vlen(self.fftsize)
+        self.rail_detect_0.set_vlen(self.fftsize)
+        self.rail_event_sink_0.set_vlen(self.fftsize)
+        self.rail_vmedian_0.set_vlen(self.fftsize)
+        self.rail_vmedian_0_0.set_vlen(self.fftsize)
+        self.rail_vmedian_0_0_0.set_vlen(self.fftsize)
+        self.rail_vmedian_0_0_1.set_vlen(self.fftsize)
+        self.rail_vmedian_0_0_1_0.set_vlen(self.fftsize)
 
     def get_Telescope(self):
         return self.Telescope
@@ -628,7 +628,7 @@ class NsfWatch80Web(gr.top_block):
         	self._telescope_save_config.add_section('main')
         self._telescope_save_config.set('main', 'telescope', str(self.Telescope))
         self._telescope_save_config.write(open(self.ConfigFile, 'w'))
-        self.radio_astro_ra_event_sink_0.set_telescope(self.Telescope)
+        self.rail_event_sink_0.set_telescope(self.Telescope)
 
     def get_Samples(self):
         return self.Samples
@@ -643,7 +643,7 @@ class NsfWatch80Web(gr.top_block):
     def set_Record(self, Record):
         self.Record = Record
         self.Record.set_value(True)
-        self.radio_astro_ra_ascii_sink_0.set_record(self.Record)
+        self.rail_ascii_sink_0.set_record(self.Record)
 
     def get_Observer(self):
         return self.Observer
@@ -651,7 +651,7 @@ class NsfWatch80Web(gr.top_block):
     def set_Observer(self, Observer):
         self.Observer = Observer
         self.Observer.set_value(self.observers_save)
-        self.radio_astro_ra_event_sink_0.set_observer(self.Observer)
+        self.rail_event_sink_0.set_observer(self.Observer)
 
     def get_IQMode(self):
         return self.IQMode
@@ -683,7 +683,7 @@ class NsfWatch80Web(gr.top_block):
 
     def set_Gain2(self, Gain2):
         self.Gain2 = Gain2
-        self.radio_astro_ra_ascii_sink_0.set_gain2(float(self.Gain2))
+        self.rail_ascii_sink_0.set_gain2(float(self.Gain2))
         self.sdrplay3_rsp1a_0.set_gain(-self.Gain2, 'IF')
 
     def get_Gain1(self):
@@ -697,7 +697,7 @@ class NsfWatch80Web(gr.top_block):
         	self._Gain1s_config.add_section('main')
         self._Gain1s_config.set('main', 'gain1', str(self.Gain1))
         self._Gain1s_config.write(open(self.ConfigFile, 'w'))
-        self.radio_astro_ra_ascii_sink_0.set_gain3(float(self.Gain1))
+        self.rail_ascii_sink_0.set_gain3(float(self.Gain1))
         self.sdrplay3_rsp1a_0.set_gain(-self.Gain1, 'RF')
 
     def get_Frequency(self):
@@ -712,10 +712,10 @@ class NsfWatch80Web(gr.top_block):
         	self._Frequencys_config.add_section('main')
         self._Frequencys_config.set('main', 'Frequency', str(self.Frequency))
         self._Frequencys_config.write(open(self.ConfigFile, 'w'))
-        self.radio_astro_detect_0.set_freq(self.Frequency)
-        self.radio_astro_ra_ascii_sink_0.set_frequency(self.Frequency)
-        self.radio_astro_ra_event_sink_0.set_frequency(self.Frequency)
-        self.radio_astro_ra_event_sink_0.set_frequency(self.Frequency)
+        self.rail_detect_0.set_freq(self.Frequency)
+        self.rail_ascii_sink_0.set_frequency(self.Frequency)
+        self.rail_event_sink_0.set_frequency(self.Frequency)
+        self.rail_event_sink_0.set_frequency(self.Frequency)
         self.sdrplay3_rsp1a_0.set_center_freq(self.Frequency)
 
     def get_Explanation(self):
@@ -737,8 +737,8 @@ class NsfWatch80Web(gr.top_block):
         	self._Elevation_save_config.add_section('main')
         self._Elevation_save_config.set('main', 'elevation', str(self.Elevation))
         self._Elevation_save_config.write(open(self.ConfigFile, 'w'))
-        self.radio_astro_ra_ascii_sink_0.set_elevation(self.Elevation)
-        self.radio_astro_ra_event_sink_0.set_telel(self.Elevation)
+        self.rail_ascii_sink_0.set_elevation(self.Elevation)
+        self.rail_event_sink_0.set_telel(self.Elevation)
 
     def get_Device(self):
         return self.Device
@@ -751,7 +751,7 @@ class NsfWatch80Web(gr.top_block):
         	self._device_save_config.add_section('main')
         self._device_save_config.set('main', 'device', str(self.Device))
         self._device_save_config.write(open(self.ConfigFile, 'w'))
-        self.radio_astro_ra_event_sink_0.set_device(self.Device)
+        self.rail_event_sink_0.set_device(self.Device)
 
     def get_DebugOn(self):
         return self.DebugOn
@@ -830,8 +830,8 @@ class NsfWatch80Web(gr.top_block):
         	self._Azimuth_save_config.add_section('main')
         self._Azimuth_save_config.set('main', 'azimuth', str(self.Azimuth))
         self._Azimuth_save_config.write(open(self.ConfigFile, 'w'))
-        self.radio_astro_ra_ascii_sink_0.set_azimuth(self.Azimuth)
-        self.radio_astro_ra_event_sink_0.set_telaz(self.Azimuth)
+        self.rail_ascii_sink_0.set_azimuth(self.Azimuth)
+        self.rail_event_sink_0.set_telaz(self.Azimuth)
 
 
 

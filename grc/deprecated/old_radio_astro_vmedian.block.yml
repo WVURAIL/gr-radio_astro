@@ -1,0 +1,36 @@
+id: radio_astro_vmedian
+label: vmedian (old name)
+category: '[RAIL]/Deprecated'
+flags: [ python, deprecated ]
+
+templates:
+  imports: from gnuradio import rail
+  make: rail.vmedian(${vec_length}, ${n})
+  callbacks:
+    - set_mode(${n})
+    - set_vlen(${vec_length})
+
+parameters:
+- id: n
+  label: decimate
+  dtype: int
+  default: '4'
+- id: vec_length
+  label: vlen
+  dtype: int
+  default: '1024'
+
+inputs:
+- label: in
+  domain: stream
+  dtype: float
+  vlen: ${vec_length}
+  optional: 0
+
+outputs:
+- label: out
+  domain: stream
+  dtype: float
+  vlen: ${vec_length}
+
+file_format: 1

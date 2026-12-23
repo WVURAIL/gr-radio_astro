@@ -985,17 +985,17 @@ blocks:
     coordinate: [1200, 256]
     rotation: 0
     state: enabled
-- name: radio_astro_ra_ascii_sink_0
-  id: radio_astro_ra_ascii_sink
+- name: rail_ascii_sink_0
+  id: rail_ascii_sink
   parameters:
     affinity: ''
     alias: ''
     azimuth: Azimuth
-    bandwidth: Bandwidths
+    bandwidth: Bandwidth
     comment: ''
     device: device_save
     elevation: Elevation
-    frequency: Frequencys
+    frequency: Frequency
     gain1: Gain1
     gain2: float(Gain2)
     gain3: float(Gain3)
@@ -1007,7 +1007,7 @@ blocks:
     obstype: obstype
     record: Record
     setup: ObsName+".not"
-    site: telescope_save
+    site: Telescope
     vlen: fftsize
   states:
     bus_sink: false
@@ -1016,21 +1016,21 @@ blocks:
     coordinate: [48, 280]
     rotation: 0
     state: enabled
-- name: radio_astro_ra_integrate_1
-  id: radio_astro_ra_integrate
+- name: rail_calibrated_integration_1
+  id: rail_calibrated_integration
   parameters:
     affinity: ''
     alias: ''
     azimuth: Azimuth
-    bandwidth: Bandwidths
+    bandwidth: Bandwidth
     comment: ''
     elevation: Elevation
-    frequency: Frequencys
+    frequency: Frequency
     inttype: Record
     maxoutbuf: '0'
     minoutbuf: '0'
     nmedian: 4**5
-    observers: observers_save
+    observers: observer
     obstype: obstype
     setup: ObsName+".not"
     tcold: '10.'
@@ -1044,8 +1044,8 @@ blocks:
     coordinate: [944, 220]
     rotation: 0
     state: enabled
-- name: radio_astro_vmedian_0
-  id: radio_astro_vmedian
+- name: rail_vmedian_0
+  id: rail_vmedian
   parameters:
     affinity: ''
     alias: ''
@@ -1061,8 +1061,8 @@ blocks:
     coordinate: [543, 307]
     rotation: 0
     state: enabled
-- name: radio_astro_vmedian_0_0
-  id: radio_astro_vmedian
+- name: rail_vmedian_0_0
+  id: rail_vmedian
   parameters:
     affinity: ''
     alias: ''
@@ -1078,8 +1078,8 @@ blocks:
     coordinate: [367, 307]
     rotation: 0
     state: enabled
-- name: radio_astro_vmedian_0_1
-  id: radio_astro_vmedian
+- name: rail_vmedian_0_1
+  id: rail_vmedian
   parameters:
     affinity: ''
     alias: ''
@@ -1095,8 +1095,8 @@ blocks:
     coordinate: [711, 307]
     rotation: 0
     state: enabled
-- name: radio_astro_vmedian_0_2
-  id: radio_astro_vmedian
+- name: rail_vmedian_0_2
+  id: rail_vmedian
   parameters:
     affinity: ''
     alias: ''
@@ -1112,8 +1112,8 @@ blocks:
     coordinate: [535, 243]
     rotation: 180
     state: enabled
-- name: radio_astro_vmedian_0_2_0
-  id: radio_astro_vmedian
+- name: rail_vmedian_0_2_0
+  id: rail_vmedian
   parameters:
     affinity: ''
     alias: ''
@@ -1132,7 +1132,7 @@ blocks:
 - name: rtlsdr_source_0
   id: rtlsdr_source
   parameters:
-    affinity: '3'
+    affinity: ''
     alias: ''
     ant0: ''
     ant1: ''
@@ -1469,7 +1469,7 @@ blocks:
     nchan: '1'
     num_mboards: '1'
     sample_rate: Bandwidth
-    sync: sync
+    sync: none
     time_source0: gpsdo
     time_source1: ''
     time_source2: ''
@@ -1490,21 +1490,21 @@ blocks:
 connections:
 - [blocks_complex_to_float_0, '0', qtgui_histogram_sink_x_0, '0']
 - [blocks_complex_to_float_0, '1', qtgui_histogram_sink_x_0, '1']
-- [blocks_complex_to_mag_squared_0, '0', radio_astro_vmedian_0_2, '0']
+- [blocks_complex_to_mag_squared_0, '0', rail_vmedian_0_2, '0']
 - [blocks_stream_to_vector_0_0, '0', fft_vxx_0, '0']
 - [fft_vxx_0, '0', blocks_complex_to_mag_squared_0, '0']
-- [radio_astro_ra_ascii_sink_0, '0', qtgui_number_sink_0, '0']
-- [radio_astro_ra_integrate_1, '0', qtgui_vector_sink_f_0_0, '0']
-- [radio_astro_ra_integrate_1, '1', qtgui_vector_sink_f_0_0, '1']
-- [radio_astro_ra_integrate_1, '2', qtgui_vector_sink_f_0_0, '2']
-- [radio_astro_ra_integrate_1, '3', qtgui_vector_sink_f_0_0, '3']
-- [radio_astro_ra_integrate_1, '4', qtgui_vector_sink_f_0_0, '4']
-- [radio_astro_vmedian_0, '0', radio_astro_vmedian_0_1, '0']
-- [radio_astro_vmedian_0_0, '0', radio_astro_vmedian_0, '0']
-- [radio_astro_vmedian_0_1, '0', radio_astro_ra_ascii_sink_0, '0']
-- [radio_astro_vmedian_0_1, '0', radio_astro_ra_integrate_1, '0']
-- [radio_astro_vmedian_0_2, '0', radio_astro_vmedian_0_2_0, '0']
-- [radio_astro_vmedian_0_2_0, '0', radio_astro_vmedian_0_0, '0']
+- [rail_ascii_sink_0, '0', qtgui_number_sink_0, '0']
+- [rail_calibrated_integration_1, '0', qtgui_vector_sink_f_0_0, '0']
+- [rail_calibrated_integration_1, '1', qtgui_vector_sink_f_0_0, '1']
+- [rail_calibrated_integration_1, '2', qtgui_vector_sink_f_0_0, '2']
+- [rail_calibrated_integration_1, '3', qtgui_vector_sink_f_0_0, '3']
+- [rail_calibrated_integration_1, '4', qtgui_vector_sink_f_0_0, '4']
+- [rail_vmedian_0, '0', rail_vmedian_0_1, '0']
+- [rail_vmedian_0_0, '0', rail_vmedian_0, '0']
+- [rail_vmedian_0_1, '0', rail_ascii_sink_0, '0']
+- [rail_vmedian_0_1, '0', rail_calibrated_integration_1, '0']
+- [rail_vmedian_0_2, '0', rail_vmedian_0_2_0, '0']
+- [rail_vmedian_0_2_0, '0', rail_vmedian_0_0, '0']
 - [rtlsdr_source_0, '0', blocks_complex_to_float_0, '0']
 - [rtlsdr_source_0, '0', blocks_stream_to_vector_0_0, '0']
 

@@ -18,38 +18,38 @@
  * Boston, MA 02110-1301, USA.
  */
 
-#ifndef INCLUDED_RADIO_ASTRO_DEDISPERSION_H
-#define INCLUDED_RADIO_ASTRO_DEDISPERSION_H
+#ifndef INCLUDED_RAIL_DEDISPERSION_H
+#define INCLUDED_RAIL_DEDISPERSION_H
 
-#include <gnuradio/radio_astro/api.h>
+#include <gnuradio/rail/api.h>
 #include <gnuradio/block.h>
 
 namespace gr {
-  namespace radio_astro {
+  namespace rail {
 
     /*!
      * \brief Dedisperse incoming power spectrum
-     * \ingroup radio_astro
+     * \ingroup rail
      *
      */
-    class RADIO_ASTRO_API dedispersion : virtual public gr::block
+    class RAIL_API dedispersion : virtual public gr::block
     {
      public:
       typedef std::shared_ptr<dedispersion> sptr;
 
       /*!
-       * \brief Return a shared_ptr to a new instance of radio_astro::dedispersion.
+       * \brief Return a shared_ptr to a new instance of rail::dedispersion.
        *
-       * To avoid accidental use of raw pointers, radio_astro::dedispersion's
+       * To avoid accidental use of raw pointers, rail::dedispersion's
        * constructor is in a private implementation
-       * class. radio_astro::dedispersion::make is the public interface for
+       * class. rail::dedispersion::make is the public interface for
        * creating new instances.
        */
       static sptr make(int vec_length, float dms, float f_obs, float bw, float t_int, int nt);
     };
 
-  } // namespace radio_astro
+  } // namespace rail
 } // namespace gr
 
-#endif /* INCLUDED_RADIO_ASTRO_DEDISPERSION_H */
+#endif /* INCLUDED_RAIL_DEDISPERSION_H */
 

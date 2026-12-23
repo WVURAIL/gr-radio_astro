@@ -47,8 +47,7 @@ import datetime
 import numpy as np
 from gnuradio import gr
 import copy
-from gnuradio.radio_astro import radioastronomy
-from gnuradio.radio_astro import filters
+from . import filters, radioastronomy
 
 # this block has 5 output spectra:
 # 1st is just the input spectrum
@@ -64,7 +63,7 @@ REFFILE = "Ref.ast"
 # create a small value to prevent NaNs in log10
 EPSILON = 0.00001
 
-class ra_integrate(gr.sync_block):
+class calibrated_integration(gr.sync_block):
     """
     Radio Astronomy Integrate.  A single vector stream comes into the block.
         In:  Data stream of spectra
@@ -379,10 +378,10 @@ class ra_integrate(gr.sync_block):
         """
         observers = str(observers)
         self.obs.observer = observers
-        self.ave.observers = observers
+        self.ave.observer = observers
         self.ref.observer = observers
-        self.cold.observers = observers
-        self.hot.observers = observers
+        self.cold.observer = observers
+        self.hot.observer = observers
         print("Observers : %s " % ( self.obs.observer))
 
     def set_units(self, units):
@@ -527,7 +526,7 @@ class ra_integrate(gr.sync_block):
             self.obs.xdata = np.zeros(li)
             self.obs.ydataA = np.zeros(li)
             self.obs.ydataB = np.zeros(li)
-            self.set_frequency(self.obs.centerfrequencyHz)
+            self.set_frequency(self.obs.centerFreqHz)
             self.set_bandwidth(self.obs.bandwidthHz)
             return 1
 
@@ -545,9 +544,9 @@ class ra_integrate(gr.sync_block):
             spec = inn[i]
             # deal with average state
             if self.inttype == radioastronomy.INTWAIT:
-                self.ave.ydataB = spec
+                self.ave.ydataB = np.array(spec)   # copy, GNU Radio reuses its buffers
                 self.nintegrate = 1
-                self.ave.ydataA = spec
+                self.ave.ydataA = np.array(spec)
                 self.startutc = now
                 self.obs.utc = now
                 self.obs.count = self.obs.nmedian
@@ -750,6 +749,6 @@ class ra_integrate(gr.sync_block):
                 self.printutc = now
         # end for all input vectors
         return nout
-    # end ra_integrate()
+    # end calibrated_integration()
 
 

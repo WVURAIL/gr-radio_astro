@@ -998,7 +998,7 @@ blocks:
     if_gain7: '20'
     if_gain8: '20'
     if_gain9: '20'
-    iq_balance_mode0: '2'
+    iq_balance_mode0: '0'
     iq_balance_mode1: '0'
     iq_balance_mode10: '0'
     iq_balance_mode11: '0'
@@ -1035,7 +1035,7 @@ blocks:
     nchan: '1'
     num_mboards: '1'
     sample_rate: Bandwidth
-    sync: sync
+    sync: none
     time_source0: ''
     time_source1: ''
     time_source2: ''
@@ -1202,8 +1202,8 @@ blocks:
     coordinate: [288, 616]
     rotation: 0
     state: enabled
-- name: radio_astro_detect_0
-  id: radio_astro_detect
+- name: rail_detect_0
+  id: rail_detect
   parameters:
     affinity: ''
     alias: ''
@@ -1223,8 +1223,8 @@ blocks:
     coordinate: [904, 72]
     rotation: 0
     state: enabled
-- name: radio_astro_ra_ascii_sink_0
-  id: radio_astro_ra_ascii_sink
+- name: rail_ascii_sink_0
+  id: rail_ascii_sink
   parameters:
     affinity: ''
     alias: ''
@@ -1245,7 +1245,7 @@ blocks:
     obstype: '0'
     record: Record
     setup: ObsName+".not"
-    site: telescope_save
+    site: Telescope
     vlen: fftsize
   states:
     bus_sink: false
@@ -1254,8 +1254,8 @@ blocks:
     coordinate: [48, 328]
     rotation: 0
     state: enabled
-- name: radio_astro_ra_event_log_0
-  id: radio_astro_ra_event_log
+- name: rail_event_log_0
+  id: rail_event_log
   parameters:
     affinity: ''
     alias: ''
@@ -1271,8 +1271,8 @@ blocks:
     coordinate: [1112, 304]
     rotation: 0
     state: enabled
-- name: radio_astro_ra_event_sink_0
-  id: radio_astro_ra_event_sink
+- name: rail_event_sink_0
+  id: rail_event_sink
   parameters:
     affinity: ''
     alias: ''
@@ -1284,7 +1284,7 @@ blocks:
     frequency: Frequency
     gain1: float(Gain1)
     note: Event Detection
-    observer: Observer
+    observer: observer
     record: EventMode
     setup: ObsName+"Event.not"
     telescope: Telescope
@@ -1296,8 +1296,8 @@ blocks:
     coordinate: [1088, 24]
     rotation: 0
     state: enabled
-- name: radio_astro_vmedian_0
-  id: radio_astro_vmedian
+- name: rail_vmedian_0
+  id: rail_vmedian
   parameters:
     affinity: ''
     alias: ''
@@ -1313,8 +1313,8 @@ blocks:
     coordinate: [448, 348.0]
     rotation: 0
     state: enabled
-- name: radio_astro_vmedian_0_0_0
-  id: radio_astro_vmedian
+- name: rail_vmedian_0_0_0
+  id: rail_vmedian
   parameters:
     affinity: ''
     alias: ''
@@ -1330,8 +1330,8 @@ blocks:
     coordinate: [288, 352]
     rotation: 0
     state: enabled
-- name: radio_astro_vmedian_0_0_1
-  id: radio_astro_vmedian
+- name: rail_vmedian_0_0_1
+  id: rail_vmedian
   parameters:
     affinity: ''
     alias: ''
@@ -1347,8 +1347,8 @@ blocks:
     coordinate: [456, 280]
     rotation: 180
     state: enabled
-- name: radio_astro_vmedian_0_0_1_0
-  id: radio_astro_vmedian
+- name: rail_vmedian_0_0_1_0
+  id: rail_vmedian
   parameters:
     affinity: ''
     alias: ''
@@ -1368,19 +1368,19 @@ blocks:
 connections:
 - [blocks_complex_to_float_0, '0', qtgui_histogram_sink_x_0, '0']
 - [blocks_complex_to_float_0, '1', qtgui_histogram_sink_x_0, '1']
-- [blocks_complex_to_mag_squared_0, '0', radio_astro_vmedian_0_0_1, '0']
+- [blocks_complex_to_mag_squared_0, '0', rail_vmedian_0_0_1, '0']
 - [blocks_stream_to_vector_0_0, '0', fft_vxx_0, '0']
-- [blocks_stream_to_vector_0_0, '0', radio_astro_detect_0, '0']
+- [blocks_stream_to_vector_0_0, '0', rail_detect_0, '0']
 - [fft_vxx_0, '0', blocks_complex_to_mag_squared_0, '0']
 - [osmosdr_source_0, '0', blocks_complex_to_float_0, '0']
 - [osmosdr_source_0, '0', blocks_stream_to_vector_0_0, '0']
-- [radio_astro_detect_0, '0', radio_astro_ra_event_log_0, '0']
-- [radio_astro_detect_0, '0', radio_astro_ra_event_sink_0, '0']
-- [radio_astro_ra_ascii_sink_0, '0', qtgui_number_sink_0, '0']
-- [radio_astro_vmedian_0, '0', radio_astro_ra_ascii_sink_0, '0']
-- [radio_astro_vmedian_0_0_0, '0', radio_astro_vmedian_0, '0']
-- [radio_astro_vmedian_0_0_1, '0', radio_astro_vmedian_0_0_1_0, '0']
-- [radio_astro_vmedian_0_0_1_0, '0', radio_astro_vmedian_0_0_0, '0']
+- [rail_detect_0, '0', rail_event_log_0, '0']
+- [rail_detect_0, '0', rail_event_sink_0, '0']
+- [rail_ascii_sink_0, '0', qtgui_number_sink_0, '0']
+- [rail_vmedian_0, '0', rail_ascii_sink_0, '0']
+- [rail_vmedian_0_0_0, '0', rail_vmedian_0, '0']
+- [rail_vmedian_0_0_1, '0', rail_vmedian_0_0_1_0, '0']
+- [rail_vmedian_0_0_1_0, '0', rail_vmedian_0_0_0, '0']
 
 metadata:
   file_format: 1

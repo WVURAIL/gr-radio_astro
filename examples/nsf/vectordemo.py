@@ -10,7 +10,7 @@
 # Description: This GRC demo compares the outputs of average and median with straght vector plotting
 # GNU Radio version: 3.8.1.0
 
-from distutils.version import StrictVersion
+from packaging.version import Version as StrictVersion
 
 if __name__ == '__main__':
     import ctypes
@@ -36,7 +36,7 @@ import signal
 from argparse import ArgumentParser
 from gnuradio.eng_arg import eng_float, intx
 from gnuradio import eng_notation
-import radio_astro
+from gnuradio import rail
 
 from gnuradio import qtgui
 
@@ -82,10 +82,10 @@ class vectordemo(gr.top_block, Qt.QWidget):
         ##################################################
         # Blocks
         ##################################################
-        self.radio_astro_ra_vmedian_0_0 = radio_astro.ra_vmedian(fftsize, 4)
-        self.radio_astro_ra_vmedian_0 = radio_astro.ra_vmedian(fftsize, 4)
-        self.radio_astro_ra_vave_0_0 = radio_astro.ra_vave(fftsize, 4)
-        self.radio_astro_ra_vave_0 = radio_astro.ra_vave(fftsize, 4)
+        self.rail_vmedian_0_0 = rail.vmedian(fftsize, 4)
+        self.rail_vmedian_0 = rail.vmedian(fftsize, 4)
+        self.rail_integration_0_0 = rail.integration(fftsize, 4)
+        self.rail_integration_0 = rail.integration(fftsize, 4)
         self.qtgui_vector_sink_f_0 = qtgui.vector_sink_f(
             fftsize,
             0,
@@ -121,7 +121,7 @@ class vectordemo(gr.top_block, Qt.QWidget):
             self.qtgui_vector_sink_f_0.set_line_color(i, colors[i])
             self.qtgui_vector_sink_f_0.set_line_alpha(i, alphas[i])
 
-        self._qtgui_vector_sink_f_0_win = sip.wrapinstance(self.qtgui_vector_sink_f_0.pyqwidget(), Qt.QWidget)
+        self._qtgui_vector_sink_f_0_win = sip.wrapinstance(self.qtgui_vector_sink_f_0.qwidget(), Qt.QWidget)
         self.top_grid_layout.addWidget(self._qtgui_vector_sink_f_0_win)
         self.fft_vxx_0 = fft.fft_vcc(fftsize, True, window.blackmanharris(1024), False, 1)
         self.blocks_throttle_0 = blocks.throttle(gr.sizeof_float*fftsize, samp_rate,True)
@@ -154,13 +154,13 @@ class vectordemo(gr.top_block, Qt.QWidget):
         self.connect((self.blocks_keep_one_in_n_0_0, 0), (self.blocks_add_const_vxx_0_1, 0))
         self.connect((self.blocks_stream_to_vector_0, 0), (self.fft_vxx_0, 0))
         self.connect((self.blocks_throttle_0, 0), (self.blocks_keep_one_in_n_0, 0))
-        self.connect((self.blocks_throttle_0, 0), (self.radio_astro_ra_vave_0, 0))
-        self.connect((self.blocks_throttle_0, 0), (self.radio_astro_ra_vmedian_0, 0))
+        self.connect((self.blocks_throttle_0, 0), (self.rail_integration_0, 0))
+        self.connect((self.blocks_throttle_0, 0), (self.rail_vmedian_0, 0))
         self.connect((self.fft_vxx_0, 0), (self.blocks_complex_to_mag_0, 0))
-        self.connect((self.radio_astro_ra_vave_0, 0), (self.radio_astro_ra_vave_0_0, 0))
-        self.connect((self.radio_astro_ra_vave_0_0, 0), (self.blocks_add_const_vxx_0, 0))
-        self.connect((self.radio_astro_ra_vmedian_0, 0), (self.radio_astro_ra_vmedian_0_0, 0))
-        self.connect((self.radio_astro_ra_vmedian_0_0, 0), (self.blocks_add_const_vxx_0_0, 0))
+        self.connect((self.rail_integration_0, 0), (self.rail_integration_0_0, 0))
+        self.connect((self.rail_integration_0_0, 0), (self.blocks_add_const_vxx_0, 0))
+        self.connect((self.rail_vmedian_0, 0), (self.rail_vmedian_0_0, 0))
+        self.connect((self.rail_vmedian_0_0, 0), (self.blocks_add_const_vxx_0_0, 0))
 
 
     def closeEvent(self, event):
