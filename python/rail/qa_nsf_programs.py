@@ -24,13 +24,13 @@ OBSERVING = [path for path in sorted(PROGRAMS.glob("Nsf*.py"))
              if path.stem not in ("NsfPing", "NsfSdrplayTest80")]    # those have fixed settings
 FILES = {"ascii_sink": rail.ascii_sink, "event_sink": rail.event_sink}
 
-# settings in the .conf file, all different. The ones with a list in NsfIntegrate60 are in that list.
+# settings in the .conf file, all different. The gains and the FFT size are in the lists of the programs for 6 MHz.
 START = {"observers": "50% Ada", "observer": "50% Ada", "telescope": "Horn 100% cardboard", "device": "radio=1,bias=0",
-         "frequency": 1419.5e6, "bandwidth": 3.5e6, "azimuth": 45., "elevation": 60., "gain1": 21., "gain2": 14.,
+         "frequency": 1419.5e6, "bandwidth": 3.5e6, "azimuth": 75., "elevation": 45., "gain1": 21., "gain2": 14.,
          "gain3": 12., "ifattn": 33., "nsigma": 7.3, "nsimga": 7.3, "nave": 25, "fftsize": 512, "samplesize": 512}
 # what is typed in the boxes, by the text in front of them
 TYPED = {"Who": "Grace 9%", "Tel": "Horn %d", "Dev": "radio=2,name=%s", "Freq. Hz": "1421.25M", "Frequency": "1421.25e6",
-         "Bandwidth": "2500000", "Azimuth": "90", "Elevation": "30", "Gain1": "19", "Gain2": "17", "Gain3": "15",
+         "Bandwidth": "2500000", "Azimuth": "85", "Elevation": "35", "Gain1": "19", "Gain2": "17", "Gain3": "15",
          "IF_attn": "44", "N Sigma": "8.1", "N_Ave.": "30"}
 # the line of the files for each box
 LINES = {"Who": "observer", "Tel": "site", "Dev": "device", "Freq. Hz": "centerFreqHz", "Frequency": "centerFreqHz",

@@ -34,35 +34,20 @@ options:
 
 blocks:
 - name: Azimuth
-  id: variable_qtgui_chooser
+  id: variable_qtgui_entry
   parameters:
     comment: ''
     gui_hint: 0,6,1,2
     label: Azimuth
-    label0: ''
-    label1: ''
-    label2: ''
-    label3: ''
-    label4: ''
-    labels: '[]'
-    num_opts: '0'
-    option0: '0'
-    option1: '1'
-    option2: '2'
-    option3: '3'
-    option4: '4'
-    options: '[0,30,45,60, 90,120, 135,150, 180, 210, 225,240, 270,300, 315, 330]'
-    orient: Qt.QVBoxLayout
     type: real
-    value: int(int(Azimuth_save/5)*5)
-    widget: combo_box
+    value: Azimuth_save
   states:
     bus_sink: false
     bus_source: false
     bus_structure: null
     coordinate: [448, 392.0]
     rotation: 0
-    state: true
+    state: enabled
 - name: Azimuth_save
   id: variable_config
   parameters:
@@ -140,35 +125,20 @@ blocks:
     rotation: 0
     state: enabled
 - name: Elevation
-  id: variable_qtgui_chooser
+  id: variable_qtgui_entry
   parameters:
     comment: ''
     gui_hint: 1,6,1,2
     label: Elevation
-    label0: ''
-    label1: ''
-    label2: ''
-    label3: ''
-    label4: ''
-    labels: '[]'
-    num_opts: '0'
-    option0: '0'
-    option1: '1'
-    option2: '2'
-    option3: '3'
-    option4: '4'
-    options: '[90,80,70,60,50,40,30,20,10,0,-50,-90]'
-    orient: Qt.QVBoxLayout
     type: real
-    value: int(int(Elevation_save/10.)*10.)
-    widget: combo_box
+    value: Elevation_save
   states:
     bus_sink: false
     bus_source: false
     bus_structure: null
     coordinate: [600, 392.0]
     rotation: 0
-    state: true
+    state: enabled
 - name: Elevation_save
   id: variable_config
   parameters:
