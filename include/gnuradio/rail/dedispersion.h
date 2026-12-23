@@ -55,7 +55,7 @@ namespace gr {
        * \param dms dispersion measure in pc/cm^3
        * \param f_obs center frequency in MHz
        * \param bw bandwidth in MHz
-       * \param t_int time from one spectrum to the next in ms
+       * \param t_int time from one spectrum to the next in ms, more than 0
        * \param nt number of spectra in a frame
        */
       static sptr make(int vec_length, float dms, float f_obs, float bw, float t_int, int nt);
