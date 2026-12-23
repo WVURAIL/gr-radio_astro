@@ -602,7 +602,7 @@ blocks:
     gui_hint: 0,2,1,2
     label: T Ave (s)
     type: real
-    value: int( nAves * fftsize * 256 / Bandwidth)
+    value: int( nAves * fftsize_save * 256 / Bandwidths)
   states:
     bus_sink: false
     bus_source: false

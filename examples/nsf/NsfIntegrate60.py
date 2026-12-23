@@ -84,11 +84,6 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
         ##################################################
         self.ObsName = ObsName = "Integrate60"
         self.ConfigFile = ConfigFile = ObsName+".conf"
-        self._fftsize_save_config = configparser.ConfigParser()
-        self._fftsize_save_config.read(ConfigFile)
-        try: fftsize_save = self._fftsize_save_config.getint('main', 'fftsize')
-        except: fftsize_save = 1024
-        self.fftsize_save = fftsize_save
         self._Frequencys_config = configparser.ConfigParser()
         self._Frequencys_config.read(ConfigFile)
         try: Frequencys = self._Frequencys_config.getfloat('main', 'Frequency')
@@ -104,7 +99,11 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
         try: nAves = self._nAves_config.getint('main', 'nave')
         except: nAves = 20
         self.nAves = nAves
-        self.fftsize = fftsize = fftsize_save
+        self._fftsize_save_config = configparser.ConfigParser()
+        self._fftsize_save_config.read(ConfigFile)
+        try: fftsize_save = self._fftsize_save_config.getint('main', 'fftsize')
+        except: fftsize_save = 1024
+        self.fftsize_save = fftsize_save
         self.Frequency = Frequency = Frequencys
         self.Bandwidth = Bandwidth = Bandwidths
         self._xaxis_save_config = configparser.ConfigParser()
@@ -117,13 +116,14 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
         try: telescope_save = self._telescope_save_config.get('main', 'telescope')
         except: telescope_save = 'Bubble Wrap Horn'
         self.telescope_save = telescope_save
-        self.tAve = tAve = int( nAves * fftsize * 256 / Bandwidth)
+        self.tAve = tAve = int( nAves * fftsize_save * 256 / Bandwidths)
         self._observers_save_config = configparser.ConfigParser()
         self._observers_save_config.read(ConfigFile)
         try: observers_save = self._observers_save_config.get('main', 'observers')
         except: observers_save = 'Science Aficionado'
         self.observers_save = observers_save
         self.numin = numin = (Frequency - (Bandwidth/2.))
+        self.fftsize = fftsize = fftsize_save
         self._device_save_config = configparser.ConfigParser()
         self._device_save_config.read(ConfigFile)
         try: device_save = self._device_save_config.get('main', 'device')
@@ -747,13 +747,6 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
         self._xaxis_save_config.set('main', 'Xaxis', str(self.Xaxis))
         self._xaxis_save_config.write(open(self.ConfigFile, 'w'))
 
-    def get_fftsize_save(self):
-        return self.fftsize_save
-
-    def set_fftsize_save(self, fftsize_save):
-        self.fftsize_save = fftsize_save
-        self.set_fftsize(self.fftsize_save)
-
     def get_Frequencys(self):
         return self.Frequencys
 
@@ -767,33 +760,22 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
     def set_Bandwidths(self, Bandwidths):
         self.Bandwidths = Bandwidths
         self.set_Bandwidth(self.Bandwidths)
+        self.set_tAve(int( self.nAves * self.fftsize_save * 256 / self.Bandwidths))
 
     def get_nAves(self):
         return self.nAves
 
     def set_nAves(self, nAves):
         self.nAves = nAves
-        self.set_tAve(int( self.nAves * self.fftsize * 256 / self.Bandwidth))
+        self.set_tAve(int( self.nAves * self.fftsize_save * 256 / self.Bandwidths))
 
-    def get_fftsize(self):
-        return self.fftsize
+    def get_fftsize_save(self):
+        return self.fftsize_save
 
-    def set_fftsize(self, fftsize):
-        self.fftsize = fftsize
-        self._fftsize_callback(self.fftsize)
-        self._fftsize_save_config = configparser.ConfigParser()
-        self._fftsize_save_config.read(self.ConfigFile)
-        if not self._fftsize_save_config.has_section('main'):
-        	self._fftsize_save_config.add_section('main')
-        self._fftsize_save_config.set('main', 'fftsize', str(self.fftsize))
-        self._fftsize_save_config.write(open(self.ConfigFile, 'w'))
-        self.set_nAve(int( self.tAve*self.Bandwidth/(self.fftsize*(4**4))) + 1)
-        self.set_tAve(int( self.nAves * self.fftsize * 256 / self.Bandwidth))
-        self.set_xsteps([self.Bandwidth*1.E-6/self.fftsize, -self.Bandwidth*3.E5/(self.H1*self.fftsize), 1])
-        self.rail_vmedian_0_0.set_vlen(self.fftsize)
-        self.rail_vmedian_0_0_0.set_vlen(self.fftsize)
-        self.rail_vmedian_0_0_0_0.set_vlen(self.fftsize)
-        self.rail_vmedian_0_1.set_vlen(self.fftsize)
+    def set_fftsize_save(self, fftsize_save):
+        self.fftsize_save = fftsize_save
+        self.set_fftsize(self.fftsize_save)
+        self.set_tAve(int( self.nAves * self.fftsize_save * 256 / self.Bandwidths))
 
     def get_Frequency(self):
         return self.Frequency
@@ -826,7 +808,6 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
         self._Bandwidths_config.write(open(self.ConfigFile, 'w'))
         self.set_nAve(int( self.tAve*self.Bandwidth/(self.fftsize*(4**4))) + 1)
         self.set_numin((self.Frequency - (self.Bandwidth/2.)))
-        self.set_tAve(int( self.nAves * self.fftsize * 256 / self.Bandwidth))
         self.set_xsteps([self.Bandwidth*1.E-6/self.fftsize, -self.Bandwidth*3.E5/(self.H1*self.fftsize), 1])
         self.osmosdr_source_0.set_sample_rate(self.Bandwidth)
         self.osmosdr_source_0.set_bandwidth(self.Bandwidth, 0)
@@ -868,6 +849,25 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
     def set_numin(self, numin):
         self.numin = numin
         self.set_xmins([self.numin*1E-6, (self.H1 - self.numin)*(3E5/self.H1), 0 ])
+
+    def get_fftsize(self):
+        return self.fftsize
+
+    def set_fftsize(self, fftsize):
+        self.fftsize = fftsize
+        self._fftsize_callback(self.fftsize)
+        self._fftsize_save_config = configparser.ConfigParser()
+        self._fftsize_save_config.read(self.ConfigFile)
+        if not self._fftsize_save_config.has_section('main'):
+        	self._fftsize_save_config.add_section('main')
+        self._fftsize_save_config.set('main', 'fftsize', str(self.fftsize))
+        self._fftsize_save_config.write(open(self.ConfigFile, 'w'))
+        self.set_nAve(int( self.tAve*self.Bandwidth/(self.fftsize*(4**4))) + 1)
+        self.set_xsteps([self.Bandwidth*1.E-6/self.fftsize, -self.Bandwidth*3.E5/(self.H1*self.fftsize), 1])
+        self.rail_vmedian_0_0.set_vlen(self.fftsize)
+        self.rail_vmedian_0_0_0.set_vlen(self.fftsize)
+        self.rail_vmedian_0_0_0_0.set_vlen(self.fftsize)
+        self.rail_vmedian_0_1.set_vlen(self.fftsize)
 
     def get_device_save(self):
         return self.device_save

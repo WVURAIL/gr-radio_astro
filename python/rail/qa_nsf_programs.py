@@ -284,6 +284,24 @@ class Programs(unittest.TestCase):
         # start the program again
         self.compare(Program(path), now)
 
+    def test_averaging_time_is_kept(self):
+        for name in ("NsfIntegrate60", "NsfWatch60"):
+            with self.subTest(name), contextlib.redirect_stdout(io.StringIO()):
+                self.prepare(PROGRAMS / (name + ".py"))
+                program = Program(PROGRAMS / (name + ".py"))
+                program.boxes["T Ave (s)"]("3")
+                bandwidth, channels = START["bandwidth"], START["fftsize"]
+                for label, text in (("Bandwidth", "2500000"), ("FFT Size", "1024")):
+                    program.boxes[label](text)
+                    if label == "Bandwidth":
+                        bandwidth = float(text)
+                    else:
+                        channels = int(text)
+                    self.assertEqual(program.program.tAve, 3)
+                    seconds = program.files()["ascii_sink"].nave * 256 * channels / bandwidth
+                    self.assertTrue(3 <= seconds < 3.2, seconds)
+                self.assertEqual(Program(program.path).program.tAve, 3)
+
     def test_programs_with_a_window_wait_at_the_start(self):
         for path in OBSERVING:
             self.prepare(path)
