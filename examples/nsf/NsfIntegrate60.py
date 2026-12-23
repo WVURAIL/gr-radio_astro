@@ -170,9 +170,9 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
         self.Gain3 = Gain3 = Gain3s
         self.Gain2 = Gain2 = Gain2s
         self.Gain1 = Gain1 = Gain1s
-        self.Elevation = Elevation = int(int(Elevation_save/10.)*10.)
+        self.Elevation = Elevation = Elevation_save
         self.Device = Device = device_save
-        self.Azimuth = Azimuth = int(int(Azimuth_save/5)*5)
+        self.Azimuth = Azimuth = Azimuth_save
 
         ##################################################
         # Blocks
@@ -406,21 +406,12 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
             self.top_grid_layout.setRowStretch(r, 1)
         for c in range(4, 6):
             self.top_grid_layout.setColumnStretch(c, 1)
-        # Create the options list
-        self._Elevation_options = [90, 80, 70, 60, 50, 40, 30, 20, 10, 0, -50, -90]
-        # Create the labels list
-        self._Elevation_labels = map(str, self._Elevation_options)
-        # Create the combo box
         self._Elevation_tool_bar = Qt.QToolBar(self)
         self._Elevation_tool_bar.addWidget(Qt.QLabel("Elevation" + ": "))
-        self._Elevation_combo_box = Qt.QComboBox()
-        self._Elevation_tool_bar.addWidget(self._Elevation_combo_box)
-        for _label in self._Elevation_labels: self._Elevation_combo_box.addItem(_label)
-        self._Elevation_callback = lambda i: Qt.QMetaObject.invokeMethod(self._Elevation_combo_box, "setCurrentIndex", Qt.Q_ARG("int", self._Elevation_options.index(i)))
-        self._Elevation_callback(self.Elevation)
-        self._Elevation_combo_box.currentIndexChanged.connect(
-            lambda i: self.set_Elevation(self._Elevation_options[i]))
-        # Create the radio buttons
+        self._Elevation_line_edit = Qt.QLineEdit(str(self.Elevation))
+        self._Elevation_tool_bar.addWidget(self._Elevation_line_edit)
+        self._Elevation_line_edit.returnPressed.connect(
+            lambda: self.set_Elevation(eng_notation.str_to_num(str(self._Elevation_line_edit.text()))))
         self.top_grid_layout.addWidget(self._Elevation_tool_bar, 1, 6, 1, 2)
         for r in range(1, 2):
             self.top_grid_layout.setRowStretch(r, 1)
@@ -448,21 +439,12 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
             self.top_grid_layout.setRowStretch(r, 1)
         for c in range(4, 6):
             self.top_grid_layout.setColumnStretch(c, 1)
-        # Create the options list
-        self._Azimuth_options = [0, 30, 45, 60, 90, 120, 135, 150, 180, 210, 225, 240, 270, 300, 315, 330]
-        # Create the labels list
-        self._Azimuth_labels = map(str, self._Azimuth_options)
-        # Create the combo box
         self._Azimuth_tool_bar = Qt.QToolBar(self)
         self._Azimuth_tool_bar.addWidget(Qt.QLabel("Azimuth" + ": "))
-        self._Azimuth_combo_box = Qt.QComboBox()
-        self._Azimuth_tool_bar.addWidget(self._Azimuth_combo_box)
-        for _label in self._Azimuth_labels: self._Azimuth_combo_box.addItem(_label)
-        self._Azimuth_callback = lambda i: Qt.QMetaObject.invokeMethod(self._Azimuth_combo_box, "setCurrentIndex", Qt.Q_ARG("int", self._Azimuth_options.index(i)))
-        self._Azimuth_callback(self.Azimuth)
-        self._Azimuth_combo_box.currentIndexChanged.connect(
-            lambda i: self.set_Azimuth(self._Azimuth_options[i]))
-        # Create the radio buttons
+        self._Azimuth_line_edit = Qt.QLineEdit(str(self.Azimuth))
+        self._Azimuth_tool_bar.addWidget(self._Azimuth_line_edit)
+        self._Azimuth_line_edit.returnPressed.connect(
+            lambda: self.set_Azimuth(eng_notation.str_to_num(str(self._Azimuth_line_edit.text()))))
         self.top_grid_layout.addWidget(self._Azimuth_tool_bar, 0, 6, 1, 2)
         for r in range(0, 1):
             self.top_grid_layout.setRowStretch(r, 1)
@@ -928,14 +910,14 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
 
     def set_Elevation_save(self, Elevation_save):
         self.Elevation_save = Elevation_save
-        self.set_Elevation(int(int(self.Elevation_save/10.)*10.))
+        self.set_Elevation(self.Elevation_save)
 
     def get_Azimuth_save(self):
         return self.Azimuth_save
 
     def set_Azimuth_save(self, Azimuth_save):
         self.Azimuth_save = Azimuth_save
-        self.set_Azimuth(int(int(self.Azimuth_save/5)*5))
+        self.set_Azimuth(self.Azimuth_save)
 
     def get_yunits(self):
         return self.yunits
@@ -1107,7 +1089,7 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
 
     def set_Elevation(self, Elevation):
         self.Elevation = Elevation
-        self._Elevation_callback(self.Elevation)
+        Qt.QMetaObject.invokeMethod(self._Elevation_line_edit, "setText", Qt.Q_ARG("QString", eng_notation.num_to_str(self.Elevation)))
         self._Elevation_save_config = configparser.ConfigParser()
         self._Elevation_save_config.read(self.ConfigFile)
         if not self._Elevation_save_config.has_section('main'):
@@ -1136,7 +1118,7 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
 
     def set_Azimuth(self, Azimuth):
         self.Azimuth = Azimuth
-        self._Azimuth_callback(self.Azimuth)
+        Qt.QMetaObject.invokeMethod(self._Azimuth_line_edit, "setText", Qt.Q_ARG("QString", eng_notation.num_to_str(self.Azimuth)))
         self._Azimuth_save_config = configparser.ConfigParser()
         self._Azimuth_save_config.read(self.ConfigFile)
         if not self._Azimuth_save_config.has_section('main'):
