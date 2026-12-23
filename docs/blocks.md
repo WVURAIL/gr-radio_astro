@@ -15,10 +15,16 @@ GNU Radio Companion lists these blocks under **RAIL**. Double-click a block and 
 | **Detection** | | |
 | Event Detect | `detect` | Finds samples that stand out from the noise and outputs the samples around each one. Written in C++ |
 | Comparator | `comparator` | Gives 1 while a signal is above a level, and 0 otherwise |
-| Dedispersion | `dedispersion` | Lines up the channels of a dispersed pulse and adds them. Written in C++ |
 | **Math** | | |
 | Correlate | `correlate` | Multiplies each pair of inputs, for an interferometer |
 | Power Spectrum | `power_spectrum` | Power spectrum of each vector of samples |
+| **Pulsars** | | |
+| Dedispersion | `dedispersion` | Lines up the channels of a dispersed pulse and adds them, for one dispersion measure (DM). Written in C++ |
+| Dedispersion Search | `dedisperse_search` | The same for a list of DMs |
+| Pulse Detection | `pulse_detection` | Compares the pulses with the noise for each DM, and passes on the best one if it is above a threshold |
+| Pulse Signal to Noise | `pulse_snr` | Signal-to-noise ratio of the pulses |
+| Periodic Pulse Detection | `periodic_detection` | Searches the Fourier transform for a pulsar with a known pulse rate |
+| Spectral Pulse Detection | `spectral_detection` | Searches the Fourier transform for a pulsar with an unknown pulse rate |
 | **Recording** | | |
 | ASCII Spectrum Sink | `ascii_sink` | Saves averaged spectra as text files, with the observer, telescope and pointing |
 | Event Sink | `event_sink` | Saves the events of `detect` as text files |
@@ -33,6 +39,8 @@ GNU Radio Companion lists these blocks under **RAIL**. Double-click a block and 
 If a receiver starts with zeros, it takes their duration as the receiver's delay and subtracts it from all event times.
 
 **Correlate** puts the products of all pairs of inputs in one long output vector. For three inputs the order is (0,0), (0,1), (0,2), (1,1), (1,2), (2,2). Each product is the first input times the complex conjugate of the second.
+
+**Dedispersion Search** and the detection blocks after it work on frames: 750 spectra of 400 channels, unless you change it. The flowgraphs in [examples/transient](../examples/transient/) show how to connect them.
 
 **CSV File Sink** and **HDF5 Sink** record only while their Save setting is True, and new ones start with False.
 

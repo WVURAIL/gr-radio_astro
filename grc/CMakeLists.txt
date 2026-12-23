@@ -13,15 +13,20 @@ install(FILES
     rail_comparator.block.yml
     rail_correlate.block.yml
     rail_csv_filesink.block.yml
+    rail_dedisperse_search.block.yml
     rail_dedispersion.block.yml
     rail_detect.block.yml
     rail_event_log.block.yml
     rail_event_sink.block.yml
     rail_hdf5_sink.block.yml
     rail_integration.block.yml
+    rail_periodic_detection.block.yml
     rail_png_print_spectrum.block.yml
     rail_power_spectrum.block.yml
+    rail_pulse_detection.block.yml
+    rail_pulse_snr.block.yml
     rail_running_norm_std.block.yml
+    rail_spectral_detection.block.yml
     rail_systemp_calibration.block.yml
     rail_triggered_save_csv.block.yml
     rail_vector_moving_average.block.yml
