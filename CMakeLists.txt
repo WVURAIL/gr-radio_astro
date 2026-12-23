@@ -16,7 +16,7 @@ set(DSPIRA_BLOCKS
     triggered_save_csv vector_moving_average vmedian)
 # These two are C++ blocks, compiled into one Python module below.
 set(DSPIRA_CPP_BLOCKS detect vmedian)
-set(DSPIRA_PYTHON __init__.py _spectrum_file.py angles.py filters.py jdutil.py radioastronomy.py)
+set(DSPIRA_PYTHON __init__.py _spectrum_file.py angles.py filters.py mjd.py radioastronomy.py)
 foreach(block IN LISTS DSPIRA_BLOCKS)
     if(NOT block IN_LIST DSPIRA_CPP_BLOCKS)
         list(APPEND DSPIRA_PYTHON ${block}.py)
@@ -28,6 +28,8 @@ foreach(block IN LISTS DSPIRA_BLOCKS)
     install(FILES grc/radio_astro_${block}.block.yml
             DESTINATION share/gnuradio/grc/blocks
             RENAME radio_astro_${installed_block}.block.yml)
+    # Companion reads a definition again only if the file is newer than its cache.
+    install(CODE "file(TOUCH \"\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/share/gnuradio/grc/blocks/radio_astro_${installed_block}.block.yml\")")
 endforeach()
 
 # The build folder holds a complete copy of the package, which the tests use.

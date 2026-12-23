@@ -98,16 +98,10 @@ namespace gr {
       
     void 
     vmedian_impl::set_vlen ( int invlen)
-    { vlen = invlen;
-      if (vlen < 32) 
-	{ vlen = 32;
-	  printf("Vector Length too short, using %5d\n", vlen);
-	}
-      else if (vlen > MAX_VLEN) 
-	{ vlen = MAX_VLEN;
-	  printf("Vector Length too large, using %5d\n", vlen);
-	}
-      d_vec_length = vlen;
+    { // GNU Radio fixes the length of the vectors when the program starts
+      if (invlen != d_vec_length)
+	printf("Restart the program to change the vector length from %d to %d\n",
+	       d_vec_length, invlen);
     } // end of set_vlen()
       
     int

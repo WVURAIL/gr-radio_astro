@@ -18,6 +18,7 @@ Glen Langston - 2019 September 14
 # GNU General Public License for more details.
 #
 # HISTORY
+# 26Dec22 DJG use one event time for the file name, header and position
 # 21Dec30 GIL shorten name to millisconds, not microseconds time
 # 21Dec27 GIL finish all units in Hz, not MHz
 # 21Dec22 GIL all units in Hz, not MHz
@@ -40,7 +41,8 @@ import datetime
 import numpy as np
 from gnuradio import gr
 import pmt
-from . import jdutil, radioastronomy
+from . import radioastronomy
+from .mjd import mjd_to_datetime
 
 class ra_event_sink(gr.sync_block):
     """
@@ -391,54 +393,27 @@ class ra_event_sink(gr.sync_block):
                 self.lastmjd = self.emjd
                 self.obs.ydataA = samples.real
                 self.obs.ydataB = samples.imag
-                utc = jdutil.mjd_to_datetime(self.emjd)
+                self.obs.nSamples = len(samples)
+                self.obs.refSample = len(samples)/2    # event is in middle of time sequence
+                if self.eutc != 0.:
+                    # the fraction of the day comes separately, to keep the microseconds
+                    day = int(self.emjd)
+                    if self.ecount < 2:
+                        print("MJD: %d + %0.9f" % (day, self.eutc))
+                    self.emjd = float(day) + self.eutc
+                    utc = mjd_to_datetime(day, self.eutc)
+                    self.eutc = 0.
+                else:
+                    utc = mjd_to_datetime(self.emjd)
                 self.obs.utc = utc
                 # recompute LST, RA, Dec from event time
                 self.obs.azel2radec()
                 self.obs.emjd = self.emjd
                 self.obs.epeak = self.epeak
                 self.obs.erms = self.erms
-                # create file name from event time
-                strnow = utc.isoformat()
-                datestr = strnow.split('.')
-                daypart = datestr[0]
-                if len(datestr) > 1:
-                    milliseconds = datestr[1]            # need to add milliseconds to file name
-                else:
-                    milliseconds = "000"                 # rare case of no milliseconds
-                milliseconds = milliseconds[0:3]     # millisconds to 100 micro
-                microseconds = "%04d00" % int(milliseconds)
-                yymmdd = daypart[2:19]
-                # try to remove duplicate tags following
-                tags = self.get_tags_in_window(0, 0, +2*self.vlen)
                 if self.record == radioastronomy.INTRECORD:
-#                    if self.erms == self.lastRms:
-#                        #print("Duplicate Event, not writing!")
-#                        print("RMS == last RMS: %7.3f" % (self.erms))
-#                        continue;
-                    #remove : from time
-                    # if new version of code with sepearate UTC part of time
-                    # eutc is in untis of fractions of a day
-                    if self.eutc != 0.:
-                        hour,minute,sec,micro = jdutil.days_to_hmsm( self.eutc)
-                        emjd = int(self.emjd)
-                        hhmmss = "%02d%02d%02d" % (hour,minute,sec)
-                        jd = jdutil.mjd_to_jd( self.emjd)
-                        yy,mm,dd = jdutil.jd_to_date(jd)
-                        yy = yy % 100   # only need the last 2 digits
-                        dd = int(dd)
-                        yymmdd = "%02d-%02d-%02d" % (yy,mm, dd)
-                        microseconds = "%06d" % micro
-                        if self.ecount < 2:
-                            print("MJD: %.0f %0.9f" % ( emjd, self.eutc))
-                            print("MJD: %0.9f" % ( self.emjd))
-                        self.emjd = float(emjd) + float(self.eutc)
-                        self.eutc = float(0.0)
-                        milliseconds = microseconds[0:3]
-                    else:
-                        yymmdd, hhmmss = yymmdd.replace(":", "").split("T")
-                    yymmdd = yymmdd + "T" + hhmmss + "_" + milliseconds
-                    outname = yymmdd + '.eve'   # tag as an event
+                    # name the file after the event time, for example 26-12-22T120000_000.eve
+                    outname = utc.strftime("%y-%m-%dT%H%M%S") + "_%03d.eve" % (utc.microsecond // 1000)
                     self.obs.writecount = self.obs.writecount + 1
                     # need to keep track of total number of spectra averaged
                     self.obs.write_ascii_file(self.obs.datadir, outname)
