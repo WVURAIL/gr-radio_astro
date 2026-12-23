@@ -21,6 +21,8 @@ sudo ldconfig
 python3 -c "from gnuradio import rail; print(rail.__file__)"
 ```
 
+The first `cmake` command may print deprecation warnings and `fatal: No tags can describe`. Both are harmless.
+
 If GNU Radio Companion is open, restart it. The blocks are under **RAIL**.
 
 Next, run [one of Glen Langston's programs](../examples/nsf/README.md#run-a-program) or open a [classroom flowgraph](../examples/dspira/README.md).
