@@ -11,7 +11,7 @@ class ClassroomBlocksTest(unittest.TestCase):
     def test_definitions_resolve_to_the_classroom_package(self):
         root = Path(__file__).resolve().parents[2]
         definitions = list((root / "grc").glob("*.block.yml"))
-        self.assertEqual(len(definitions), 12)
+        self.assertEqual(len(definitions), 20)
         for path in definitions:
             definition = yaml.safe_load(path.read_text())
             name = definition["id"].removeprefix("radio_astro_")

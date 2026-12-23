@@ -26,8 +26,7 @@ import tempfile
 import numpy as np
 import pmt
 from gnuradio import blocks, gr, gr_unittest
-from gnuradio.radio_astro import radioastronomy
-from ra_event_sink import ra_event_sink
+from gnuradio.dspira import ra_event_sink, radioastronomy
 
 VLEN = 64
 
