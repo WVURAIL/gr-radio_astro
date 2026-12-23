@@ -17,6 +17,8 @@
 #
 # HISTORY
 # 26Dec22 DJG log every event, also when several arrive together
+# 26Dec22 DJG use the log file name if there is one, not always the date
+# 26Dec22 DJG do not report the MJD tag as unknown
 # 23Mar13 GIL no more np.float() or np.int()
 # 21DEC27 GIL finish all frequencies in Hz
 # 21DEC22 GIL all frequencies in Hz
@@ -42,7 +44,7 @@ class event_log(gr.sync_block):
     1) vector of I,Q (complex) samples centered in time on the event
     The Event MJD, Peak and RMS are passed as tags
     Parameters are
-    1) LogFileName
+    1) LogFileName in ../eventlog.  Without a name, one file for each day
     2) Note on Purpose of event detection
     2) Vector length in Channels
     3) Bandwidth (Hz)
@@ -68,7 +70,7 @@ class event_log(gr.sync_block):
         self.setupdir = "./"
         self.logdir = "../eventlog"
         self.logname = str(logname)
-        self.lastlogname = str(logname)
+        self.lastlogname = ""
         self.fullname = self.logdir
         self.logmjd = 0.
         self.lastlogmjd = 0.
@@ -142,7 +144,8 @@ class event_log(gr.sync_block):
         """
 
         logname = str(logname)
-        if logname == "":   # if no log file name provided
+        self.daily = (logname == "")
+        if self.daily:      # if no log file name provided
             logname = self.create_logname()
             
         self.logname = logname
@@ -155,7 +158,7 @@ class event_log(gr.sync_block):
             try:
                 os.makedirs(self.logdir)
             except:
-                print("Can not Create Log Directory: $s" % (self.logdir))
+                print("Can not Create Log Directory: %s" % (self.logdir))
                 exit()
         self.fullname = self.logdir + "/" + self.logname            
 
@@ -232,7 +235,7 @@ class event_log(gr.sync_block):
                     self.emjd = value
                     new_event = True
 #                    print 'Tag MJD : %15.9f' % (self.emjd)
-                if key == 'UTC':
+                elif key == 'UTC':
                     self.eutc = value
 #                    print 'Tag UTC : %15.9f' % (self.eutc)
                 elif key == 'VMJD':
@@ -299,7 +302,7 @@ class event_log(gr.sync_block):
             microseconds = (seconds - isecond) * 1.e6
             outline = self.pformat % (self.emjd, self.evector, isecond, microseconds, self.env, self.voffset, self.epeak, self.erms, self.ecount, self.eoffset)
             # create log file names here, if new mjd
-            if self.lastlogmjd != self.logmjd:
+            if self.daily and self.lastlogmjd != self.logmjd:
                 self.set_logname( "")
                 self.lastlogmjd = self.logmjd
             self.lastmjd = self.emjd
