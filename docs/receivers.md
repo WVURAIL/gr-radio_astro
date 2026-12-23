@@ -11,6 +11,8 @@ sudo apt-get install gr-limesdr
 
 ## PlutoSDR
 
+Glen Langston's programs in [examples/nsf](../examples/nsf/) need this driver. The classroom flowgraph for the PlutoSDR does not.
+
 On Ubuntu 26.04:
 
 ```sh
