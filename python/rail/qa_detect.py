@@ -91,6 +91,13 @@ class qa_detect(gr_unittest.TestCase):
         np.testing.assert_array_equal(output, data)
         self.assertNotIn("PEAK", [pmt.symbol_to_string(tag.key) for tag in sink.tags()])
 
+    def test_monitoring_passes_vectors_that_arrive_together(self):
+        block = detect(256, 6., FREQUENCY, BANDWIDTH, 0., 0)
+        block.set_min_noutput_items(8)
+        data = pulses_in_noise(256, self.PULSES)
+        output, _ = run_samples(block, data)
+        np.testing.assert_array_equal(output, data)
+
     def test_noise_alone_gives_no_event(self):
         _, sink = run_samples(detector(256, 8.), pulses_in_noise(256))
         self.assertNotIn("PEAK", [pmt.symbol_to_string(tag.key) for tag in sink.tags()])
