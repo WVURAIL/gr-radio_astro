@@ -28,19 +28,21 @@ namespace gr {
   namespace rail {
 
     /*!
-    * \brief Vector Median of several vectors.   For 3 or 4 vectors 
-     * the code implements exactly the median of the values
-     * for more vectors, the result is the sum of all values minus the 
-     * miniumum and maximum values
-     * input:
-     * vector of length vector_lenght 
-     * parameters
-     * 1. Vector length
-     * 2. N Number of vectors to median.  This is the decimation rate
-     * output:
-     * 1: Vector of floating point samples
+     * \brief Vector Median of several vectors.
      * \ingroup rail
      *
+     * \details
+     * Each output channel is the sum of N input values minus the lowest and
+     * the highest, divided by N - 2.  Short interference is removed.
+     * For 3 or 4 vectors this is exactly the median of the values.
+     *
+     * input:
+     * vector of floating point samples
+     * parameters
+     * 1. Vector length, 32 to 16384
+     * 2. N Number of vectors to median, 3 or more.  This is the decimation rate
+     * output:
+     * 1: Vector of floating point samples, one for each N input vectors
      */
     class RAIL_API vmedian : virtual public gr::block
     {
@@ -56,10 +58,17 @@ namespace gr {
        * creating new instances.
        */
 
-      virtual void set_vlen(int vec_length) = 0;  // This is the nsigma parameter
-      virtual void set_mode(int n) = 0;  // Number of vectors to median > 2
-
       static sptr make(int vec_length, int n);
+
+      /*!
+       * \brief The vector length can not change.  This only reports a different length
+       */
+      virtual void set_vlen(int vec_length) = 0;
+
+      /*!
+       * \brief Set the number of vectors to median, 3 or more, and start a new group
+       */
+      virtual void set_mode(int n) = 0;
     };
 
   } // namespace rail

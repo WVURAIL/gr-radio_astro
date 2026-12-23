@@ -1,5 +1,5 @@
 id: rail_calibrated_integration
-label: calibrated_integration
+label: Calibrated Integration
 category: '[RAIL]/Calibration'
 
 templates:
@@ -21,57 +21,63 @@ templates:
 
 parameters:
 - id: setup
-  label: Setup File
+  label: Notes File
   dtype: string
   default: 'Watch.not'
 - id: observers
   label: Observers
   dtype: string
-  default: "Science Aficionados"
+  default: 'Science Aficionados'
 - id: frequency
-  label: Frequency (Hz)
+  label: Center Frequency (Hz)
   dtype: float
-  default: '1420.4E6'
+  default: '1420.4e6'
 - id: bandwidth
   label: Bandwidth (Hz)
   dtype: float
-  default: '3.0E6'
+  default: '2.0e6'
 - id: azimuth
-  label: Azimuth (d)
+  label: Azimuth (deg)
   dtype: float
   default: '180.0'
 - id: elevation
-  label: Elevation (d)
+  label: Elevation (deg)
   dtype: float
   default: '90.0'
 - id: inttype
   label: Inttype
   dtype: int
   default: '0'
+  options: ['0', '1', '2']
+  option_labels: ['0: Wait', '1: Average', '2: Average and save']
 - id: obstype
   label: Obstype
   dtype: int
-  default: '1'
+  default: '0'
+  options: ['0', '1', '2', '3']
+  option_labels: ['0: Survey', '1: Hot', '2: Cold', '3: Reference']
 - id: nmedian
-  label: N_Median
+  label: N Median
   dtype: int
-  default: '1'
+  default: '1024'
 - id: units
   label: Units
   dtype: int
   default: '0'
+  options: ['0', '1', '2', '3']
+  option_labels: ['0: Counts', '1: dB', '2: Kelvins', '3: Kelvins - Fit']
 - id: thot
-  label: T_hot
+  label: Hot Load Temperature (K)
   dtype: float
   default: '295.0'
 - id: tcold
-  label: T_cold
+  label: Cold Sky Temperature (K)
   dtype: float
   default: '10.0'
 - id: vlen
-  label: Vec Length
+  label: Vector Length
   dtype: int
-  default: 'fftsize'
+  default: '1024'
 
 inputs:
 - label: in
@@ -100,5 +106,20 @@ outputs:
   domain: stream
   dtype: float
   vlen: ${vlen}
+
+documentation: |-
+  Averages spectra, keeps hot load, cold sky and reference spectra, and calibrates all of them for plots.
+
+  Input: spectra, for example from Vector Median.
+  Outputs: out = latest spectrum, ave = average, hot, cold and ref = averages of the hot load, cold sky and reference.
+
+  Inttype: 0 = wait, 1 = average, 2 = average and save the hot, cold or reference spectrum.
+  The files are Hot.hot, Cold.ast and Ref.ast in the folder of the program. They are written after 21 spectra and then after every 20 more, and are read when the program starts.
+  Obstype: 0 = survey, 1 = hot load, 2 = cold sky, 3 = reference. With 1 or 2 the elevation decides: above 0 is cold sky, 0 or less is hot load.
+  Units: 0 = counts, 1 = dB, 2 = kelvins, 3 = kelvins with a straight line subtracted. Kelvins need a hot load and a cold sky spectrum.
+  With Units 3, hot and ref show short averages of the latest spectra, to see changes quickly.
+  N Median: how many spectra were combined into each input spectrum.
+
+  A new frequency, bandwidth, azimuth or elevation starts a new average. The first two spectra after it are left out, because they can still have older data.
 
 file_format: 1

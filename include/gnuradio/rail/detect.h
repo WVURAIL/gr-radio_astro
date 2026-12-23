@@ -29,25 +29,33 @@ namespace gr {
 
     /*!
      * \brief Event Detection by comparison of signal to RMS Noise level.
+     * \ingroup rail
+     *
+     * \details
      * event detection: fill a circular buffer with complex samples and
      * search for peaks nsigma above the RMS of the data stream
+     *
      * input:
      * complex vector of I/Q samples
      * parameters
-     * 1. Vector length
+     * 1. Vector length, 32 to 16384
      * 2. Number of sigma to declare an event
-     * 3. Bandwidth used to unwind the time of the event in circular buffer
-     * 4. Estimated time it takes for sample to go from input of horn to block
-     * 5. Mode: 1: Monitor, just pass input data,
-     *          2: Detect events and repeatedly output the last event
+     * 3. Center frequency (Hz), only reported
+     * 4. Bandwidth (Hz) used to unwind the time of the event in circular buffer
+     * 5. Sample delay (s), only reported
+     * 6. Mode: 0: Monitor, just pass input data,
+     *          any other number: Detect events
      * output:
-     * 1: Vector of complex I/Q samples
-     * Event is tagged with three floating point values:
-     * 1. Modified Julian Date of Event
-     * 2. Peak intensity
-     * 3. RMS of data stream near event
-     * \ingroup rail
-     *
+     * 1: Vector of complex I/Q samples.  Each event is output once, with its
+     *    peak in the middle
+     * Events have these tags:
+     * MJD      Modified Julian Date of the event
+     * UTC      fraction of the day, more precise than in MJD
+     * PEAK     peak intensity
+     * RMS      RMS of data stream near event
+     * EVECTOR, ENV, VOFFSET, EOFFSET  place of the event in the data stream
+     * Now and then a vector also has the tags VMJD, VUTC, VCOUNT, NV and VOFFSET,
+     * with the time and the count of the input vectors
      */
     class RAIL_API detect : virtual public gr::block
     {
@@ -63,19 +71,24 @@ namespace gr {
        * creating new instances.
        */
       static sptr make(int vec_length, float dms, float f_obs, float bw, float t_int, int nt);
-   
-      virtual void set_dms(float dms) = 0;  // This is the nsigma parameter
 
+      //! \brief Set the number of sigma to declare an event
+      virtual void set_dms(float dms) = 0;
+
+      //! \brief Set the bandwidth (Hz)
       virtual void set_bw(float bw) = 0;
 
+      //! \brief Set the center frequency (Hz)
       virtual void set_freq(float f_obs) = 0;
 
+      //! \brief Set the sample delay (s)
       virtual void set_dt(float t_int) = 0;
 
-      virtual void set_mode(int nt) = 0;  // Data stream (mode == 0) or event
-      
-      virtual void set_vlen(int vec_length) = 0;  // Vector Length
-   
+      //! \brief Set the mode, 0: monitor, any other number: detect events
+      virtual void set_mode(int nt) = 0;
+
+      //! \brief The vector length can not change.  This only reports a different length
+      virtual void set_vlen(int vec_length) = 0;
     };
 
   } // namespace rail
