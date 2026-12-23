@@ -1,0 +1,27 @@
+name: radio-check
+on: {push: {branches: [radio-check]}}
+permissions: {contents: read}
+jobs:
+  sim:
+    strategy: {fail-fast: false, matrix: {v: ['22.04','24.04','26.04']}}
+    runs-on: ubuntu-24.04
+    container: {image: "ubuntu:${{ matrix.v }}"}
+    timeout-minutes: 60
+    env: {DEBIAN_FRONTEND: noninteractive}
+    steps:
+      - run: |
+          printf 'Acquire::Retries "5";\nAcquire::http::Timeout "20";\nAPT::Get::Assume-Yes "true";\n' > /etc/apt/apt.conf.d/99ci
+          apt-get update -q >/dev/null && apt-get install -q sudo git ca-certificates xvfb procps libsoapysdr-dev soapysdr-tools >/dev/null
+      - uses: actions/checkout@v7
+      - shell: bash
+        run: |
+          apt-get install -q $(sed -n 's/^sudo apt-get install //p' docs/installation.md) >/dev/null
+          cmake -S . -B build -DPYTHON_EXECUTABLE=/usr/bin/python3 >/dev/null 2>&1 && cmake --build build >/dev/null 2>&1 && cmake --install build >/dev/null; echo "RUN install rc=$?"
+          set +e; export CHK=$PWD/.check
+          find / -name "libLMS7Support.so" -not -path "/proc/*" -delete 2>/dev/null
+          M=$(SoapySDRUtil --info | grep -oE "/[^ ]*modules0.8" | head -1); g++ -shared -fPIC -O2 -std=c++14 .check/fakelime.cpp -o $M/libfakelime.so -lSoapySDR; echo "RUN fake rc=$?"
+          Xvfb :9 -screen 0 1600x1000x24 >/dev/null 2>&1 & export DISPLAY=:9
+          mkdir -p /tmp/gen; for g in $(git ls-files 'applications/nsf/*.grc' | xargs grep -lE "id: (osmosdr|rtlsdr)_source"); do grcc -o /tmp/gen $g >/tmp/g.log 2>&1 || echo "RUN GRC BAD $g"; done; echo "RUN generated $(ls /tmp/gen/*.py | wc -l)"
+          bash .check/all.sh saved $PWD/applications NsfIntegrate24 NsfIntegrate25 NsfIntegrate30 NsfIntegrate60 NsfIntegrate100 NsfDetect24 NsfDetect25 NsfDetect30 NsfDetect60 NsfDetect100 NsfDetectLog60 NsfWatch24 NsfWatch25 NsfWatch30 NsfWatch60 NsfWatch100 NsfWatch100NoGui NsfWatchNoGui60
+          bash .check/all.sh generated $PWD/applications NsfDetectHist60 NsfIntegrate60 NsfDetect60
+          true
