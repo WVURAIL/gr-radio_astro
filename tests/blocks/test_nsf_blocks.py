@@ -229,7 +229,7 @@ class Programs(unittest.TestCase):
 
     def test_programs_call_the_blocks_correctly(self):
         programs = sorted(NSF.glob("*.py"))
-        self.assertEqual(len(programs), 39)
+        self.assertEqual(len(programs), 40)
         for path in programs:
             tree = ast.parse(path.read_text())
             for call in (node for node in ast.walk(tree) if isinstance(node, ast.Call)):
@@ -254,7 +254,7 @@ class Programs(unittest.TestCase):
                     length = eval(ast.unparse(node.args[0]), {"fftsize": fftsize, "min": min})
                     self.assertIn(length, (1024, 2048), path.name)
                     count += 1
-        self.assertEqual(count, 25)
+        self.assertEqual(count, 26)
 
     def test_settings_files_exist(self):
         for path in sorted(NSF.glob("*.py")):
