@@ -7,7 +7,7 @@ sudo apt-get update
 sudo apt-get install gnuradio-dev gr-osmosdr airspy cmake build-essential git python3-ephem python3-h5py python3-matplotlib python3-yaml
 ```
 
-LimeSDR, PlutoSDR and SDRplay receivers need [their own drivers](receivers.md) as well.
+LimeSDR and SDRplay receivers need [their own drivers](receivers.md) as well, and so do Glen Langston's programs for the PlutoSDR.
 Then download, build, test and install:
 
 ```sh
