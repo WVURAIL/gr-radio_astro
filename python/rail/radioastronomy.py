@@ -899,7 +899,7 @@ class Spectrum(object):
         for line in inlines:
             parts = line.split()
             # exit when reaching end of the header
-            if linecount == 0:
+            if linecount == 0 and len(parts) > 1:
                 parts[1] = parts[1].upper()
                 if parts[1] not in ('FILE:', 'FILE'):
                     print("Warning: this may not be an NSF Spectrum file. First line: %s" % (line.strip()))
@@ -915,6 +915,8 @@ class Spectrum(object):
                 return linecount
 # if a comment or parameter line, decode value
             if line[0] == '#':
+                if len(parts) < 2:         # only the "#"
+                    continue
 # parse keywords as upper case: ie Ra == RA
                 parts[1] = parts[1].upper()
                 if parts[1] == 'UTC':
@@ -1149,7 +1151,7 @@ class Spectrum(object):
         # Read the file.
         try:
             if os.path.isfile(fullname):
-                f2 = open(fullname, 'r')
+                f2 = open(fullname, 'r', encoding='utf-8', errors='replace')
             else:
                 print("Not a valid file name: %s" % (fullname))
                 self.nChan = 0

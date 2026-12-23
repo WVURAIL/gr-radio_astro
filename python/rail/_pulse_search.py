@@ -32,7 +32,10 @@ def snr(signal, noise, pulse):
     """Return the signal-to-noise ratio of the pulses in one time series, after a matched filter.
 
     It is the mean height of the peaks above the noise, in standard deviations of the noise.
+    It is 0 if the noise never changes, for example because its input is not connected.
     """
+    if noise.min() == noise.max():
+        return 0.
     signal = np.convolve(signal, pulse, mode="same")
     noise = np.convolve(noise, pulse, mode="valid")
     found = peaks(signal, signal.mean())

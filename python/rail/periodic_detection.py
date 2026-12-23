@@ -66,7 +66,9 @@ class periodic_detection(gr.decim_block):
             rows = slice(i * self.n_dms, (i + 1) * self.n_dms)
             spectra = spectrum(input_items[0][rows])
             signal, noise = self.fold(spectra), self.fold(spectrum(input_items[1][rows]))
-            ratio = (signal.max(axis=1) - noise.mean(axis=1)) / noise.std(axis=1)
+            with np.errstate(divide="ignore", invalid="ignore"):
+                ratio = (signal.max(axis=1) - noise.mean(axis=1)) / noise.std(axis=1)
+            ratio[np.ptp(input_items[1][rows], axis=1) == 0] = 0    # no noise to compare with
             found = ratio.max() > self.threshold
             out[i] = spectra[ratio.argmax()] if found else 0
             print("PULSAR DETECTED" if found else "NO PULSAR DETECTED", flush=True)
