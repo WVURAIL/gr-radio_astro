@@ -53,8 +53,18 @@ Spectra are saved in `~/telescope/data` and events in `~/telescope/events`. Most
 Receivers deliver samples in blocks, and an event gets its time when its block arrives. It can be late by one block: 11 ms for an Airspy Mini at 6 MHz, 55 ms for an RTL-SDR at 2.4 MHz.
 The supplied settings and calibration files (`Hot.hot`, `Cold.ast`, `Ref.ast`) come from earlier telescopes.
 Before you keep data, enter your own settings and make your own calibration.
-The longitude and latitude have no box in the windows: change the `TELLON` and `TELLAT` lines in the program's `.not` files, for example `Integrate24.not` and `Integrate24Event.not`.
+The longitude and latitude have no box in the windows: change the `TELLON` and `TELLAT` lines in the program's `.not` files.
 West is negative, and decimal degrees such as `-79.84` also work. Some memos call this file `Watch.not`.
+
+| Program | Notes files |
+| --- | --- |
+| `NsfIntegrate24` | `Integrate24.not` |
+| `NsfWatch24` | `Integrate24.not` and `Integrate24Event.not` |
+| `NsfDetect24` | `Detect24.not` |
+| `NsfDetect80`, `NsfDetect80Web` | `Integrate80Event.not` |
+| `NsfDetect90` | `Integrate90Event.not` |
+
+The other programs follow the first three rows, with their own number.
 
 ## Use the window
 
