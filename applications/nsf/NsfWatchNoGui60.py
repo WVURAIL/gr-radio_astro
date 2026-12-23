@@ -20,7 +20,7 @@ import signal
 from argparse import ArgumentParser
 from gnuradio.eng_arg import eng_float, intx
 from gnuradio import eng_notation
-from gnuradio import radio_astro
+from gnuradio import dspira
 import configparser
 import osmosdr
 import time
@@ -149,13 +149,13 @@ class NsfWatchNoGui60(gr.top_block):
         # Blocks
         ##################################################
 
-        self.radio_astro_vmedian_0_0_1_0 = radio_astro.vmedian(fftsize, 4)
-        self.radio_astro_vmedian_0_0_1 = radio_astro.vmedian(fftsize, 4)
-        self.radio_astro_vmedian_0_0_0 = radio_astro.vmedian(fftsize, 4)
-        self.radio_astro_vmedian_0 = radio_astro.vmedian(fftsize, 4)
-        self.radio_astro_ra_event_sink_0 = radio_astro.ra_event_sink(ObsName+"Event.not", fftsize, Frequency, Bandwidth, True, 'Event Detection', Observer, Telescope, Device, float(Gain1), Azimuth, Elevation)
-        self.radio_astro_ra_ascii_sink_0 = radio_astro.ra_ascii_sink(ObsName+".not", observer, fftsize, Frequency, Bandwidth, Azimuth, Elevation, 1, 0, (4**4), nAve, telescope_save, device_save, float(Gain1), float(Gain2), float(Gain3))
-        self.radio_astro_detect_0 = radio_astro.detect(fftsize, nsigma, Frequency, Bandwidth, fftsize/Bandwidth, True)
+        self.radio_astro_vmedian_0_0_1_0 = dspira.vmedian(fftsize, 4)
+        self.radio_astro_vmedian_0_0_1 = dspira.vmedian(fftsize, 4)
+        self.radio_astro_vmedian_0_0_0 = dspira.vmedian(fftsize, 4)
+        self.radio_astro_vmedian_0 = dspira.vmedian(fftsize, 4)
+        self.radio_astro_ra_event_sink_0 = dspira.ra_event_sink(ObsName+"Event.not", fftsize, Frequency, Bandwidth, True, 'Event Detection', Observer, Telescope, Device, float(Gain1), Azimuth, Elevation)
+        self.radio_astro_ra_ascii_sink_0 = dspira.ra_ascii_sink(ObsName+".not", observer, fftsize, Frequency, Bandwidth, Azimuth, Elevation, 1, 0, (4**4), nAve, telescope_save, device_save, float(Gain1), float(Gain2), float(Gain3))
+        self.radio_astro_detect_0 = dspira.detect(fftsize, nsigma, Frequency, Bandwidth, fftsize/Bandwidth, True)
         self.osmosdr_source_0 = osmosdr.source(
             args="numchan=" + str(1) + " " + Device
         )

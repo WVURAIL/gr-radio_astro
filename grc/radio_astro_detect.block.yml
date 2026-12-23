@@ -1,10 +1,10 @@
 id: radio_astro_detect
 label: detect
-category: '[radio_astro]'
+category: '[DSPIRA]'
 
 templates:
-  imports: from gnuradio import radio_astro
-  make: radio_astro.detect(${vec_length}, ${dms}, ${f_obs}, ${bw}, ${t_int}, ${mode})
+  imports: from gnuradio import dspira
+  make: dspira.detect(${vec_length}, ${dms}, ${f_obs}, ${bw}, ${t_int}, ${mode})
   callbacks:
     - set_dms(${dms})
     - set_vlen(${vec_length})

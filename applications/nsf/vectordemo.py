@@ -36,7 +36,7 @@ import signal
 from argparse import ArgumentParser
 from gnuradio.eng_arg import eng_float, intx
 from gnuradio import eng_notation
-from gnuradio import radio_astro
+from gnuradio import dspira
 
 from gnuradio import qtgui
 
@@ -82,10 +82,10 @@ class vectordemo(gr.top_block, Qt.QWidget):
         ##################################################
         # Blocks
         ##################################################
-        self.radio_astro_ra_vmedian_0_0 = radio_astro.ra_vmedian(fftsize, 4)
-        self.radio_astro_ra_vmedian_0 = radio_astro.ra_vmedian(fftsize, 4)
-        self.radio_astro_ra_vave_0_0 = radio_astro.ra_vave(fftsize, 4)
-        self.radio_astro_ra_vave_0 = radio_astro.ra_vave(fftsize, 4)
+        self.radio_astro_ra_vmedian_0_0 = dspira.ra_vmedian(fftsize, 4)
+        self.radio_astro_ra_vmedian_0 = dspira.ra_vmedian(fftsize, 4)
+        self.radio_astro_ra_vave_0_0 = dspira.ra_vave(fftsize, 4)
+        self.radio_astro_ra_vave_0 = dspira.ra_vave(fftsize, 4)
         self.qtgui_vector_sink_f_0 = qtgui.vector_sink_f(
             fftsize,
             0,

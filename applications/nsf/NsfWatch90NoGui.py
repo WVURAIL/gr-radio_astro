@@ -18,7 +18,7 @@ from gnuradio.fft import window
 from gnuradio.filter import firdes
 from optparse import OptionParser
 import configparser
-from gnuradio import radio_astro
+from gnuradio import dspira
 from gnuradio import sdrplay3
 
 
@@ -173,16 +173,16 @@ class NsfWatch90NoGui(gr.top_block):
         self.sdrplay3_rsp1a_0.set_debug_mode(bool(DebugOn))
         self.sdrplay3_rsp1a_0.set_sample_sequence_gaps_check(False)
         self.sdrplay3_rsp1a_0.set_show_gain_changes(True)
-        self.radio_astro_vmedian_0_0_1_0 = radio_astro.vmedian(fftsize, 4)
-        self.radio_astro_vmedian_0_0_1 = radio_astro.vmedian(fftsize, 4)
-        self.radio_astro_vmedian_0_0_0 = radio_astro.vmedian(fftsize, 4)
-        self.radio_astro_vmedian_0_0 = radio_astro.vmedian(fftsize, 4)
-        self.radio_astro_vmedian_0 = radio_astro.vmedian(fftsize, 4)
-        self.radio_astro_ra_event_sink_0 = radio_astro.ra_event_sink(ObsName+"Event.not", 2*fftsize, Frequency, Bandwidth, EventMode, 'Event Detection', 'Observer', Telescope, Device, float(Gain1), Azimuth, Elevation)
-        self.radio_astro_ra_event_log_0 = radio_astro.ra_event_log('', 'Event Detection', 2*fftsize, Bandwidth)
-        self.radio_astro_ra_ascii_sink_0 = radio_astro.ra_ascii_sink(ObsName+".not", observer, fftsize, Frequency, Bandwidth, Azimuth, Elevation, Record,
+        self.radio_astro_vmedian_0_0_1_0 = dspira.vmedian(fftsize, 4)
+        self.radio_astro_vmedian_0_0_1 = dspira.vmedian(fftsize, 4)
+        self.radio_astro_vmedian_0_0_0 = dspira.vmedian(fftsize, 4)
+        self.radio_astro_vmedian_0_0 = dspira.vmedian(fftsize, 4)
+        self.radio_astro_vmedian_0 = dspira.vmedian(fftsize, 4)
+        self.radio_astro_ra_event_sink_0 = dspira.ra_event_sink(ObsName+"Event.not", 2*fftsize, Frequency, Bandwidth, EventMode, 'Event Detection', 'Observer', Telescope, Device, float(Gain1), Azimuth, Elevation)
+        self.radio_astro_ra_event_log_0 = dspira.ra_event_log('', 'Event Detection', 2*fftsize, Bandwidth)
+        self.radio_astro_ra_ascii_sink_0 = dspira.ra_ascii_sink(ObsName+".not", observer, fftsize, Frequency, Bandwidth, Azimuth, Elevation, Record,
             0, 4**5, nAve, telescope_save, device_save, float(Gain1), float(IF_attn), float(IF_attn))
-        self.radio_astro_detect_0 = radio_astro.detect(2*fftsize, nsigma, Frequency, Bandwidth, fftsize/Bandwidth, EventMode)
+        self.radio_astro_detect_0 = dspira.detect(2*fftsize, nsigma, Frequency, Bandwidth, fftsize/Bandwidth, EventMode)
         self.fft_vxx_0 = fft.fft_vcc(fftsize, True, (window.hamming(fftsize)), True, 1)
         self.blocks_stream_to_vector_0_0_0 = blocks.stream_to_vector(gr.sizeof_gr_complex*1, 2*fftsize)
         self.blocks_stream_to_vector_0_0 = blocks.stream_to_vector(gr.sizeof_gr_complex*1, fftsize)

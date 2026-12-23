@@ -31,7 +31,7 @@ from gnuradio.filter import firdes
 from gnuradio.qtgui import Range, RangeWidget
 from optparse import OptionParser
 import configparser
-from gnuradio import radio_astro
+from gnuradio import dspira
 from gnuradio import sdrplay3
 import sip
 import sys
@@ -387,9 +387,9 @@ class NsfDetect90(gr.top_block, Qt.QWidget):
         self.sdrplay3_rsp1a_0.set_debug_mode(bool(DebugOn))
         self.sdrplay3_rsp1a_0.set_sample_sequence_gaps_check(True)
         self.sdrplay3_rsp1a_0.set_show_gain_changes(True)
-        self.radio_astro_ra_event_sink_0 = radio_astro.ra_event_sink(ObsName+"Event.not", fftsize, Frequency, Bandwidth, EventMode, 'Event Detection', 'Observer', Telescope, Device, float(Gain1), Azimuth, Elevation)
-        self.radio_astro_ra_event_log_0 = radio_astro.ra_event_log('', 'Event Detection', fftsize, Bandwidth)
-        self.radio_astro_detect_0 = radio_astro.detect(fftsize, nsigma, Frequency, Bandwidth, fftsize/Bandwidth, 2)
+        self.radio_astro_ra_event_sink_0 = dspira.ra_event_sink(ObsName+"Event.not", fftsize, Frequency, Bandwidth, EventMode, 'Event Detection', 'Observer', Telescope, Device, float(Gain1), Azimuth, Elevation)
+        self.radio_astro_ra_event_log_0 = dspira.ra_event_log('', 'Event Detection', fftsize, Bandwidth)
+        self.radio_astro_detect_0 = dspira.detect(fftsize, nsigma, Frequency, Bandwidth, fftsize/Bandwidth, 2)
         self.qtgui_time_sink_x_0_0 = qtgui.time_sink_c(
         	fftsize, #size
         	Bandwidth, #samp_rate

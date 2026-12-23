@@ -36,7 +36,7 @@ import sys
 import signal
 from argparse import ArgumentParser
 from gnuradio.eng_arg import eng_float, intx
-from gnuradio import radio_astro
+from gnuradio import dspira
 import configparser
 import osmosdr
 import time
@@ -402,13 +402,13 @@ class NsfIntegrate30(gr.top_block, Qt.QWidget):
         self.rtlsdr_source_0.set_antenna('', 0)
         self.rtlsdr_source_0.set_bandwidth(Bandwidth, 0)
         self.rtlsdr_source_0.set_processor_affinity([3])
-        self.radio_astro_vmedian_0_1 = radio_astro.vmedian(fftsize, 4)
-        self.radio_astro_vmedian_0_0_0_0 = radio_astro.vmedian(fftsize, 4)
-        self.radio_astro_vmedian_0_0_0 = radio_astro.vmedian(fftsize, 4)
-        self.radio_astro_vmedian_0_0 = radio_astro.vmedian(fftsize, 4)
-        self.radio_astro_vmedian_0 = radio_astro.vmedian(fftsize, 4)
-        self.radio_astro_ra_integrate_1 = radio_astro.ra_integrate(ObsName+".not", observer, fftsize, Frequency, Bandwidth, Azimuth, Elevation, Record, obstype, int(4**5), units, 295., 10.)
-        self.radio_astro_ra_ascii_sink_0 = radio_astro.ra_ascii_sink(ObsName+".not", observer, fftsize, Frequency, Bandwidth, Azimuth, Elevation, Record, obstype, 4**5, nAve, Telescope, Device, float(Gain1), float(Gain2), float(Gain2))
+        self.radio_astro_vmedian_0_1 = dspira.vmedian(fftsize, 4)
+        self.radio_astro_vmedian_0_0_0_0 = dspira.vmedian(fftsize, 4)
+        self.radio_astro_vmedian_0_0_0 = dspira.vmedian(fftsize, 4)
+        self.radio_astro_vmedian_0_0 = dspira.vmedian(fftsize, 4)
+        self.radio_astro_vmedian_0 = dspira.vmedian(fftsize, 4)
+        self.radio_astro_ra_integrate_1 = dspira.ra_integrate(ObsName+".not", observer, fftsize, Frequency, Bandwidth, Azimuth, Elevation, Record, obstype, int(4**5), units, 295., 10.)
+        self.radio_astro_ra_ascii_sink_0 = dspira.ra_ascii_sink(ObsName+".not", observer, fftsize, Frequency, Bandwidth, Azimuth, Elevation, Record, obstype, 4**5, nAve, Telescope, Device, float(Gain1), float(Gain2), float(Gain2))
         self.qtgui_vector_sink_f_0_0 = qtgui.vector_sink_f(
             fftsize,
             xmins[Xaxis],

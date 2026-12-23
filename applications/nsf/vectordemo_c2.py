@@ -36,7 +36,7 @@ import sys
 import signal
 from argparse import ArgumentParser
 from gnuradio.eng_arg import eng_float, intx
-from gnuradio import radio_astro
+from gnuradio import dspira
 
 
 
@@ -96,8 +96,8 @@ class vectordemo_c2(gr.top_block, Qt.QWidget):
             self.top_grid_layout.setRowStretch(r, 1)
         for c in range(0, 2):
             self.top_grid_layout.setColumnStretch(c, 1)
-        self.radio_astro_vmedian_0_0 = radio_astro.vmedian(fftsize, decimate)
-        self.radio_astro_vmedian_0 = radio_astro.vmedian(fftsize, decimate)
+        self.radio_astro_vmedian_0_0 = dspira.vmedian(fftsize, decimate)
+        self.radio_astro_vmedian_0 = dspira.vmedian(fftsize, decimate)
         self.qtgui_vector_sink_f_0 = qtgui.vector_sink_f(
             fftsize,
             0,

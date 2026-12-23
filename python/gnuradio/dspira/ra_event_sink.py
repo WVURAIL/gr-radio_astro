@@ -40,7 +40,7 @@ import datetime
 import numpy as np
 from gnuradio import gr
 import pmt
-from gnuradio.radio_astro import jdutil, radioastronomy
+from . import jdutil, radioastronomy
 
 class ra_event_sink(gr.sync_block):
     """

@@ -18,16 +18,16 @@
  * Boston, MA 02110-1301, USA.
  */
 
-#ifndef INCLUDED_RADIO_ASTRO_VMEDIAN_IMPL_H
-#define INCLUDED_RADIO_ASTRO_VMEDIAN_IMPL_H
+#ifndef INCLUDED_DSPIRA_VMEDIAN_IMPL_H
+#define INCLUDED_DSPIRA_VMEDIAN_IMPL_H
 
-#include <gnuradio/radio_astro/vmedian.h>
+#include "vmedian.h"
 
 #define MAX_VLEN (16384)
 #define MAX_DECIMATE (14)
 
 namespace gr {
-  namespace radio_astro {
+  namespace dspira {
 
     class vmedian_impl : public vmedian
     {
@@ -63,7 +63,7 @@ namespace gr {
            gr_vector_void_star &output_items);
 
     }; 
-  } // namespace radio_astro
+  } // namespace dspira
 } // namespace gr
 
-#endif /* INCLUDED_RADIO_ASTRO_VMEDIAN_IMPL_H */
+#endif /* INCLUDED_DSPIRA_VMEDIAN_IMPL_H */

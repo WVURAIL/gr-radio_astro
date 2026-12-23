@@ -47,8 +47,7 @@ import datetime
 import numpy as np
 from gnuradio import gr
 import copy
-from gnuradio.radio_astro import radioastronomy
-from gnuradio.radio_astro import filters
+from . import filters, radioastronomy
 
 # this block has 5 output spectra:
 # 1st is just the input spectrum

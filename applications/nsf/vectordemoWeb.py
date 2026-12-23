@@ -21,7 +21,7 @@ import signal
 from argparse import ArgumentParser
 from gnuradio.eng_arg import eng_float, intx
 from gnuradio import eng_notation
-from gnuradio import radio_astro
+from gnuradio import dspira
 import bokehgui
 
 
@@ -42,10 +42,10 @@ class vectordemoWeb(gr.top_block):
         ##################################################
         # Blocks
         ##################################################
-        self.radio_astro_ra_vmedian_0_0 = radio_astro.ra_vmedian(fftsize, 4)
-        self.radio_astro_ra_vmedian_0 = radio_astro.ra_vmedian(fftsize, 4)
-        self.radio_astro_ra_vave_0_0 = radio_astro.ra_vave(fftsize, 4)
-        self.radio_astro_ra_vave_0 = radio_astro.ra_vave(fftsize, 4)
+        self.radio_astro_ra_vmedian_0_0 = dspira.ra_vmedian(fftsize, 4)
+        self.radio_astro_ra_vmedian_0 = dspira.ra_vmedian(fftsize, 4)
+        self.radio_astro_ra_vave_0_0 = dspira.ra_vave(fftsize, 4)
+        self.radio_astro_ra_vave_0 = dspira.ra_vave(fftsize, 4)
         self.fft_vxx_0 = fft.fft_vcc(fftsize, True, window.blackmanharris(1024), False, 1)
         self.bokehgui_vector_sink_x_0 = bokehgui.vec_sink_f_proc(fftsize,
                              "",                     3                    )

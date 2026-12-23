@@ -35,7 +35,7 @@ import sys
 import signal
 from argparse import ArgumentParser
 from gnuradio.eng_arg import eng_float, intx
-from gnuradio import radio_astro
+from gnuradio import dspira
 from gnuradio import sdrplay3
 
 
@@ -116,11 +116,11 @@ class NsfSdrplayTest80(gr.top_block, Qt.QWidget):
         self.sdrplay3_rsp1a_0.set_debug_mode(False)
         self.sdrplay3_rsp1a_0.set_sample_sequence_gaps_check(False)
         self.sdrplay3_rsp1a_0.set_show_gain_changes(False)
-        self.radio_astro_vmedian_0_2_0 = radio_astro.vmedian(fftsize, 4)
-        self.radio_astro_vmedian_0_2 = radio_astro.vmedian(fftsize, 4)
-        self.radio_astro_vmedian_0_1 = radio_astro.vmedian(fftsize, 4)
-        self.radio_astro_vmedian_0_0 = radio_astro.vmedian(fftsize, 4)
-        self.radio_astro_vmedian_0 = radio_astro.vmedian(fftsize, 4)
+        self.radio_astro_vmedian_0_2_0 = dspira.vmedian(fftsize, 4)
+        self.radio_astro_vmedian_0_2 = dspira.vmedian(fftsize, 4)
+        self.radio_astro_vmedian_0_1 = dspira.vmedian(fftsize, 4)
+        self.radio_astro_vmedian_0_0 = dspira.vmedian(fftsize, 4)
+        self.radio_astro_vmedian_0 = dspira.vmedian(fftsize, 4)
         self.qtgui_vector_sink_f_0_0 = qtgui.vector_sink_f(
             fftsize,
             Frequency-(samp_rate/2.),

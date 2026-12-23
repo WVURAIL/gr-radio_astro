@@ -1,10 +1,10 @@
 id: radio_astro_ra_vave
 label: ra_vave
-category: '[radio_astro]'
+category: '[DSPIRA]'
 
 templates:
-  imports: from gnuradio import radio_astro
-  make: radio_astro.ra_vave(${vlen}, ${decimate})
+  imports: from gnuradio import dspira
+  make: dspira.ra_vave(${vlen}, ${decimate})
   callbacks:
     - set_decimate(${decimate})
 #  Make one 'parameters' list entry for every parameter you want settable from the GUI.

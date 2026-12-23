@@ -20,10 +20,10 @@
 /* HISTORY */
 /* 21MAR24 GIL reduce maximum buffer size */
 
-#ifndef INCLUDED_RADIO_ASTRO_DETECT_IMPL_H
-#define INCLUDED_RADIO_ASTRO_DETECT_IMPL_H
+#ifndef INCLUDED_DSPIRA_DETECT_IMPL_H
+#define INCLUDED_DSPIRA_DETECT_IMPL_H
 
-#include <gnuradio/radio_astro/detect.h>
+#include "detect.h"
 
 #ifndef TIME_UTC                   // must define utc time flag
 #define TIME_UTC    1
@@ -60,7 +60,7 @@ static const short DaysMarch1ToBeginingOfMonth[12] = {
   31 + 30 + 31 + 30 + 31 + 31 + 30 + 31 + 30 + 31 + 31 };
 
 namespace gr {
-  namespace radio_astro {
+  namespace dspira {
 
     class detect_impl : public detect
     {
@@ -146,7 +146,7 @@ namespace gr {
 
       double get_mjdutc( double * utc); // returns long MJD
     }; 
-  } // namespace radio_astro
+  } // namespace dspira
 } // namespace gr
 
-#endif /* INCLUDED_RADIO_ASTRO_DETECT_IMPL_H */
+#endif /* INCLUDED_DSPIRA_DETECT_IMPL_H */

@@ -1,10 +1,10 @@
 id: radio_astro_ra_event_log
 label: ra_event_log
-category: '[radio_astro]'
+category: '[DSPIRA]'
 
 templates:
-  imports: from gnuradio import radio_astro
-  make: radio_astro.ra_event_log(${logname}, ${note}, ${vlen}, ${bandwidth})
+  imports: from gnuradio import dspira
+  make: dspira.ra_event_log(${logname}, ${note}, ${vlen}, ${bandwidth})
   callbacks:
     - set_logname(${logname})
     - set_note(${note})

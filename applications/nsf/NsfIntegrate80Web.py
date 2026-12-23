@@ -21,7 +21,7 @@ import sys
 import signal
 from argparse import ArgumentParser
 from gnuradio.eng_arg import eng_float, intx
-from gnuradio import radio_astro
+from gnuradio import dspira
 from gnuradio import sdrplay3
 import configparser
 
@@ -209,17 +209,17 @@ class NsfIntegrate80Web(gr.top_block):
         self.sdrplay3_rsp1a_0.set_debug_mode(bool(DebugOn))
         self.sdrplay3_rsp1a_0.set_sample_sequence_gaps_check(False)
         self.sdrplay3_rsp1a_0.set_show_gain_changes(True)
-        self.radio_astro_vmedian_0_3_2 = radio_astro.vmedian(fftsize, 4)
-        self.radio_astro_vmedian_0_3_1 = radio_astro.vmedian(fftsize, 4)
-        self.radio_astro_vmedian_0_3_0 = radio_astro.vmedian(fftsize, 4)
-        self.radio_astro_vmedian_0_3 = radio_astro.vmedian(fftsize, 4)
-        self.radio_astro_vmedian_0_2_0 = radio_astro.vmedian(fftsize, 4)
-        self.radio_astro_vmedian_0_2 = radio_astro.vmedian(fftsize, 4)
-        self.radio_astro_vmedian_0_1 = radio_astro.vmedian(fftsize, 4)
-        self.radio_astro_vmedian_0_0 = radio_astro.vmedian(fftsize, 4)
-        self.radio_astro_vmedian_0 = radio_astro.vmedian(fftsize, 4)
-        self.radio_astro_ra_integrate_1 = radio_astro.ra_integrate(ObsName+".not", observers_save, fftsize, Frequencys, Bandwidths, Azimuth, Elevation, Record, obstype, 4**5, units, 295., 10.)
-        self.radio_astro_ra_ascii_sink_0 = radio_astro.ra_ascii_sink(ObsName+".not", observer, fftsize, Frequencys, Bandwidths, Azimuth, Elevation, Record, obstype, 4**5, nAve, telescope_save, device_save, Gain1, float(Gain2), float(Gain2))
+        self.radio_astro_vmedian_0_3_2 = dspira.vmedian(fftsize, 4)
+        self.radio_astro_vmedian_0_3_1 = dspira.vmedian(fftsize, 4)
+        self.radio_astro_vmedian_0_3_0 = dspira.vmedian(fftsize, 4)
+        self.radio_astro_vmedian_0_3 = dspira.vmedian(fftsize, 4)
+        self.radio_astro_vmedian_0_2_0 = dspira.vmedian(fftsize, 4)
+        self.radio_astro_vmedian_0_2 = dspira.vmedian(fftsize, 4)
+        self.radio_astro_vmedian_0_1 = dspira.vmedian(fftsize, 4)
+        self.radio_astro_vmedian_0_0 = dspira.vmedian(fftsize, 4)
+        self.radio_astro_vmedian_0 = dspira.vmedian(fftsize, 4)
+        self.radio_astro_ra_integrate_1 = dspira.ra_integrate(ObsName+".not", observers_save, fftsize, Frequencys, Bandwidths, Azimuth, Elevation, Record, obstype, 4**5, units, 295., 10.)
+        self.radio_astro_ra_ascii_sink_0 = dspira.ra_ascii_sink(ObsName+".not", observer, fftsize, Frequencys, Bandwidths, Azimuth, Elevation, Record, obstype, 4**5, nAve, telescope_save, device_save, Gain1, float(Gain2), float(Gain2))
         self.fft_vxx_0 = fft.fft_vcc(fftsize, True, window.hamming(fftsize), True, 1)
         self.bokehgui_vector_sink_x_0 = bokehgui.vec_sink_f_proc(fftsize,
                              "",                     4                    )

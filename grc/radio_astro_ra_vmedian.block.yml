@@ -1,10 +1,10 @@
 id: radio_astro_ra_vmedian
 label: ra_vmedian
-category: '[radio_astro]'
+category: '[DSPIRA]'
 
 templates:
-  imports: from gnuradio import radio_astro
-  make: radio_astro.ra_vmedian(${vlen}, ${decimate})
+  imports: from gnuradio import dspira
+  make: dspira.ra_vmedian(${vlen}, ${decimate})
   callbacks:
     - set_decimate(${decimate})
 #  Make one 'parameters' list entry for every parameter you want settable from the GUI.

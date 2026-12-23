@@ -18,14 +18,13 @@
  * Boston, MA 02110-1301, USA.
  */
 
-#ifndef INCLUDED_RADIO_ASTRO_DETECT_H
-#define INCLUDED_RADIO_ASTRO_DETECT_H
+#ifndef INCLUDED_DSPIRA_DETECT_H
+#define INCLUDED_DSPIRA_DETECT_H
 
-#include <gnuradio/radio_astro/api.h>
 #include <gnuradio/block.h>
 
 namespace gr {
-  namespace radio_astro {
+  namespace dspira {
 
     /*!
      * \brief Event Detection by comparison of signal to RMS Noise level.
@@ -46,20 +45,20 @@ namespace gr {
      * 1. Modified Julian Date of Event
      * 2. Peak intensity
      * 3. RMS of data stream near event
-     * \ingroup radio_astro
+     * \ingroup dspira
      *
      */
-    class RADIO_ASTRO_API detect : virtual public gr::block
+    class detect : virtual public gr::block
     {
      public:
       typedef std::shared_ptr<detect> sptr;
 
       /*!
-       * \brief Return a shared_ptr to a new instance of radio_astro::detect.
+       * \brief Return a shared_ptr to a new instance of dspira::detect.
        *
-       * To avoid accidental use of raw pointers, radio_astro::detect's
+       * To avoid accidental use of raw pointers, dspira::detect's
        * constructor is in a private implementation
-       * class. radio_astro::detect::make is the public interface for
+       * class. dspira::detect::make is the public interface for
        * creating new instances.
        */
       static sptr make(int vec_length, float dms, float f_obs, float bw, float t_int, int nt);
@@ -78,8 +77,8 @@ namespace gr {
    
     };
 
-  } // namespace radio_astro
+  } // namespace dspira
 } // namespace gr
 
-#endif /* INCLUDED_RADIO_ASTRO_DETECT_H */
+#endif /* INCLUDED_DSPIRA_DETECT_H */
 

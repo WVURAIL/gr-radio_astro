@@ -44,7 +44,7 @@
 #define EPSILON 0.03    // define small value for waiting for data 
 
 namespace gr {
-  namespace radio_astro {
+  namespace dspira {
 
     detect::sptr
     detect::make(int vec_length, float dms, float f_obs, float bw, float t_int, int nt)
@@ -609,6 +609,6 @@ namespace gr {
       // return detected event count, either 0 or 1
       return detected;
     } // end of detect_impl::event()
-  } /* namespace radio_astro */
+  } /* namespace dspira */
 } /* namespace gr */
 
