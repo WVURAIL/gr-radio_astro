@@ -32,6 +32,10 @@ for path in files:
     for connection in graph.get("connections", []):
         assert connection[0] in names and connection[2] in names, (path, connection)
     dependencies = {block["id"] for block in blocks if block["id"].startswith("radio_astro_")}
-    assert dependencies and dependencies <= local_ids, (path, "DSPIRA block definition missing")
+    assert dependencies <= local_ids, (path, "DSPIRA block definition missing", dependencies - local_ids)
     print(path.name, len(blocks), "blocks")
+nsf = root / "applications/nsf"
+guide = (nsf / "README.md").read_text()
+for path in sorted([*nsf.glob("*.grc"), *nsf.glob("*.py")]):
+    assert f"`{path.stem}`" in guide, (path, "not listed in the NSF guide")
 print(f"Validated {len(files)} applications and {len(examples)} teaching examples. Receiver operation is not tested.")

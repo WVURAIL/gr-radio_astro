@@ -47,5 +47,344 @@
     "original_filename": "lightning_detector_std.grc",
     "generation": "passed",
     "runtime_tested": false
+  },
+  {
+    "title": "NsfDetect100: detect and record events (Airspy, 10 MHz)",
+    "path": "applications/nsf/NsfDetect100.grc",
+    "original_filename": "NsfDetect100.grc",
+    "generation": "passed",
+    "runtime_tested": false
+  },
+  {
+    "title": "NsfDetect24: detect and record events (RTL-SDR, 2.4 MHz)",
+    "path": "applications/nsf/NsfDetect24.grc",
+    "original_filename": "NsfDetect24.grc",
+    "generation": "passed",
+    "runtime_tested": false
+  },
+  {
+    "title": "NsfDetect25: detect and record events (Airspy, 2.5 MHz)",
+    "path": "applications/nsf/NsfDetect25.grc",
+    "original_filename": "NsfDetect25.grc",
+    "generation": "passed",
+    "runtime_tested": false
+  },
+  {
+    "title": "NsfDetect30: detect and record events (Airspy Mini, 3 MHz)",
+    "path": "applications/nsf/NsfDetect30.grc",
+    "original_filename": "NsfDetect30.grc",
+    "generation": "passed",
+    "runtime_tested": false
+  },
+  {
+    "title": "NsfDetect45: detect and record events (PlutoSDR, 4.5 MHz)",
+    "path": "applications/nsf/NsfDetect45.grc",
+    "original_filename": "NsfDetect45.grc",
+    "generation": "passed",
+    "runtime_tested": false
+  },
+  {
+    "title": "NsfDetect60: detect and record events (Airspy Mini, 6 MHz)",
+    "path": "applications/nsf/NsfDetect60.grc",
+    "original_filename": "NsfDetect60.grc",
+    "generation": "passed",
+    "runtime_tested": false
+  },
+  {
+    "title": "NsfDetect80: detect and record events (SDRplay RSP1A, 8 MHz)",
+    "path": "applications/nsf/NsfDetect80.grc",
+    "original_filename": "NsfDetect80.grc",
+    "generation": "passed",
+    "runtime_tested": false,
+    "needs": [
+      "gr-sdrplay3"
+    ]
+  },
+  {
+    "title": "NsfDetect80Web: detect and record events, in a web browser (SDRplay RSP1A, 8 MHz)",
+    "path": "applications/nsf/NsfDetect80Web.grc",
+    "original_filename": "NsfDetect80Web.grc",
+    "generation": "passed",
+    "runtime_tested": false,
+    "needs": [
+      "gr-sdrplay3",
+      "gr-bokehgui"
+    ]
+  },
+  {
+    "title": "NsfDetect90: detect and record events (SDRplay RSP1A, 9 MHz)",
+    "path": "applications/nsf/NsfDetect90.grc",
+    "original_filename": "NsfDetect90.grc",
+    "generation": "passed",
+    "runtime_tested": false,
+    "needs": [
+      "gr-sdrplay3"
+    ]
+  },
+  {
+    "title": "NsfDetectHist45: detect and record events, with a histogram (PlutoSDR, 4.5 MHz)",
+    "path": "applications/nsf/NsfDetectHist45.grc",
+    "original_filename": "NsfDetectHist45.grc",
+    "generation": "passed",
+    "runtime_tested": false
+  },
+  {
+    "title": "NsfDetectHist60: detect and record events, with a histogram (Airspy Mini, 6 MHz)",
+    "path": "applications/nsf/NsfDetectHist60.grc",
+    "original_filename": "NsfDetectHist60.grc",
+    "generation": "passed",
+    "runtime_tested": false
+  },
+  {
+    "title": "NsfDetectLog60: detect and record events, with an event log (Airspy Mini, 6 MHz)",
+    "path": "applications/nsf/NsfDetectLog60.grc",
+    "original_filename": "NsfDetectLog60.grc",
+    "generation": "passed",
+    "runtime_tested": false
+  },
+  {
+    "title": "NsfIntegrate100: average and record spectra (Airspy, 10 MHz)",
+    "path": "applications/nsf/NsfIntegrate100.grc",
+    "original_filename": "NsfIntegrate100.grc",
+    "generation": "passed",
+    "runtime_tested": false
+  },
+  {
+    "title": "NsfIntegrate24: average and record spectra (RTL-SDR, 2.4 MHz)",
+    "path": "applications/nsf/NsfIntegrate24.grc",
+    "original_filename": "NsfIntegrate24.grc",
+    "generation": "passed",
+    "runtime_tested": false
+  },
+  {
+    "title": "NsfIntegrate25: average and record spectra (Airspy, 2.5 MHz)",
+    "path": "applications/nsf/NsfIntegrate25.grc",
+    "original_filename": "NsfIntegrate25.grc",
+    "generation": "passed",
+    "runtime_tested": false
+  },
+  {
+    "title": "NsfIntegrate30: average and record spectra (Airspy Mini, 3 MHz)",
+    "path": "applications/nsf/NsfIntegrate30.grc",
+    "original_filename": "NsfIntegrate30.grc",
+    "generation": "passed",
+    "runtime_tested": false
+  },
+  {
+    "title": "NsfIntegrate31: average and record spectra (PlutoSDR)",
+    "path": "applications/nsf/NsfIntegrate31.grc",
+    "original_filename": "NsfIntegrate31.grc",
+    "generation": "passed",
+    "runtime_tested": false
+  },
+  {
+    "title": "NsfIntegrate45: average and record spectra (PlutoSDR, 4.5 MHz)",
+    "path": "applications/nsf/NsfIntegrate45.grc",
+    "original_filename": "NsfIntegrate45.grc",
+    "generation": "passed",
+    "runtime_tested": false
+  },
+  {
+    "title": "NsfIntegrate60: average and record spectra (Airspy Mini, 6 MHz)",
+    "path": "applications/nsf/NsfIntegrate60.grc",
+    "original_filename": "NsfIntegrate60.grc",
+    "generation": "passed",
+    "runtime_tested": false
+  },
+  {
+    "title": "NsfIntegrate80: average and record spectra (SDRplay RSP1A, 8 MHz)",
+    "path": "applications/nsf/NsfIntegrate80.grc",
+    "original_filename": "NsfIntegrate80.grc",
+    "generation": "passed",
+    "runtime_tested": false,
+    "needs": [
+      "gr-sdrplay3"
+    ]
+  },
+  {
+    "title": "NsfIntegrate80Web: average and record spectra, in a web browser (SDRplay RSP1A, 8 MHz)",
+    "path": "applications/nsf/NsfIntegrate80Web.grc",
+    "original_filename": "NsfIntegrate80Web.grc",
+    "generation": "passed",
+    "runtime_tested": false,
+    "needs": [
+      "gr-sdrplay3",
+      "gr-bokehgui"
+    ]
+  },
+  {
+    "title": "NsfPing: send test pulses with a PlutoSDR (cable only)",
+    "path": "applications/nsf/NsfPing.grc",
+    "original_filename": "NsfPing.grc",
+    "generation": "passed",
+    "runtime_tested": false
+  },
+  {
+    "title": "NsfSdrplayTest80: check an SDRplay RSP1A at 8 MHz",
+    "path": "applications/nsf/NsfSdrplayTest80.grc",
+    "original_filename": "NsfSdrplayTest80.grc",
+    "generation": "passed",
+    "runtime_tested": false,
+    "needs": [
+      "gr-sdrplay3"
+    ]
+  },
+  {
+    "title": "NsfWatch100: record spectra and events (Airspy, 10 MHz)",
+    "path": "applications/nsf/NsfWatch100.grc",
+    "original_filename": "NsfWatch100.grc",
+    "generation": "passed",
+    "runtime_tested": false
+  },
+  {
+    "title": "NsfWatch100NoGui: record spectra and events, no window (Airspy, 10 MHz)",
+    "path": "applications/nsf/NsfWatch100NoGui.grc",
+    "original_filename": "NsfWatch100NoGui.grc",
+    "generation": "passed",
+    "runtime_tested": false
+  },
+  {
+    "title": "NsfWatch24: record spectra and events (RTL-SDR, 2.4 MHz)",
+    "path": "applications/nsf/NsfWatch24.grc",
+    "original_filename": "NsfWatch24.grc",
+    "generation": "passed",
+    "runtime_tested": false
+  },
+  {
+    "title": "NsfWatch25: record spectra and events (Airspy, 2.5 MHz)",
+    "path": "applications/nsf/NsfWatch25.grc",
+    "original_filename": "NsfWatch25.grc",
+    "generation": "passed",
+    "runtime_tested": false
+  },
+  {
+    "title": "NsfWatch30: record spectra and events (Airspy Mini, 3 MHz)",
+    "path": "applications/nsf/NsfWatch30.grc",
+    "original_filename": "NsfWatch30.grc",
+    "generation": "passed",
+    "runtime_tested": false
+  },
+  {
+    "title": "NsfWatch45: record spectra and events (PlutoSDR, 4.5 MHz)",
+    "path": "applications/nsf/NsfWatch45.grc",
+    "original_filename": "NsfWatch45.grc",
+    "generation": "passed",
+    "runtime_tested": false
+  },
+  {
+    "title": "NsfWatch60: record spectra and events (Airspy Mini, 6 MHz)",
+    "path": "applications/nsf/NsfWatch60.grc",
+    "original_filename": "NsfWatch60.grc",
+    "generation": "passed",
+    "runtime_tested": false
+  },
+  {
+    "title": "NsfWatch80: record spectra and events (SDRplay RSP1A, 8 MHz)",
+    "path": "applications/nsf/NsfWatch80.grc",
+    "original_filename": "NsfWatch80.grc",
+    "generation": "passed",
+    "runtime_tested": false,
+    "needs": [
+      "gr-sdrplay3"
+    ]
+  },
+  {
+    "title": "NsfWatch80Web: record spectra and events, in a web browser (SDRplay RSP1A, 8 MHz)",
+    "path": "applications/nsf/NsfWatch80Web.grc",
+    "original_filename": "NsfWatch80Web.grc",
+    "generation": "passed",
+    "runtime_tested": false,
+    "needs": [
+      "gr-sdrplay3",
+      "gr-bokehgui"
+    ]
+  },
+  {
+    "title": "NsfWatch90: record spectra and events (SDRplay RSP1A, 9 MHz)",
+    "path": "applications/nsf/NsfWatch90.grc",
+    "original_filename": "NsfWatch90.grc",
+    "generation": "passed",
+    "runtime_tested": false,
+    "needs": [
+      "gr-sdrplay3"
+    ]
+  },
+  {
+    "title": "NsfWatch90NoGui: record spectra and events, no window (SDRplay RSP1A, 9 MHz)",
+    "path": "applications/nsf/NsfWatch90NoGui.grc",
+    "original_filename": "NsfWatch90NoGui.grc",
+    "generation": "passed",
+    "runtime_tested": false,
+    "needs": [
+      "gr-sdrplay3"
+    ]
+  },
+  {
+    "title": "NsfWatchNoGui60: record spectra and events, no window (Airspy Mini, 6 MHz)",
+    "path": "applications/nsf/NsfWatchNoGui60.grc",
+    "original_filename": "NsfWatchNoGui60.grc",
+    "generation": "passed",
+    "runtime_tested": false
+  },
+  {
+    "title": "NsfWatchNoGui80: record spectra and events, no window (SDRplay RSP1A, 8 MHz)",
+    "path": "applications/nsf/NsfWatchNoGui80.grc",
+    "original_filename": "NsfWatchNoGui80.grc",
+    "generation": "passed",
+    "runtime_tested": false,
+    "needs": [
+      "gr-sdrplay3"
+    ]
+  },
+  {
+    "title": "demorsp1a: check an SDRplay RSP1A",
+    "path": "applications/nsf/demorsp1a.grc",
+    "original_filename": "demorsp1a.grc",
+    "generation": "passed",
+    "runtime_tested": false,
+    "needs": [
+      "gr-sdrplay3"
+    ]
+  },
+  {
+    "title": "vectordemo: averaging and median blocks on a simulated signal",
+    "path": "applications/nsf/vectordemo.grc",
+    "original_filename": "vectordemo.grc",
+    "generation": "passed",
+    "runtime_tested": false
+  },
+  {
+    "title": "vectordemoWeb: averaging and median blocks in a web browser",
+    "path": "applications/nsf/vectordemoWeb.grc",
+    "original_filename": "vectordemoWeb.grc",
+    "generation": "passed",
+    "runtime_tested": false,
+    "needs": [
+      "gr-bokehgui"
+    ]
+  },
+  {
+    "title": "vectordemo_c: median block on a simulated signal",
+    "path": "applications/nsf/vectordemo_c.grc",
+    "original_filename": "vectordemo_c.grc",
+    "generation": "passed",
+    "runtime_tested": false
+  },
+  {
+    "title": "vectordemo_c2: median block on a simulated signal, second version",
+    "path": "applications/nsf/vectordemo_c2.grc",
+    "original_filename": "vectordemo_c2.grc",
+    "generation": "passed",
+    "runtime_tested": false
+  },
+  {
+    "title": "vectordemobokeh: averaging and median blocks in a web browser, second version",
+    "path": "applications/nsf/vectordemobokeh.grc",
+    "original_filename": "vectordemobokeh.grc",
+    "generation": "passed",
+    "runtime_tested": false,
+    "needs": [
+      "gr-bokehgui"
+    ]
   }
 ]

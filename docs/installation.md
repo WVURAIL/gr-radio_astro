@@ -1,14 +1,13 @@
 # Install DSPIRA software
 
-
-These instructions target GNU Radio 3.10 on Ubuntu. Install the dependencies first:
+These instructions are for GNU Radio 3.10 on Ubuntu 22.04, 24.04 or 26.04. Install the dependencies first:
 
 ```sh
 sudo apt-get update
-sudo apt-get install gnuradio-dev gr-osmosdr airspy cmake g++ git python3-h5py python3-matplotlib python3-yaml python3-ephem
+sudo apt-get install gnuradio-dev gr-osmosdr airspy cmake build-essential git libsndfile1-dev pybind11-dev python3-h5py python3-matplotlib python3-yaml python3-ephem
 ```
 
-LimeSDR applications also require `gr-limesdr` and a compatible receiver.
+LimeSDR, PlutoSDR and SDRplay receivers need [their own drivers](receivers.md).
 Then clone, build, test, and install:
 
 ```sh
@@ -23,8 +22,15 @@ python3 -c "from gnuradio import dspira; print(dspira.__file__)"
 
 Restart GNU Radio Companion and open `applications/spectrometry/calibrated-spectrometer.grc`.
 The processing blocks appear in its **DSPIRA** category.
-The application files and block implementations have one maintained home here.
-Older GNU Radio 3.8 instructions apply only to historical releases.
+
+To run one of Glen Langston's [NSF programs](../applications/nsf/), start it from its own folder:
+
+```sh
+cd applications/nsf
+python3 NsfIntegrate24.py
+```
+
+For GNU Radio 3.7 or 3.8, use the older [gr-radio_astro](https://github.com/WVURAIL/gr-radio_astro) package instead.
 
 Review receiver settings and calibration values before running an application.
 The spectrometer and interferometers save CSV files in your home directory by default.

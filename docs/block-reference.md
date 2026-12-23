@@ -1,6 +1,6 @@
-# DSPIRA block ownership
+# DSPIRA blocks
 
-DSPIRA software owns its applications and these twelve Python blocks:
+DSPIRA software installs 20 blocks. These twelve are for the classroom applications:
 
 - `chart_recorder`, `comparator`, and `correlate`
 - `csv_filesink`, `hdf5_sink`, and `integration`
@@ -10,6 +10,24 @@ DSPIRA software owns its applications and these twelve Python blocks:
 Nine are used by the current applications. The chart recorder, correlator, and
 power-spectrum helper are retained classroom components. The original copyright
 and license notices accompany the processing code.
+
+Glen Langston wrote the other eight, which the [NSF programs](../applications/nsf/) use:
+
+| Block | What it does |
+| --- | --- |
+| `vmedian` | Takes the median of 3 or 4 spectra. With more, it drops the highest and lowest value and averages the rest. Written in C++. |
+| `ra_vmedian` | The same in Python |
+| `ra_vave` | Averages a number of spectra |
+| `ra_integrate` | Averages spectra, keeps hot, cold and reference spectra, and calibrates to kelvins |
+| `ra_ascii_sink` | Saves spectra as text files |
+| `detect` | Finds samples that stand out from the noise and outputs the samples around each one. Written in C++. |
+| `ra_event_sink` | Saves events as text files |
+| `ra_event_log` | Writes a log of the events |
+
+`detect` outputs at most one event for each batch of samples that GNU Radio passes to it, so of several events within a few milliseconds it may keep only the last.
+
+The two C++ blocks are compiled when you install the package.
+The helper modules `radioastronomy`, `angles`, `jdutil` and `filters` are installed with them.
 
 ## Spectrum batches
 
@@ -29,8 +47,11 @@ sample indexing in a simpler setting. They are separate from the installed block
 
 The GRC block identifiers still begin with `radio_astro_` so saved flowgraphs
 can open without an identifier conversion. The blocks appear under **DSPIRA**
-and generate imports from `gnuradio.dspira`. The research package does not
-install these block definitions or implementations.
+and generate imports from `gnuradio.dspira`.
+
+The older `gr-radio_astro` package can stay installed. Its programs import
+`gnuradio.radio_astro` and keep working. Block definitions with the same name
+come from the package that was installed last.
 
 Reopen and regenerate older `.grc` files after installing DSPIRA software.
 Previously generated Python scripts retain their old imports; do not assume
@@ -41,13 +62,11 @@ If GNU Radio cannot import `dspira`, use the same Python interpreter for CMake
 and GNU Radio. Read CMake's install output to locate the installed package.
 A custom installation prefix must be on that interpreter's `PYTHONPATH`.
 
-## Research code
+## Pulsar and fast radio burst search
 
-[Radio research software](https://github.com/WVURAIL/radio-research-software)
-contains the separate NSF Integrate/Detect applications, research blocks, and
-transient experiments. It is not part of the DSPIRA installation.
-Some historical research bench examples use the HDF5 recorder maintained here.
-Those examples can use this installed block without duplicating its implementation.
+The dedispersion block and the pulsar notebooks are in
+[radio-research-software](https://github.com/WVURAIL/radio-research-software).
+Two of its bench graphs use the HDF5 recorder from this package.
 
 ## File names and compatibility
 

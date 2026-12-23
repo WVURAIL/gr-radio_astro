@@ -16,6 +16,13 @@ gr-radio_astro commit cdbda4f577b538c0750b882241f8a36ecc2e88f8.
 Their original notices remain in the source files. Later corrections to batch
 processing and block interfaces appear in the Git history.
 
+Glen Langston wrote the programs in applications/nsf and the blocks detect, vmedian,
+ra_ascii_sink, ra_event_log, ra_event_sink, ra_integrate, ra_vave and ra_vmedian, with
+their helper files, and the clock set-up in reference/timing. They were copied from
+gr-radio_astro commit 095b116f157d169b2334e5668bc3663c7fd6268f with their history.
+The notes and pictures in applications/nsf come from that repository's wiki and history.
+Their notices, including those of Quiet Skies LLC, remain in the files.
+
 The observation scripts under data-processing/ came from WVURAIL/dspira.
 Their MIT license and original copyright notice are retained in data-processing/LICENSE.
 

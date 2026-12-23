@@ -11,6 +11,8 @@ Send physical designs to [dspira-hardware](https://github.com/WVURAIL/dspira-har
 - Update the matching `catalog.json` when adding or moving a flowgraph.
 - Keep author and license notices with imported material.
 - Use lowercase, descriptive names: hyphens for flowgraphs and folders, underscores for Python files.
+  The NSF programs keep their original names, because lessons and memos use them.
+- After changing an NSF flowgraph, generate its `.py` file again and list new programs in `applications/nsf/README.md`.
 - Add old-to-new entries in `docs/file-map.json` when moving existing files.
 - Update affected lesson links in `dspira-site` before publishing a move.
 

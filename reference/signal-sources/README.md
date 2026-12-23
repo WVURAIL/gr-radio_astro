@@ -6,7 +6,7 @@ These two historical DSPIRA exercises illustrate how to count items when the
 output is a stream of samples or a stream of vectors.
 
 Use them directly from this folder with Python 3, GNU Radio 3.10 and NumPy.
-The classroom package installs its [twelve processing blocks](../../docs/block-reference.md)
+The package installs its [processing blocks](../../docs/block-reference.md)
 separately. These demonstrations need no receiver, GUI or hardware.
 
 ## Trace the sample indices

@@ -1,6 +1,6 @@
 # Compatibility and test status
 
-All seven classroom applications generate successfully with GNU Radio 3.10.9.2 and the blocks in this repository.
+All seven classroom applications and Glen Langston's 42 NSF flowgraphs generate successfully with GNU Radio 3.10.9.2 and the blocks in this repository.
 The generated Python also passes syntax checks. These checks do not start a receiver or verify calibration.
 
 ## Corrections to the migration report
@@ -26,12 +26,13 @@ Checked September 25, 2026:
 | DSPIRA processing blocks | Included here; calibration and CSV batching corrected during the lesson audit |
 
 The receiver definitions came from Ubuntu packages. Loading those definitions does not test their drivers or hardware.
-CI repeats generation and syntax checks for all seven applications and names any missing definitions.
-The DSPIRA package imports and all seven applications generate with the research package absent.
+CI repeats generation and syntax checks for all applications and names any missing definitions.
 Block tests cover exports, averaging, reference retention, capture, and distinct spectra delivered in scheduler batches.
 All 29 teaching examples also generate. Eighteen software-only examples passed brief runtime checks with an offscreen Qt display.
 Audio sources, audio sinks, and receivers need device tests. Generating the moving-average hierarchy does not exercise it on its own.
 The example catalog records which checks ran.
+
+RESULTS_PLACEHOLDER
 
 ## Hardware tests needed
 

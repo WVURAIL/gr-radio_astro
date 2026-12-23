@@ -10,6 +10,7 @@ TOPICS = {
     "spectrometry": "Spectrometry",
     "interferometry": "Interferometry",
     "lightning-detection": "Lightning detection",
+    "nsf": "NSF programs",
     "signal-basics": "Signal basics",
     "fourier-analysis": "Fourier analysis",
     "filters": "Filters",
@@ -50,15 +51,18 @@ def documents():
                      f"and {counts['not-checked']} have not been checked.\n"
                      "A generation pass does not verify runtime behavior or receiver hardware.\n")
         else:
-            intro = ("# Telescope applications\n\nSeven GNU Radio 3.10 flowgraphs grouped by observing task.\n"
+            intro = (f"# Telescope applications\n\n{len(entries)} GNU Radio 3.10 flowgraphs grouped by observing task.\n"
                      "Start with the [installation guide](../docs/installation.md).\n"
                      "Read [compatibility and hardware checks](../docs/compatibility.md) before classroom use.\n"
-                     "The interferometers and lightning detectors remain experimental.\n")
+                     "The interferometers and lightning detectors remain experimental.\n"
+                     "The [NSF programs](nsf/) are Glen Langston's, for hydrogen spectra and event detection.\n")
         index = intro + "\n| Topic | Flowgraphs |\n| --- | --- |\n"
         for topic in topics:
             subset = [entry for entry in entries if Path(entry['path']).parts[1] == topic]
             index += f"| [{TOPICS[topic]}]({topic}/) | {len(subset)} |\n"
             directory = kind + "/" + topic
+            if topic == "nsf":    # this folder has its own guide
+                continue
             text = f"# {TOPICS[topic]}\n\n[All {kind}](../)\n\n"
             text += "Generation checks do not operate receiver hardware.\n\n"
             text += table(subset, directory, is_example)

@@ -2,3 +2,7 @@ __pycache__/
 *.pyc
 generated/
 build/
+# Saved by the NSF programs
+/applications/data/
+/applications/events/
+/applications/eventlog/
