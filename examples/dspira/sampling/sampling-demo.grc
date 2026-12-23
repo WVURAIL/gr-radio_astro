@@ -187,7 +187,7 @@ blocks:
     repeat: 'True'
     tags: '[]'
     type: float
-    vector: signal.unit_impulse(int(sampling_step))
+    vector: scipy.signal.unit_impulse(int(sampling_step))
     vlen: '1'
   states:
     bus_sink: false
@@ -201,7 +201,7 @@ blocks:
   parameters:
     alias: ''
     comment: ''
-    imports: from scipy import signal
+    imports: import scipy.signal
   states:
     bus_sink: false
     bus_source: false
