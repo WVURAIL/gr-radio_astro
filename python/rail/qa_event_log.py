@@ -7,11 +7,12 @@
 import contextlib
 import io
 import os
+import shutil
 
 from gnuradio import gr, gr_unittest
 from gnuradio.rail import event_log
 
-from qa_helpers import BANDWIDTH, VLEN, RunInScratchFolder, read_log, tagged_events
+from qa_helpers import BANDWIDTH, VLEN, RunInScratchFolder, block_folder, read_log, tagged_events
 
 
 class qa_event_log(RunInScratchFolder):
@@ -42,6 +43,20 @@ class qa_event_log(RunInScratchFolder):
             self.log_events(block, [dict.fromkeys(names, .5)])
         self.assertNotIn("Unknown", printed.getvalue())
         self.assertEqual(block.get_event_count(), 1)
+
+
+    def test_log_folder_beside_the_program(self):
+        block_folder("../eventlog")    # as for a program in the home folder, which cannot make /home/eventlog
+        self.log_events(event_log("Mine.log", "test", VLEN, BANDWIDTH), [{"PEAK": 1., "RMS": .1, "MJD": 60000.5}])
+        self.assertEqual(len(read_log("eventlog/Mine.log")), 1)
+
+    def test_events_go_on_if_a_new_log_cannot_be_written(self):
+        block = event_log("", "test", VLEN, BANDWIDTH)
+        shutil.rmtree("../eventlog")
+        block_folder("../eventlog")
+        block.lastlogname = ""         # as at midnight, when the next file begins
+        self.log_events(block, [{"PEAK": 1., "RMS": .1, "MJD": 60000.5}] * 2)
+        self.assertEqual(block.get_event_count(), 2)
 
 
 if __name__ == '__main__':

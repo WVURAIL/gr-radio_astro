@@ -3,6 +3,10 @@
 Class defining a Radio Frequency Spectrum
 Includes reading and writing ascii files
 HISTORY
+26Dec22 DJG save_file() goes on if a file can not be written and does not replace an earlier one
+26Dec22 DJG write 7 digits of each intensity, very weak spectra were all zeros
+26Dec22 DJG notes files can be in another folder and can have more than one dot in their names
+26Dec22 DJG positions need ephem, PyAstronomy does not help
 26Dec22 DJG read all values that are written, such as TELSIZEAM; the notes files lost them
 26Dec22 DJG read LST in degrees, use the angles file of this package
 26Dec22 DJG read files with two spectra, write the channel width of this spectrum as DeltaX
@@ -63,16 +67,13 @@ ephemOK = True
 try:
     import ephem
 except ImportError:
-    try:
-        import PyAstronomy
-    except:
-        print('Ephemerous Python Code needed!')
-        print('In Linux type:')
-        print('       sudo apt-get install python3-dev')
-        print('       sudo apt-get install python3-pip')
-        print('       sudo apt-get install python3-ephem')
-        print('')
-        ephemOK = False
+    print('Ephemerous Python Code needed!')
+    print('In Linux type:')
+    print('       sudo apt-get install python3-dev')
+    print('       sudo apt-get install python3-pip')
+    print('       sudo apt-get install python3-ephem')
+    print('')
+    ephemOK = False
 
 MAXCHAN = 4096
 OBSSURVEY = 0
@@ -205,6 +206,37 @@ def one_at_a_time(method):
         with self.lock:
             return method(self, *args, **kwargs)
     return wait_and_run
+
+def find_notes(noteName):
+    """
+    Return the name of a notes file, with .not at the end.  A new one starts as a copy of Watch.not
+    """
+    #always use .not extension for notes files
+    noteName = os.path.splitext(str(noteName))[0] + '.not'
+    if os.path.isfile(noteName):
+        print('Setup File       : ', noteName)
+    elif os.path.isfile("Watch.not"):
+        try:
+            import shutil
+            shutil.copyfile("Watch.not", noteName)
+            print("Created %s from file: Watch.not" % (noteName))
+        except OSError:
+            print("! Create the Note file %s, and try again !" % (noteName))
+    return noteName
+
+def make_folder(folder):
+    """
+    Make the folder for the saved files and return its name.  For a program in the home folder,
+    ../data is outside of the home folder and can not be made.  Then use ./data
+    """
+    try:
+        os.makedirs(folder, exist_ok=True)
+    except OSError as problem:
+        print("! Can not make the folder %s: %s" % (folder, problem.strerror or problem))
+        folder = "./" + os.path.basename(os.path.normpath(folder))
+        os.makedirs(folder, exist_ok=True)
+        print("! Files go to %s" % (os.path.abspath(folder)))
+    return os.path.join(folder, "")    # with a / at the end
 
 ###
 ### iplatlon() is not a part of the class so that it is not required.
@@ -695,8 +727,27 @@ class Spectrum(object):
         # end of write_ascii_header()
         return
 
+    def save_file(self, dirname, outname, replace = True):
+        """
+        Write a file while a program runs.  If that is not possible, for example because the disk
+        is full, print the reason and go on.  Returns True if the file was written.
+        With replace = False an earlier file stays, and this one gets a number, as in name_2.ast
+        """
+        name, extension = os.path.splitext(outname)
+        n = 1
+        while True:
+            try:
+                self.write_ascii_file(dirname, outname, mode='w' if replace else 'x')
+                return True
+            except FileExistsError:
+                n = n + 1
+                outname = "%s_%d%s" % (name, n, extension)
+            except OSError as problem:
+                print("! Can not write %s: %s" % (os.path.join(dirname, outname), problem.strerror or problem))
+                return False
+
     def write_ascii_file(self, dirname, outname, doFreq = True, \
-                         doHeader = True, doComputeX = False):
+                         doHeader = True, doComputeX = False, mode = 'w'):
         """
         Write ascii file containing astronomy data
         Inputs:  
@@ -704,9 +755,10 @@ class Spectrum(object):
         outname    Name of file to write
         doFreq     Flag writting frequency or velocity
         doHeader   Flag writting data header, or only intenisities
+        mode       'w' replaces an earlier file, 'x' does not
         """
-        fullname = dirname + outname
-        outfile = open(fullname, 'w')
+        fullname = os.path.join(dirname, outname)
+        outfile = open(fullname, mode)
 
         # if writing the observation summary header
         if doHeader:
@@ -751,13 +803,13 @@ class Spectrum(object):
                 # end of recomputing x 
             # if I/Q spectra
             if self.nSpec > 1:
-                pformat = "%04d %s %.4f %.4f\n"
+                pformat = "%04d %s %.7g %.7g\n"
                 for i in range(min(self.nChan, leny)):
                     outline = pformat % (i, str(int(x)), self.ydataA[i], self.ydataB[i])
                     outfile.write(outline)
                     x = x + dx
             else:
-                pformat = "%04d %s %.4f\n"
+                pformat = "%04d %s %.7g\n"
                 for i in range(min(self.nChan, leny)):
                     outline = pformat % (i, str(int(x)), self.ydataA[i])
                     outline = outline.replace('  ', ' ')

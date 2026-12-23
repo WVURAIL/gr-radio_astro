@@ -22,6 +22,9 @@
 import datetime
 import glob
 import os
+import shutil
+import threading
+import unittest.mock
 
 import numpy as np
 import pmt
@@ -29,7 +32,7 @@ from gnuradio import blocks, gr, gr_unittest
 from gnuradio.rail import event_log, event_sink, radioastronomy
 from gnuradio.rail.mjd import mjd_to_datetime
 
-from qa_helpers import (BANDWIDTH, FREQUENCY, VLEN, RunInScratchFolder, detector, pulses_in_noise,
+from qa_helpers import (BANDWIDTH, FREQUENCY, VLEN, RunInScratchFolder, block_folder, detector, pulses_in_noise,
                         read_file, read_log, tagged_events)
 
 
@@ -43,8 +46,8 @@ class qa_event_sink(RunInScratchFolder):
         notes.centerFreqHz = 1400.e6
         notes.write_ascii_file("./", "Event.not")
 
-    def make_sink(self, notes="Event.not", length=VLEN, **gains):
-        return event_sink(notes, length, FREQUENCY, BANDWIDTH, radioastronomy.INTRECORD,
+    def make_sink(self, notes="Event.not", length=VLEN, bandwidth=BANDWIDTH, **gains):
+        return event_sink(notes, length, FREQUENCY, bandwidth, radioastronomy.INTRECORD,
                           "note", "observer", "telescope", "device", 21., 0., 45., **gains)
 
     def run_event(self, tags, sink=None):
@@ -82,6 +85,59 @@ class qa_event_sink(RunInScratchFolder):
         self.assertEqual(event.bandwidthHz, BANDWIDTH)
         self.assertEqual(event.centerFreqHz, FREQUENCY)
         self.assertEqual(event.nSamples, VLEN)
+
+    def test_sample_rates_are_recorded_as_given(self):
+        for rate in (8.e3, 60.e6):
+            self.make_sink(bandwidth=rate)
+            self.assertEqual(read_file("Event.not").bandwidthHz, rate)
+        sink = self.make_sink()
+        for rate in (0., -1., 2.4):    # the last one is in MHz
+            with self.assertRaises(ValueError):
+                self.make_sink(bandwidth=rate)
+            sink.set_sample_rate(rate)
+            self.assertEqual(read_file("Event.not").bandwidthHz, BANDWIDTH)
+
+    def test_another_notes_file_keeps_the_new_device(self):
+        sink = self.make_sink()
+        sink.set_device("new device")
+        sink.set_setup("Other.not")
+        self.assertEqual(read_file("Other.not").device, "new device")
+
+    def test_a_setting_waits_for_the_event_in_progress(self):
+        sink = self.make_sink()
+        write, window = radioastronomy.Spectrum.write_ascii_file, []
+
+        def write_slowly(*arguments, **options):
+            if not window:
+                window.append(threading.Thread(target=sink.set_setup, args=("Event.not",)))
+                window[0].start()
+                window[0].join(.2)
+            write(*arguments, **options)
+
+        with unittest.mock.patch.object(radioastronomy.Spectrum, "write_ascii_file", write_slowly):
+            name = self.run_event({"MJD": 61396.5, "PEAK": 1., "RMS": .1}, sink)
+            window[0].join()
+        np.testing.assert_allclose(read_file(name).ydataA, np.arange(VLEN))
+
+    def test_events_go_on_if_a_file_cannot_be_written(self):
+        sink, event = self.make_sink(), {"MJD": 61396.5, "PEAK": 1., "RMS": .1}
+        flowgraph = gr.top_block()
+        source = tagged_events([event, event])
+        flowgraph.connect(source, sink)
+        shutil.rmtree("../events")    # as if the USB stick was pulled out
+        flowgraph.run()
+        self.assertEqual(sink.ecount, 3)    # it starts at 1
+        os.mkdir("../events")
+        self.run_event(event, sink)
+
+    def test_events_folder_beside_the_program(self):
+        block_folder("../events")     # as for a program in the home folder, which cannot make /home/events
+        sink = self.make_sink()
+        flowgraph = gr.top_block()
+        source = tagged_events([{"MJD": 61396.5, "PEAK": 1., "RMS": .1}])
+        flowgraph.connect(source, sink)
+        flowgraph.run()
+        self.assertEqual(os.listdir("events"), ["26-12-22T120000_000.eve"])
 
     def test_all_three_gains_are_recorded(self):
         sink = self.make_sink(gain2=5., gain3=7.)

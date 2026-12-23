@@ -18,6 +18,10 @@ Glen Langston - 2019 September 14
 # GNU General Public License for more details.
 #
 # HISTORY
+# 26Dec22 DJG go on if a file can not be written, use ./events if ../events can not be made
+# 26Dec22 DJG finish an event before changing a setting, files had zeros for samples
+# 26Dec22 DJG a new notes file does not bring back the first device
+# 26Dec22 DJG record the sample rate as given, not 2.5 or 10 MHz for a low or high one
 # 26Dec22 DJG record all three gains
 # 26Dec22 DJG use one event time for the file name, header and position
 # 21Dec30 GIL shorten name to millisconds, not microseconds time
@@ -39,11 +43,16 @@ Glen Langston - 2019 September 14
 
 import os
 import datetime
+import threading
 import numpy as np
 from gnuradio import gr
 import pmt
 from . import radioastronomy
 from .mjd import mjd_to_datetime
+from .radioastronomy import one_at_a_time
+
+# the smallest bandwidth, in Hz.  A smaller number is probably in MHz
+MIN_BANDWIDTH = 1000.
 
 def file_name(utc):
     """
@@ -78,8 +87,11 @@ class event_sink(gr.sync_block):
                                # peak, rms, Event MJD
                                in_sig=[(np.complex64, int(vlen))],
                                out_sig=None, )
+        if not float(bandwidth) >= MIN_BANDWIDTH:
+            raise ValueError("event_sink: the bandwidth must be in Hz, 1000 or more")
         vlen = int(vlen)
         self.vlen = vlen
+        self.lock = threading.RLock()    # for one_at_a_time
         self.ecount = 1
         self.record = int(record)
         noteName = str(noteName)
@@ -99,23 +111,23 @@ class event_sink(gr.sync_block):
         self.obs = radioastronomy.Spectrum(nChan=0, nSamples=vlen)
         # now transfer parameters to the observations file
         self.setupdir = "./"
+        self.savedir = radioastronomy.make_folder("../events/")
         # read all generic setup info in the note file
         self.set_setup(noteName, doSave=True)
         # report newly discovered tags once
         self.lasttag = ""
 
+    @one_at_a_time
     def set_sample_rate(self, bandwidthHz, doSave=True):
         """
         Set the sample rate for these event detections.
         The sample rate determines the time resolution
         """
-        self.bandwidthHz = float(bandwidthHz)
-        if self.bandwidthHz <= 10000.:
-            print("Invalid Bandwidth: ", self.bandwidthHz)
-            self.bandwidthHz = 2.5e6
-        if self.bandwidthHz > 50.e6:
-            print("Invalid Bandwidth: ", self.bandwidthHz)
-            self.bandwidthHz = 10.e6
+        bandwidthHz = float(bandwidthHz)
+        if not bandwidthHz >= MIN_BANDWIDTH:
+            print("Invalid Bandwidth: %f Hz, not changed" % (bandwidthHz))
+            return
+        self.bandwidthHz = bandwidthHz
         self.obs.bandwidthHz = self.bandwidthHz
         print("Setting Bandwidth: %10.6f MHz" % (1.E-6*self.obs.bandwidthHz))
         self.obs.dt = 1./np.fabs(self.obs.bandwidthHz)
@@ -128,8 +140,9 @@ class event_sink(gr.sync_block):
             self.obs.xdata[iii] = t
             t = t + self.obs.dt
         if doSave:
-            self.obs.write_ascii_file(self.setupdir, self.noteName)
+            self.obs.save_file(self.setupdir, self.noteName)
 
+    @one_at_a_time
     def set_frequency(self, frequencyHz, doSave=True):
         """
         Set the frequency (Hz) of the center of the observations
@@ -141,16 +154,19 @@ class event_sink(gr.sync_block):
         self.frequencyHz = frequencyHz
         self.obs.centerFreqHz = self.frequencyHz
         if doSave:
-            self.obs.write_ascii_file(self.setupdir, self.noteName)
+            self.obs.save_file(self.setupdir, self.noteName)
 
+    @one_at_a_time
     def set_device(self, device, doSave=True):
         """
         Record the software defined radio device type and setup
         """
-        self.obs.device = str(device)
+        self.device = str(device)
+        self.obs.device = self.device
         if doSave:
-            self.obs.write_ascii_file(self.setupdir, self.noteName)    # read the parameters 
+            self.obs.save_file(self.setupdir, self.noteName)
 
+    @one_at_a_time
     def set_observer(self, observer, doSave=True):
         """
         Save Observer Names
@@ -158,8 +174,9 @@ class event_sink(gr.sync_block):
         self.observer = str(observer)
         self.obs.observer = self.observer
         if doSave:
-            self.obs.write_ascii_file(self.setupdir, self.noteName)
+            self.obs.save_file(self.setupdir, self.noteName)
 
+    @one_at_a_time
     def set_telescope(self, telescope, doSave=True):
         """
         Save Telescope Names
@@ -167,8 +184,9 @@ class event_sink(gr.sync_block):
         self.site = str(telescope)
         self.obs.site = self.site
         if doSave:
-            self.obs.write_ascii_file(self.setupdir, self.noteName)
+            self.obs.save_file(self.setupdir, self.noteName)
 
+    @one_at_a_time
     def set_note(self, noteA, doSave=True):
         """
         Save Note decribing the observations
@@ -176,8 +194,9 @@ class event_sink(gr.sync_block):
         self.noteA = str(noteA)
         self.obs.noteA = self.noteA
         if doSave:
-            self.obs.write_ascii_file(self.setupdir, self.noteName)
+            self.obs.save_file(self.setupdir, self.noteName)
 
+    @one_at_a_time
     def set_gain1(self, gain1, doSave=True):
         """
         Save SDR Gain parameter (dB)
@@ -186,8 +205,9 @@ class event_sink(gr.sync_block):
         self.obs.gains[0] = float(gain1)
         print("Gain 1: %7.2f" % (self.gain1))
         if doSave:
-            self.obs.write_ascii_file(self.setupdir, self.noteName)
+            self.obs.save_file(self.setupdir, self.noteName)
 
+    @one_at_a_time
     def set_gain2(self, gain2, doSave=True):
         """
         Save the second SDR Gain parameter (dB)
@@ -196,8 +216,9 @@ class event_sink(gr.sync_block):
         self.obs.gains[1] = self.gain2
         print("Gain 2: %7.2f" % (self.gain2))
         if doSave:
-            self.obs.write_ascii_file(self.setupdir, self.noteName)
+            self.obs.save_file(self.setupdir, self.noteName)
 
+    @one_at_a_time
     def set_gain3(self, gain3, doSave=True):
         """
         Save the third SDR Gain parameter (dB)
@@ -206,14 +227,16 @@ class event_sink(gr.sync_block):
         self.obs.gains[2] = self.gain3
         print("Gain 3: %7.2f" % (self.gain3))
         if doSave:
-            self.obs.write_ascii_file(self.setupdir, self.noteName)
+            self.obs.save_file(self.setupdir, self.noteName)
 
+    @one_at_a_time
     def set_gain(self, gain1, doSave=True):
         """
         Save SDR Gain parameter (dB) alias
         """
         self.set_gain1(gain1, doSave)
 
+    @one_at_a_time
     def set_telaz(self, telaz, doSave=True):
         """
         Save Telescope Azimuth
@@ -221,8 +244,9 @@ class event_sink(gr.sync_block):
         self.telaz = float(telaz)
         self.obs.telaz = self.telaz
         if doSave:
-            self.obs.write_ascii_file(self.setupdir, self.noteName)
+            self.obs.save_file(self.setupdir, self.noteName)
 
+    @one_at_a_time
     def set_vlen(self, vlen, doSave=True):
         """
         Save vector length
@@ -238,8 +262,9 @@ class event_sink(gr.sync_block):
         self.obs.refSample = self.vlen/2
         self.obs.count = 1
         if doSave:
-            self.obs.write_ascii_file(self.setupdir, self.noteName)
+            self.obs.save_file(self.setupdir, self.noteName)
 
+    @one_at_a_time
     def set_telel(self, telel, doSave=True):
         """
         Save Telescope Elevation
@@ -247,31 +272,15 @@ class event_sink(gr.sync_block):
         self.telel = float(telel)
         self.obs.telel = self.telel
         if doSave:
-            self.obs.write_ascii_file(self.setupdir, self.noteName)
+            self.obs.save_file(self.setupdir, self.noteName)
 
+    @one_at_a_time
     def set_setup(self, noteName, doSave=True):
         """
         Read the setup files and initialize all values
         """
-        self.noteName = str(noteName)
-        noteParts = noteName.split('.')
-        self.noteName = noteParts[0]+'.not'
-        if len(noteParts) > 2:
-            print('!!! Warning, unexpected Notes File name! ')
-            print('!!! Using file: ', self.noteName)
-        else:
-            if os.path.isfile(self.noteName):
-                print('Setup File       : ', self.noteName)
-            else:
-                if os.path.isfile("Watch.not"):
-                    try:
-                        import shutil
-                        shutil.copyfile("Watch.not", self.noteName)
-                        print("Created %s from file: Watch.not" % (self.noteName))
-                    except:
-                        pformat = "! Create the Note file %s, and try again !" 
-                        print(pformat % (self.noteName))
-        self.obs.read_spec_ast(self.setupdir + self.noteName)    # read the parameters 
+        self.noteName = radioastronomy.find_notes(noteName)
+        self.obs.read_spec_ast(self.noteName)    # read the parameters
         self.obs.observer = self.observer        # the name in the window, not the one in the file
         self.obs.datadir = "../events/"          # writing events not spectra
         self.obs.nSpec = 0             # not working with spectra
@@ -314,14 +323,9 @@ class event_sink(gr.sync_block):
 
         self.obs.datadir = "../events/"          # writing events not spectra
         self.obs.noteB = "Event Detection"
-        if not os.path.exists(self.obs.datadir):
-            os.makedirs(self.obs.datadir)
-        nd = len(self.obs.datadir)
-        if self.obs.datadir[nd-1] != '/':
-            self.obs.datadir = self.obs.datadir + "/"
-            print('DataDir          : ', self.obs.datadir)
         self.set_sample_rate(self.bandwidthHz, doSave=doSave)
 
+    @one_at_a_time
     def set_record(self, record):
         """
         When changing record status, need to update counters
@@ -359,6 +363,7 @@ class event_sink(gr.sync_block):
         return ninputs_needed
     # end of forecast()
 
+    @one_at_a_time
     def work(self, input_items, output_items):
         """
         Handle each vector with its own tags, also when several arrive together
@@ -441,12 +446,12 @@ class event_sink(gr.sync_block):
             self.obs.erms = self.erms
             if self.record == radioastronomy.INTRECORD:
                 name = utc
-                while os.path.exists(self.obs.datadir + file_name(name)):    # another event in this millisecond
+                while os.path.exists(self.savedir + file_name(name)):    # another event in this millisecond
                     name += datetime.timedelta(milliseconds=1)
                 self.obs.writecount = self.obs.writecount + 1
                 # need to keep track of total number of spectra averaged
-                self.obs.write_ascii_file(self.obs.datadir, file_name(name))
-                print('\a')  # ring the terminal bell
+                if self.obs.save_file(self.savedir, file_name(name)):
+                    print('\a')  # ring the terminal bell
             self.ecount = self.ecount + 1
             self.lastRms = self.erms
     # end event_sink()

@@ -112,12 +112,14 @@ documentation: |-
 
   Files go to the data folder named in the notes file, usually ../data. Their names are the UTC date and time.
   They end in .ast, or in .hot when the elevation is 0 or less, with the horn pointed at the ground.
+  A second file from the same second gets a number, as in name_2.ast.
+  Keep the flowgraph in a folder of its own, because ../data is next to that folder. If ../data cannot be made, as for a flowgraph in the home folder, the files go to ./data.
 
   Notes File: text file with the location of the telescope. The block keeps the other settings in it up to date. A new one starts as a copy of Watch.not.
   Record: 0 = wait, 1 = write files.
   Obstype: 0 = survey, 1 = hot load, 2 = cold sky, 3 = reference. It does not change the files.
   N Median: how many spectra were combined into each input spectrum. It is used for the times.
-  N Average: how many input spectra go into one file.
+  N Average: how many input spectra go into one file, 1 or more.
 
   A new frequency, bandwidth, azimuth, elevation or gain starts a new average. The first two spectra after it are left out, because they can still have older data.
 

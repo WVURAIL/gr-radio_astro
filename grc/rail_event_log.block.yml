@@ -43,6 +43,8 @@ documentation: |-
   Log File Name: leave it empty for one file each day, such as Event-26-12-22.log.
   Note: text for the first lines of the file.
 
+  Keep the flowgraph in a folder of its own, because ../eventlog is next to that folder. If it cannot be made, as for a flowgraph in the home folder, the file goes to ./eventlog.
+
   Lines with fewer columns give the time of a vector without an event.
 
 file_format: 1
