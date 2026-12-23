@@ -1,0 +1,16 @@
+LightWork software is Glen Langston's work, copied with its history from
+https://github.com/WVURAIL/gr-radio_astro on December 22, 2026
+(commit 095b116f157d169b2334e5668bc3663c7fd6268f). That repository also has other
+software, now in https://github.com/WVURAIL/dspira-software.
+
+Kevin Bandura, Franco Venturi, Pranav Sanghavi, EJ Kreinar and John Makous contributed
+changes, and Franco Venturi wrote programs/demorsp1a.grc. Dylan Gormley converted the
+older programs to GNU Radio 3.10 and made the changes listed in README.md. The notes and
+pictures in docs come from the wiki and history of gr-radio_astro.
+
+The files specify GPL-3.0 or GPL-3.0-or-later, and some carry notices of Quiet Skies LLC.
+These notices remain in the files. The GPL-3.0 text is in LICENSE.
+
+python/gnuradio/lightwork/angles.py is version 2.0 of https://github.com/phn/angles by
+Prasanth Nair, with small changes by Glen Langston and Dylan Gormley. Its BSD license is
+in licenses/angles.txt.
