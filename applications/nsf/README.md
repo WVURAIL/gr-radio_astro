@@ -41,7 +41,7 @@ The number is the bandwidth: 24 means 2.4 MHz, and 100 means 10 MHz.
 | 30 | Airspy Mini | `NsfIntegrate30`, `NsfDetect30`, `NsfWatch30` |
 | 31 | PlutoSDR | `NsfIntegrate31` |
 | 45 | PlutoSDR | `NsfIntegrate45`, `NsfDetect45`, `NsfDetectHist45`, `NsfWatch45` |
-| 60 | Airspy Mini | `NsfIntegrate60`, `NsfDetect60`, `NsfDetectHist60` (flowgraph only), `NsfDetectLog60`, `NsfWatch60`, `NsfWatchNoGui60` |
+| 60 | Airspy Mini | `NsfIntegrate60`, `NsfDetect60`, `NsfDetectHist60`, `NsfDetectLog60`, `NsfWatch60`, `NsfWatchNoGui60` |
 | 80 | SDRplay RSP1A | `NsfIntegrate80`, `NsfDetect80`, `NsfWatch80`, `NsfWatchNoGui80`, `NsfIntegrate80Web`, `NsfDetect80Web`, `NsfWatch80Web` |
 | 90 | SDRplay RSP1A | `NsfIntegrate90` (program only), `NsfDetect90`, `NsfWatch90`, `NsfWatch90NoGui` |
 | 100 | Airspy | `NsfIntegrate100`, `NsfDetect100`, `NsfWatch100`, `NsfWatch100NoGui` |

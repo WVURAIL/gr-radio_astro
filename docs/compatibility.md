@@ -32,7 +32,15 @@ All 29 teaching examples also generate. Eighteen software-only examples passed b
 Audio sources, audio sinks, and receivers need device tests. Generating the moving-average hierarchy does not exercise it on its own.
 The example catalog records which checks ran.
 
-RESULTS_PLACEHOLDER
+## NSF programs
+
+Checked December 22, 2026, on Ubuntu 22.04, 24.04 and 26.04 (GNU Radio 3.10.1, 3.10.9 and 3.10.12):
+
+- The 19 Airspy and RTL-SDR programs ran with a simulated receiver. They saved spectra and events with the right frequency and bandwidth, and each event file had the peak of its own event.
+- All 42 flowgraphs generate. The PlutoSDR and SDRplay programs have not been run with these blocks.
+- `gr-radio_astro` and this package work on the same computer, also in one program.
+
+The simulated receiver does not test drivers, gains or calibration.
 
 ## Hardware tests needed
 
