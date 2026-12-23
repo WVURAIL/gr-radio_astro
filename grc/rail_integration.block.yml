@@ -1,5 +1,5 @@
 id: rail_integration
-label: integration
+label: Integration
 category: '[RAIL]/Averaging'
 
 templates:
@@ -12,9 +12,11 @@ parameters:
 - id: vec_length
   label: Vector Length
   dtype: int
+  default: '1024'
 - id: n_integrations
   label: Number of Integrations
   dtype: int
+  default: '10'
 
 inputs:
 - label: in
@@ -27,5 +29,13 @@ outputs:
   domain: stream
   dtype: float
   vlen: ${vec_length}
+
+documentation: |-
+  Averages each group of spectra into one, channel by channel.
+
+  Input: power spectra.
+  Output: one mean spectrum for every group.
+
+  Number of Integrations: spectra in a group. It can change while the flowgraph runs.
 
 file_format: 1

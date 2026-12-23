@@ -9,12 +9,13 @@ templates:
 
 parameters:
 - id: n_inputs
-  label: n_inputs
+  label: Number of Inputs
+  dtype: int
   default: '2'
-  dtype: int
 - id: vec_length
-  label: vec_length
+  label: Vector Length
   dtype: int
+  default: '1024'
 
 inputs:
 - label: in
