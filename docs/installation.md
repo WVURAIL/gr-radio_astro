@@ -29,7 +29,13 @@ For GNU Radio 3.8 or 3.7, use the `gr38` or `gr37-maint` branch of [gr-radio_ast
 
 ## Update
 
-Save copies of flowgraphs you changed. In the `gr-rail` folder, run `git pull --ff-only`.
+If you changed files in the `gr-rail` folder or ran Glen Langston's programs there, save copies of your files. The first command undoes all changes:
+
+```sh
+git restore .
+git pull --ff-only
+```
+
 Then repeat the `apt-get install`, build, test and install commands above; a new version can need more packages.
 If you run Glen Langston's programs, [update your copy of them](../examples/nsf/README.md#update-your-copy) as well.
 
