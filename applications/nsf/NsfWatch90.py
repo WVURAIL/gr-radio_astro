@@ -432,11 +432,11 @@ class NsfWatch90(gr.top_block, Qt.QWidget):
         self.radio_astro_vmedian_0_0_0 = dspira.vmedian(fftsize, 4)
         self.radio_astro_vmedian_0_0 = dspira.vmedian(fftsize, 4)
         self.radio_astro_vmedian_0 = dspira.vmedian(fftsize, 4)
-        self.radio_astro_ra_event_sink_0 = dspira.ra_event_sink(ObsName+"Event.not", 2*fftsize, Frequency, Bandwidth, EventMode, 'Event Detection', 'Observer', Telescope, Device, float(Gain1), Azimuth, Elevation)
-        self.radio_astro_ra_event_log_0 = dspira.ra_event_log('', 'Event Detection', 2*fftsize, Bandwidth)
+        self.radio_astro_ra_event_sink_0 = dspira.ra_event_sink(ObsName+"Event.not", min(2*fftsize, 2048), Frequency, Bandwidth, EventMode, 'Event Detection', 'Observer', Telescope, Device, float(Gain1), Azimuth, Elevation)
+        self.radio_astro_ra_event_log_0 = dspira.ra_event_log('', 'Event Detection', min(2*fftsize, 2048), Bandwidth)
         self.radio_astro_ra_ascii_sink_0 = dspira.ra_ascii_sink(ObsName+".not", observer, fftsize, Frequency, Bandwidth, Azimuth, Elevation, Record,
             0, 4**5, nAve, telescope_save, device_save, float(Gain1), float(Gain2), float(Gain2))
-        self.radio_astro_detect_0 = dspira.detect(2*fftsize, nsigma, Frequency, Bandwidth, fftsize/Bandwidth, EventMode)
+        self.radio_astro_detect_0 = dspira.detect(min(2*fftsize, 2048), nsigma, Frequency, Bandwidth, fftsize/Bandwidth, EventMode)
         self.qtgui_number_sink_0 = qtgui.number_sink(
             gr.sizeof_float,
             0,
@@ -520,7 +520,7 @@ class NsfWatch90(gr.top_block, Qt.QWidget):
         for c in range(0, 5):
             self.top_grid_layout.setColumnStretch(c, 1)
         self.fft_vxx_0 = fft.fft_vcc(fftsize, True, (window.hamming(fftsize)), True, 1)
-        self.blocks_stream_to_vector_0_0_0 = blocks.stream_to_vector(gr.sizeof_gr_complex*1, 2*fftsize)
+        self.blocks_stream_to_vector_0_0_0 = blocks.stream_to_vector(gr.sizeof_gr_complex*1, min(2*fftsize, 2048))
         self.blocks_stream_to_vector_0_0 = blocks.stream_to_vector(gr.sizeof_gr_complex*1, fftsize)
         self.blocks_complex_to_mag_squared_0 = blocks.complex_to_mag_squared(fftsize)
         self.blocks_complex_to_float_0 = blocks.complex_to_float(1)

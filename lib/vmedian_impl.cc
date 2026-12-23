@@ -32,6 +32,7 @@
 #include "vmedian_impl.h"
 #include <iostream>
 #include <chrono>
+#include <stdexcept>
 
 namespace gr {
   namespace dspira {
@@ -52,7 +53,9 @@ namespace gr {
 		  gr::io_signature::make(1, 1, sizeof(float)*vec_length)),
         d_vec_length(vec_length),
         d_n(n)
-    { set_vlen( vec_length);  /* initialize all imput values */
+    { if (vec_length < 32 || vec_length > MAX_VLEN)
+        throw std::invalid_argument("vmedian: vec_length must be 32 to 16384 channels");
+      set_vlen( vec_length);  /* initialize all imput values */
       set_mode( n);
     }
 

@@ -4,7 +4,7 @@ These instructions are for GNU Radio 3.10 on Ubuntu 22.04, 24.04 or 26.04. Insta
 
 ```sh
 sudo apt-get update
-sudo apt-get install gnuradio-dev gr-osmosdr airspy cmake build-essential git libsndfile1-dev pybind11-dev python3-h5py python3-matplotlib python3-yaml python3-ephem
+sudo apt-get install gnuradio-dev gr-osmosdr airspy cmake build-essential git python3-h5py python3-matplotlib python3-yaml python3-ephem
 ```
 
 LimeSDR, PlutoSDR and SDRplay receivers need [their own drivers](receivers.md).
