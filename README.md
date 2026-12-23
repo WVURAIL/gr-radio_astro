@@ -20,7 +20,7 @@ Watch demonstrations on [DSPIRA's YouTube channel](https://www.youtube.com/@dspi
 | [reference/signal-sources](reference/signal-sources/) | Two historical GNU Radio exercises on timing across sample batches, with tests |
 
 Applications and processing blocks install together from this repository.
-A research software checkout is not required.
+Glen Langston's programs, such as `NsfIntegrate24.py`, are in [lightwork-software](https://github.com/WVURAIL/lightwork-software).
 The calibrated spectrometer is in `applications/spectrometry/calibrated-spectrometer.grc`.
 Review [compatibility and hardware checks](docs/compatibility.md) before classroom use.
 

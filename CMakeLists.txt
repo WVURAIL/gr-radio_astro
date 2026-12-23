@@ -19,6 +19,8 @@ foreach(block IN LISTS DSPIRA_BLOCKS)
     install(FILES grc/radio_astro_${block}.block.yml
             DESTINATION share/gnuradio/grc/blocks
             RENAME radio_astro_${installed_block}.block.yml)
+    # Companion reads a definition again only if the file is newer than its cache.
+    install(CODE "file(TOUCH \"\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/share/gnuradio/grc/blocks/radio_astro_${installed_block}.block.yml\")")
 endforeach()
 GR_PYTHON_INSTALL(FILES ${DSPIRA_PYTHON}
                   DESTINATION ${GR_PYTHON_DIR}/gnuradio/dspira)

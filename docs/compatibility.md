@@ -27,7 +27,7 @@ Checked September 25, 2026:
 
 The receiver definitions came from Ubuntu packages. Loading those definitions does not test their drivers or hardware.
 CI repeats generation and syntax checks for all seven applications and names any missing definitions.
-The DSPIRA package imports and all seven applications generate with the research package absent.
+CI also follows the installation guide on Ubuntu 22.04, 24.04 and 26.04 and generates the flowgraphs there.
 Block tests cover exports, averaging, reference retention, capture, and distinct spectra delivered in scheduler batches.
 All 29 teaching examples also generate. Eighteen software-only examples passed brief runtime checks with an offscreen Qt display.
 Audio sources, audio sinks, and receivers need device tests. Generating the moving-average hierarchy does not exercise it on its own.
