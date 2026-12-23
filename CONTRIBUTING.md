@@ -10,7 +10,7 @@ Everything here is GNU Radio: blocks, flowgraphs, and programs made from flowgra
 | --- | --- |
 | Lessons, worksheets, and scripts for lessons | [dspira-site](https://github.com/WVURAIL/dspira-site) |
 | Telescope and amplifier designs | [dspira-hardware](https://github.com/WVURAIL/dspira-hardware) |
-| Pulsar and FRB notebooks and recordings | [transient-search](https://github.com/WVURAIL/transient-search) |
+| Notebooks and notes for finding pulsars and FRBs | [transient-search](https://github.com/WVURAIL/transient-search) |
 | LightWork memos | [lightwork-memos](https://github.com/WVURAIL/lightwork-memos) |
 
 ## Layout

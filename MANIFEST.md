@@ -11,6 +11,7 @@ author:
   - Glen Langston
   - Pranav Sanghavi
   - John Makous
+  - Andrew Dyck
 copyright_owner:
   - WVU Radio Astronomy Instrumentation Laboratory
   - Glen Langston
@@ -22,5 +23,5 @@ website: https://rail.wvu.edu/
 ---
 GNU Radio blocks from the WVU Radio Astronomy Instrumentation Laboratory. They
 average, calibrate and record hydrogen spectra, detect short events such as cosmic
-rays, and line up the channels of dispersed pulses. The examples include Glen
+rays, and search for the dispersed pulses of pulsars. The examples include Glen
 Langston's observing programs and the graphs of the DSPIRA teachers' course.

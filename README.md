@@ -14,6 +14,7 @@ It is the successor to [gr-radio_astro](https://github.com/WVURAIL/gr-radio_astr
 | [examples/nsf](examples/nsf/) | Glen Langston's programs for horn telescopes. They measure hydrogen spectra and detect events such as cosmic rays. The [LightWork memos](https://rail.wvu.edu/lightwork/) describe them. |
 | [examples/dspira](examples/dspira/) | Flowgraphs for the classroom: a calibrated hydrogen spectrometer and an introduction to signal processing. They belong to the [DSPIRA lessons](https://rail.wvu.edu/dspira/), which teachers wrote in an NSF-funded summer course at WVU. |
 | [examples/lightning](examples/lightning/) | Kevin Bandura's experimental lightning detectors |
+| [examples/transient](examples/transient/) | Andrew Dyck's search for pulsars and fast radio bursts, with simulated data. It needs no receiver. |
 
 All of them use the same blocks, so you install one package.
 
@@ -23,7 +24,7 @@ Follow the [installation guide](docs/installation.md). It is tested on Ubuntu 22
 
 ## Blocks
 
-The package has [19 blocks](docs/blocks.md) that average, calibrate, record and search radio signals.
+The package has [24 blocks](docs/blocks.md) that average, calibrate, record and search radio signals.
 GNU Radio Companion lists them under **RAIL**. In Python:
 
 ```python
@@ -42,5 +43,5 @@ You can keep it. Both packages can be on one computer, and gr-radio_astro stays 
 
 - [Drivers for LimeSDR, PlutoSDR and SDRplay](docs/receivers.md)
 - [How to contribute](CONTRIBUTING.md), and [who wrote what](NOTICE)
-- Telescope hardware is in [dspira-hardware](https://github.com/WVURAIL/dspira-hardware), the pulsar and FRB search in [transient-search](https://github.com/WVURAIL/transient-search)
+- Telescope hardware is in [dspira-hardware](https://github.com/WVURAIL/dspira-hardware), the notebooks and notes for finding pulsars in [transient-search](https://github.com/WVURAIL/transient-search)
 - Questions: [rail@wvu.edu](mailto:rail@wvu.edu) or an [issue](https://github.com/WVURAIL/gr-rail/issues)
