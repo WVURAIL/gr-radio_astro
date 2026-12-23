@@ -72,7 +72,6 @@ The other programs follow the first three rows, with their own number.
 - Set the elevation before you record. Above 0 means the sky, saved as `.ast` files; 0 or below means the ground, saved as `.hot` files.
 - Choose **AVERAGE** to record spectra and **Write** to record events. Some programs have boxes to tick instead: **Write Spectra**, **Write Events** or **Event Write**.
 - Programs with a window wait until you start the recording. The `NoGui` programs and `NsfWatch80Web` record at once, so check their settings files first. Press Ctrl+C to stop a `NoGui` program.
-- If you change a gain while you save a calibration, choose **Wait** and then **Save** again. Otherwise the calibration can mix both gains.
 - Restart the program after you change the FFT size, the sample size or the device.
 - An FFT size can be 32 to 16,384. If a program does not start after you typed a wrong value, correct the value in its settings file, for example `Integrate24.conf`.
 - `bias=1` in the **Dev** box sends power for an amplifier up the antenna cable. Change it to `bias=0` if yours has its own power.
@@ -96,6 +95,12 @@ cp examples/nsf/*.py examples/nsf/*.grc ~/telescope/nsf/
 ```
 
 Do not repeat the first copy. It would replace your settings and calibration.
+
+If you already have a folder from gr-radio_astro, copy the new `.py` and `.grc` files into it in the same way. Your settings and notes still work, but check three things:
+
+- `TELLON` and `TELLAT` are 0 in the old `Integrate31.not` and `Integrate80.not`. Enter your position.
+- `nsimga` is 0.5 in the old `Detect30.conf`, so it records noise. Use 5.5.
+- Make your calibration files again.
 
 ## Tests and demonstrations
 
@@ -129,8 +134,8 @@ These differences change the recorded data:
 - Averages count each spectrum once. In gr-radio_astro the `NsfIntegrate` programs also count spectra that never arrived, so calibration files made there, and the temperatures calculated from them, can be wrong. This includes the supplied `Hot.hot`, `Cold.ast` and `Ref.ast`. Make them again.
 - `Count` in a spectrum file is the number of spectra in the average. In gr-radio_astro it is the square of `NAVE`. For those files, use `NAVE` times `NMEDIAN`.
 - A frequency, bandwidth, observer or telescope name typed in the window reaches the saved files at once. In gr-radio_astro several programs go on writing the values they started with.
-- A new averaging time, frequency, bandwidth, gain or pointing starts a new average in the recorded spectra. In gr-radio_astro the first spectrum after a change can mix both.
-- All three gains are saved with events, each under its own number, and the third gain box of `NsfWatch25`, `NsfWatch100` and `NsfWatch100NoGui` works.
+- A new averaging time, frequency, bandwidth, gain or pointing starts a new average. In gr-radio_astro the first spectrum after a change can mix both, and so can a calibration file if you change the gain while you save it.
+- All three gains are saved with events, each under its own number. The third gain of `NsfIntegrate24`, `NsfWatch25`, `NsfWatch100` and `NsfWatch100NoGui` reaches the receiver. In gr-radio_astro they use the second gain for it, so check `gain3` in your settings.
 - `NsfIntegrate60` uses the azimuth and elevation that you type. In gr-radio_astro it has lists, and changes an elevation of 45 to 40.
 - `NsfIntegrate60` and `NsfWatch60` keep the averaging time when you change the bandwidth or the FFT size. In gr-radio_astro they go back to the one they started with.
 - `NsfDetect25` uses the gains that you type. In gr-radio_astro it turns on automatic gain.

@@ -168,6 +168,29 @@ class qa_calibrated_integration(RunInScratchFolder):
                 # a new program starts with this calibration
                 np.testing.assert_allclose(self.feed(self.make_block(), level, 1)[port], expected, rtol=1e-6)
 
+    def test_a_new_gain_starts_a_new_calibration(self):
+        def set_gain(gain):    # as the recording block does
+            notes = radioastronomy.Spectrum(nChan=VLEN)
+            notes.gains[0] = gain
+            notes.write_ascii_file("./", "Test.not")
+
+        set_gain(20.)
+        block = self.make_block(INTSAVE, OBSHOT, -90.)
+        self.feed(block, 1., 21)
+        set_gain(30.)
+        self.feed(block, 10., 60)    # while saving
+        saved = read_file("Hot.hot")
+        self.assertEqual(saved.gains[0], 30.)
+        np.testing.assert_allclose(saved.ydataA[:VLEN] / saved.nave, 10.)
+        block.set_inttype(INTRECORD)
+        self.feed(block, 10., 30)
+        set_gain(40.)                # before saving
+        block.set_inttype(INTSAVE)
+        self.feed(block, 100., 40)
+        saved = read_file("Hot.hot")
+        self.assertEqual(saved.gains[0], 40.)
+        np.testing.assert_allclose(saved.ydataA[:VLEN] / saved.nave, 100.)
+
     def test_the_input_is_not_changed(self):
         # other blocks read the same buffer
         for units in (UNITCOUNTS, UNITDB, UNITKELVIN, UNITBASELINE):
