@@ -32,7 +32,7 @@ GNU Radio Companion lists these blocks under **RAIL**. Double-click a block and 
 `detect` sends each event on in an output vector of its own. After an event it waits for one vector length before it looks for the next.
 If a receiver starts with zeros, `detect` takes their duration as the receiver's delay and subtracts it from all event times.
 
-`correlate` gives one output vector for each pair of inputs, in the order (0,0), (0,1), (0,2), (1,1), (1,2), (2,2) for three inputs. Each is the first input times the complex conjugate of the second.
+`correlate` puts the products of all pairs of inputs in one long output vector. For three inputs the order is (0,0), (0,1), (0,2), (1,1), (1,2), (2,2). Each product is the first input times the complex conjugate of the second.
 
 The helper modules `radioastronomy`, `angles`, `mjd` and `filters` are installed with the blocks. They read and write Glen Langston's files.
 
