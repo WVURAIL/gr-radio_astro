@@ -19,7 +19,7 @@
  */
 
 /* HISTORY
-** 26Dec22 DJG Ask for one vector at a time; several long ones do not fit in a buffer
+** 26Dec22 DJG Take the vectors as they arrive; n long ones do not fit in a buffer
 ** 21Dec04 GIL Limit decimate to Gnuradio max vector queue
 */
 
@@ -110,24 +110,18 @@ namespace gr {
                        gr_vector_const_void_star &input_items,
                        gr_vector_void_star &output_items)
     {
-      const float *in = (const float *) input_items[0], * onein;
-      float *out = (float *) output_items[0], * oneout;
-      unsigned ninputs = ninput_items.size();
-      int success, nout = 0;
+      const float *in = (const float *) input_items[0];
+      float *out = (float *) output_items[0];
+      int nused = 0, nout = 0;
 
-      // for all input vectors
-      for (unsigned j = 0; j < ninputs; j++) 
-	{ // process one vector at a time
-	  onein = &in[j];
-	  // write 0 or 1 output vectors
-	  oneout = &out[nout];
-	  success = vmedian( onein, oneout);
-	  // every n vectors, one more output is written 
-	  nout += success;
+      // add up all waiting vectors, until the output is full
+      while (nused < ninput_items[0] && nout < noutput_items)
+	{ // every n vectors, one more output is written
+	  nout += vmedian( in + nused*d_vec_length, out + nout*d_vec_length);
+	  nused++;
 	}
-      // Tell runtime system how many input items we consumed on
-      // each input stream.
-      consume_each (ninputs);
+      // Tell runtime system how many input items we consumed
+      consume_each (nused);
 
       // Tell runtime system how many output items we produced.
       return nout;
