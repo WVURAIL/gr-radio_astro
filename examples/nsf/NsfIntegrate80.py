@@ -41,6 +41,12 @@ from gnuradio import sdrplay3
 import configparser
 
 
+def snipfcn_Gold_line(self):
+    self.qtgui_vector_sink_f_0_0.set_line_color(0, "gold")
+
+
+def snippets_main_after_init(tb):
+    snipfcn_Gold_line(tb)
 
 from gnuradio import qtgui
 
@@ -129,7 +135,7 @@ class NsfIntegrate80(gr.top_block, Qt.QWidget):
         self._device_save_config = configparser.ConfigParser()
         self._device_save_config.read(ConfigFile)
         try: device_save = self._device_save_config.get('main', 'device')
-        except: device_save = 'airspy,bias=1,pack=1'
+        except: device_save = 'SDRPlay RSP1A'
         self.device_save = device_save
         self._IQMode_save_config = configparser.ConfigParser()
         self._IQMode_save_config.read(ConfigFile)
@@ -184,11 +190,6 @@ class NsfIntegrate80(gr.top_block, Qt.QWidget):
         self.xunits = xunits = [ "MHz", "km.sec", "Channel"]
         self.xsteps = xsteps = [Bandwidth*1.E-6/fftsize, -Bandwidth*3.E5/(H1*fftsize), 1]
         self.xmins = xmins = [numin*1E-6, (H1 - numin)*(3E5/H1), 0 , 0]
-        self._xaxis_save_0_config = configparser.ConfigParser()
-        self._xaxis_save_0_config.read(ConfigFile)
-        try: xaxis_save_0 = self._xaxis_save_0_config.getint('main', 'Xaxis')
-        except: xaxis_save_0 = 0
-        self.xaxis_save_0 = xaxis_save_0
         self.units = units = 0
         self.samp_rate = samp_rate = Bandwidth
         self.obstype = obstype = 0
@@ -196,7 +197,7 @@ class NsfIntegrate80(gr.top_block, Qt.QWidget):
         self.nAve = nAve = nAves
         self.Xaxis = Xaxis = xaxis_save
         self.Telescope = Telescope = telescope_save
-        self.Record = Record = 1
+        self.Record = Record = 0
         self.IQMode = IQMode = IQMode_save
         self.Gain3 = Gain3 = IF_attn
         self.Gain2 = Gain2 = IF_attn
@@ -324,6 +325,17 @@ class NsfIntegrate80(gr.top_block, Qt.QWidget):
             self.top_grid_layout.setRowStretch(r, 1)
         for c in range(5, 8):
             self.top_grid_layout.setColumnStretch(c, 1)
+        self._Telescope_tool_bar = Qt.QToolBar(self)
+        self._Telescope_tool_bar.addWidget(Qt.QLabel("Tel" + ": "))
+        self._Telescope_line_edit = Qt.QLineEdit(str(self.Telescope))
+        self._Telescope_tool_bar.addWidget(self._Telescope_line_edit)
+        self._Telescope_line_edit.returnPressed.connect(
+            lambda: self.set_Telescope(str(str(self._Telescope_line_edit.text()))))
+        self.top_grid_layout.addWidget(self._Telescope_tool_bar, 1, 0, 1, 2)
+        for r in range(1, 2):
+            self.top_grid_layout.setRowStretch(r, 1)
+        for c in range(0, 2):
+            self.top_grid_layout.setColumnStretch(c, 1)
         # Create the options list
         self._Record_options = [0, 1, 2]
         # Create the labels list
@@ -364,6 +376,17 @@ class NsfIntegrate80(gr.top_block, Qt.QWidget):
             self.top_grid_layout.setRowStretch(r, 1)
         for c in range(4, 6):
             self.top_grid_layout.setColumnStretch(c, 1)
+        self._IF_attn_tool_bar = Qt.QToolBar(self)
+        self._IF_attn_tool_bar.addWidget(Qt.QLabel("IF_attn" + ": "))
+        self._IF_attn_line_edit = Qt.QLineEdit(str(self.IF_attn))
+        self._IF_attn_tool_bar.addWidget(self._IF_attn_line_edit)
+        self._IF_attn_line_edit.returnPressed.connect(
+            lambda: self.set_IF_attn(eng_notation.str_to_num(str(self._IF_attn_line_edit.text()))))
+        self.top_grid_layout.addWidget(self._IF_attn_tool_bar, 8, 3, 1, 2)
+        for r in range(8, 9):
+            self.top_grid_layout.setRowStretch(r, 1)
+        for c in range(3, 5):
+            self.top_grid_layout.setColumnStretch(c, 1)
         self._Gain1_tool_bar = Qt.QToolBar(self)
         self._Gain1_tool_bar.addWidget(Qt.QLabel("Gain1" + ": "))
         self._Gain1_line_edit = Qt.QLineEdit(str(self.Gain1))
@@ -396,6 +419,17 @@ class NsfIntegrate80(gr.top_block, Qt.QWidget):
         for r in range(1, 2):
             self.top_grid_layout.setRowStretch(r, 1)
         for c in range(7, 9):
+            self.top_grid_layout.setColumnStretch(c, 1)
+        self._Device_tool_bar = Qt.QToolBar(self)
+        self._Device_tool_bar.addWidget(Qt.QLabel("Dev" + ": "))
+        self._Device_line_edit = Qt.QLineEdit(str(self.Device))
+        self._Device_tool_bar.addWidget(self._Device_line_edit)
+        self._Device_line_edit.returnPressed.connect(
+            lambda: self.set_Device(str(str(self._Device_line_edit.text()))))
+        self.top_grid_layout.addWidget(self._Device_tool_bar, 2, 0, 1, 2)
+        for r in range(2, 3):
+            self.top_grid_layout.setRowStretch(r, 1)
+        for c in range(0, 2):
             self.top_grid_layout.setColumnStretch(c, 1)
         _DebugOn_check_box = Qt.QCheckBox("Debug")
         self._DebugOn_choices = {True: True, False: False}
@@ -481,12 +515,12 @@ class NsfIntegrate80(gr.top_block, Qt.QWidget):
                 channels_size=1
             ),
         )
-        self.sdrplay3_rsp1a_0.set_sample_rate(samp_rate)
-        self.sdrplay3_rsp1a_0.set_center_freq(Frequency)
+        self.sdrplay3_rsp1a_0.set_sample_rate(samp_rate, False)
+        self.sdrplay3_rsp1a_0.set_center_freq(Frequency, False)
         self.sdrplay3_rsp1a_0.set_bandwidth(8000e3)
         self.sdrplay3_rsp1a_0.set_gain_mode(False)
-        self.sdrplay3_rsp1a_0.set_gain(-Gain2, 'IF')
-        self.sdrplay3_rsp1a_0.set_gain(-Gain1, 'RF')
+        self.sdrplay3_rsp1a_0.set_gain(-(Gain2), 'IF', False)
+        self.sdrplay3_rsp1a_0.set_gain(-(Gain1), 'RF', False)
         self.sdrplay3_rsp1a_0.set_freq_corr(0)
         self.sdrplay3_rsp1a_0.set_dc_offset_mode(bool(DcOffsetMode))
         self.sdrplay3_rsp1a_0.set_iq_balance_mode(bool(IQMode))
@@ -494,6 +528,7 @@ class NsfIntegrate80(gr.top_block, Qt.QWidget):
         self.sdrplay3_rsp1a_0.set_rf_notch_filter(bool(BroadcastNotch))
         self.sdrplay3_rsp1a_0.set_dab_notch_filter(bool(DabNotch))
         self.sdrplay3_rsp1a_0.set_biasT(bool(BiasOn))
+        self.sdrplay3_rsp1a_0.set_stream_tags(False)
         self.sdrplay3_rsp1a_0.set_debug_mode(bool(DebugOn))
         self.sdrplay3_rsp1a_0.set_sample_sequence_gaps_check(False)
         self.sdrplay3_rsp1a_0.set_show_gain_changes(True)
@@ -502,7 +537,7 @@ class NsfIntegrate80(gr.top_block, Qt.QWidget):
         self.rail_vmedian_0_1 = rail.vmedian(fftsize, 4)
         self.rail_vmedian_0_0 = rail.vmedian(fftsize, 4)
         self.rail_calibrated_integration_1 = rail.calibrated_integration(ObsName+".not", observer, fftsize, Frequency, Bandwidth, Azimuth, Elevation, Record, obstype, 4**4, units, 295., 10.)
-        self.rail_ascii_sink_0 = rail.ascii_sink(ObsName+".not", observer, fftsize, Frequency, Bandwidth, Azimuth, Elevation, Record, obstype, 4**4, nAve, Telescope, device_save, Gain1, float(Gain2), float(Gain2))
+        self.rail_ascii_sink_0 = rail.ascii_sink(ObsName+".not", observer, fftsize, Frequency, Bandwidth, Azimuth, Elevation, Record, obstype, 4**4, nAve, Telescope, Device, float(Gain1), float(IF_attn), float(IF_attn))
         self.qtgui_vector_sink_f_0_0 = qtgui.vector_sink_f(
             fftsize,
             xmins[Xaxis],
@@ -525,8 +560,8 @@ class NsfIntegrate80(gr.top_block, Qt.QWidget):
             '', '', '', '', '']
         widths = [1, 3, 2, 2, 3,
             1, 1, 1, 1, 1]
-        colors = ["gold", "dark green", "red", "blue", "cyan",
-            "magenta", "gold", "dark red", "dark green", "dark blue"]
+        colors = ["yellow", "dark green", "red", "blue", "cyan",
+            "magenta", "yellow", "dark red", "dark green", "dark blue"]
         alphas = [2., 1.0, 1.0, 1.0, 1.0,
             1.0, 1.0, 1.0, 1.0, 1.0]
 
@@ -604,7 +639,7 @@ class NsfIntegrate80(gr.top_block, Qt.QWidget):
         widths = [1, 1, 1, 1, 1,
             1, 1, 1, 1, 1]
         colors = ["blue", "red", "green", "black", "cyan",
-            "magenta", "gold", "dark red", "dark green", "dark blue"]
+            "magenta", "yellow", "dark red", "dark green", "dark blue"]
         styles = [1, 1, 1, 1, 1,
             1, 1, 1, 1, 1]
         markers= [-1, -1, -1, -1, -1,
@@ -633,39 +668,6 @@ class NsfIntegrate80(gr.top_block, Qt.QWidget):
         self.blocks_stream_to_vector_0_0 = blocks.stream_to_vector(gr.sizeof_gr_complex*1, fftsize)
         self.blocks_complex_to_mag_squared_0 = blocks.complex_to_mag_squared(fftsize)
         self.blocks_complex_to_float_0 = blocks.complex_to_float(1)
-        self._Telescope_tool_bar = Qt.QToolBar(self)
-        self._Telescope_tool_bar.addWidget(Qt.QLabel("Tel" + ": "))
-        self._Telescope_line_edit = Qt.QLineEdit(str(self.Telescope))
-        self._Telescope_tool_bar.addWidget(self._Telescope_line_edit)
-        self._Telescope_line_edit.returnPressed.connect(
-            lambda: self.set_Telescope(str(str(self._Telescope_line_edit.text()))))
-        self.top_grid_layout.addWidget(self._Telescope_tool_bar, 1, 0, 1, 2)
-        for r in range(1, 2):
-            self.top_grid_layout.setRowStretch(r, 1)
-        for c in range(0, 2):
-            self.top_grid_layout.setColumnStretch(c, 1)
-        self._IF_attn_tool_bar = Qt.QToolBar(self)
-        self._IF_attn_tool_bar.addWidget(Qt.QLabel("IF_attn" + ": "))
-        self._IF_attn_line_edit = Qt.QLineEdit(str(self.IF_attn))
-        self._IF_attn_tool_bar.addWidget(self._IF_attn_line_edit)
-        self._IF_attn_line_edit.returnPressed.connect(
-            lambda: self.set_IF_attn(eng_notation.str_to_num(str(self._IF_attn_line_edit.text()))))
-        self.top_grid_layout.addWidget(self._IF_attn_tool_bar, 8, 3, 1, 2)
-        for r in range(8, 9):
-            self.top_grid_layout.setRowStretch(r, 1)
-        for c in range(3, 5):
-            self.top_grid_layout.setColumnStretch(c, 1)
-        self._Device_tool_bar = Qt.QToolBar(self)
-        self._Device_tool_bar.addWidget(Qt.QLabel("Dev" + ": "))
-        self._Device_line_edit = Qt.QLineEdit(str(self.Device))
-        self._Device_tool_bar.addWidget(self._Device_line_edit)
-        self._Device_line_edit.returnPressed.connect(
-            lambda: self.set_Device(str(str(self._Device_line_edit.text()))))
-        self.top_grid_layout.addWidget(self._Device_tool_bar, 2, 0, 1, 2)
-        for r in range(2, 3):
-            self.top_grid_layout.setRowStretch(r, 1)
-        for c in range(0, 2):
-            self.top_grid_layout.setColumnStretch(c, 1)
 
 
         ##################################################
@@ -677,11 +679,11 @@ class NsfIntegrate80(gr.top_block, Qt.QWidget):
         self.connect((self.blocks_stream_to_vector_0_0, 0), (self.fft_vxx_0, 0))
         self.connect((self.fft_vxx_0, 0), (self.blocks_complex_to_mag_squared_0, 0))
         self.connect((self.rail_ascii_sink_0, 0), (self.qtgui_number_sink_0, 0))
-        self.connect((self.rail_calibrated_integration_1, 4), (self.qtgui_vector_sink_f_0_0, 4))
-        self.connect((self.rail_calibrated_integration_1, 3), (self.qtgui_vector_sink_f_0_0, 3))
-        self.connect((self.rail_calibrated_integration_1, 0), (self.qtgui_vector_sink_f_0_0, 0))
         self.connect((self.rail_calibrated_integration_1, 1), (self.qtgui_vector_sink_f_0_0, 1))
         self.connect((self.rail_calibrated_integration_1, 2), (self.qtgui_vector_sink_f_0_0, 2))
+        self.connect((self.rail_calibrated_integration_1, 3), (self.qtgui_vector_sink_f_0_0, 3))
+        self.connect((self.rail_calibrated_integration_1, 4), (self.qtgui_vector_sink_f_0_0, 4))
+        self.connect((self.rail_calibrated_integration_1, 0), (self.qtgui_vector_sink_f_0_0, 0))
         self.connect((self.rail_vmedian_0_0, 0), (self.rail_vmedian_0_1, 0))
         self.connect((self.rail_vmedian_0_1, 0), (self.rail_ascii_sink_0, 0))
         self.connect((self.rail_vmedian_0_1, 0), (self.rail_calibrated_integration_1, 0))
@@ -789,7 +791,7 @@ class NsfIntegrate80(gr.top_block, Qt.QWidget):
         self._device_save_config.read(self.ConfigFile)
         if not self._device_save_config.has_section('main'):
         	self._device_save_config.add_section('main')
-        self._device_save_config.set('main', 'device', str(self.Device))
+        self._device_save_config.set('main', 'device', str((self.Device).replace("%", "%%")))
         self._device_save_config.write(open(self.ConfigFile, 'w'))
         self._fftsize_save_config = configparser.ConfigParser()
         self._fftsize_save_config.read(self.ConfigFile)
@@ -807,13 +809,13 @@ class NsfIntegrate80(gr.top_block, Qt.QWidget):
         self._observers_save_config.read(self.ConfigFile)
         if not self._observers_save_config.has_section('main'):
         	self._observers_save_config.add_section('main')
-        self._observers_save_config.set('main', 'observers', str(self.observer))
+        self._observers_save_config.set('main', 'observers', str((self.observer).replace("%", "%%")))
         self._observers_save_config.write(open(self.ConfigFile, 'w'))
         self._telescope_save_config = configparser.ConfigParser()
         self._telescope_save_config.read(self.ConfigFile)
         if not self._telescope_save_config.has_section('main'):
         	self._telescope_save_config.add_section('main')
-        self._telescope_save_config.set('main', 'telescope', str(self.Telescope))
+        self._telescope_save_config.set('main', 'telescope', str((self.Telescope).replace("%", "%%")))
         self._telescope_save_config.write(open(self.ConfigFile, 'w'))
         self._xaxis_save_config = configparser.ConfigParser()
         self._xaxis_save_config.read(self.ConfigFile)
@@ -821,12 +823,6 @@ class NsfIntegrate80(gr.top_block, Qt.QWidget):
         	self._xaxis_save_config.add_section('main')
         self._xaxis_save_config.set('main', 'Xaxis', str(self.Xaxis))
         self._xaxis_save_config.write(open(self.ConfigFile, 'w'))
-        self._xaxis_save_0_config = configparser.ConfigParser()
-        self._xaxis_save_0_config.read(self.ConfigFile)
-        if not self._xaxis_save_0_config.has_section('main'):
-        	self._xaxis_save_0_config.add_section('main')
-        self._xaxis_save_0_config.set('main', 'Xaxis', str(self.Xaxis))
-        self._xaxis_save_0_config.write(open(self.ConfigFile, 'w'))
 
     def get_Frequencys(self):
         return self.Frequencys
@@ -871,7 +867,7 @@ class NsfIntegrate80(gr.top_block, Qt.QWidget):
         self.set_numin((self.Frequency - (self.Bandwidth/2.)))
         self.rail_ascii_sink_0.set_frequency(self.Frequency)
         self.rail_calibrated_integration_1.set_frequency(self.Frequency)
-        self.sdrplay3_rsp1a_0.set_center_freq(self.Frequency)
+        self.sdrplay3_rsp1a_0.set_center_freq(self.Frequency, False)
 
     def get_Bandwidth(self):
         return self.Bandwidth
@@ -950,7 +946,6 @@ class NsfIntegrate80(gr.top_block, Qt.QWidget):
     def set_device_save(self, device_save):
         self.device_save = device_save
         self.set_Device(self.device_save)
-        self.rail_ascii_sink_0.set_device(self.device_save)
 
     def get_IQMode_save(self):
         return self.IQMode_save
@@ -973,6 +968,8 @@ class NsfIntegrate80(gr.top_block, Qt.QWidget):
         	self._IF_attn_save_config.add_section('main')
         self._IF_attn_save_config.set('main', 'ifattn', str(self.IF_attn))
         self._IF_attn_save_config.write(open(self.ConfigFile, 'w'))
+        self.rail_ascii_sink_0.set_gain2(float(self.IF_attn))
+        self.rail_ascii_sink_0.set_gain3(float(self.IF_attn))
 
     def get_H1(self):
         return self.H1
@@ -1081,12 +1078,6 @@ class NsfIntegrate80(gr.top_block, Qt.QWidget):
         self.xmins = xmins
         self.qtgui_vector_sink_f_0_0.set_x_axis(self.xmins[self.Xaxis], self.xsteps[self.Xaxis])
 
-    def get_xaxis_save_0(self):
-        return self.xaxis_save_0
-
-    def set_xaxis_save_0(self, xaxis_save_0):
-        self.xaxis_save_0 = xaxis_save_0
-
     def get_units(self):
         return self.units
 
@@ -1102,7 +1093,7 @@ class NsfIntegrate80(gr.top_block, Qt.QWidget):
 
     def set_samp_rate(self, samp_rate):
         self.samp_rate = samp_rate
-        self.sdrplay3_rsp1a_0.set_sample_rate(self.samp_rate)
+        self.sdrplay3_rsp1a_0.set_sample_rate(self.samp_rate, False)
 
     def get_obstype(self):
         return self.obstype
@@ -1123,7 +1114,7 @@ class NsfIntegrate80(gr.top_block, Qt.QWidget):
         self._observers_save_config.read(self.ConfigFile)
         if not self._observers_save_config.has_section('main'):
         	self._observers_save_config.add_section('main')
-        self._observers_save_config.set('main', 'observers', str(self.observer))
+        self._observers_save_config.set('main', 'observers', str((self.observer).replace("%", "%%")))
         self._observers_save_config.write(open(self.ConfigFile, 'w'))
         self.rail_ascii_sink_0.set_observers(self.observer)
         self.rail_calibrated_integration_1.set_observers(self.observer)
@@ -1154,12 +1145,6 @@ class NsfIntegrate80(gr.top_block, Qt.QWidget):
         	self._xaxis_save_config.add_section('main')
         self._xaxis_save_config.set('main', 'Xaxis', str(self.Xaxis))
         self._xaxis_save_config.write(open(self.ConfigFile, 'w'))
-        self._xaxis_save_0_config = configparser.ConfigParser()
-        self._xaxis_save_0_config.read(self.ConfigFile)
-        if not self._xaxis_save_0_config.has_section('main'):
-        	self._xaxis_save_0_config.add_section('main')
-        self._xaxis_save_0_config.set('main', 'Xaxis', str(self.Xaxis))
-        self._xaxis_save_0_config.write(open(self.ConfigFile, 'w'))
         self.qtgui_vector_sink_f_0_0.set_x_axis(self.xmins[self.Xaxis], self.xsteps[self.Xaxis])
         self.qtgui_vector_sink_f_0_0.set_x_axis_units(self.xunits[self.Xaxis])
 
@@ -1173,7 +1158,7 @@ class NsfIntegrate80(gr.top_block, Qt.QWidget):
         self._telescope_save_config.read(self.ConfigFile)
         if not self._telescope_save_config.has_section('main'):
         	self._telescope_save_config.add_section('main')
-        self._telescope_save_config.set('main', 'telescope', str(self.Telescope))
+        self._telescope_save_config.set('main', 'telescope', str((self.Telescope).replace("%", "%%")))
         self._telescope_save_config.write(open(self.ConfigFile, 'w'))
         self.rail_ascii_sink_0.set_site(self.Telescope)
 
@@ -1211,9 +1196,7 @@ class NsfIntegrate80(gr.top_block, Qt.QWidget):
 
     def set_Gain2(self, Gain2):
         self.Gain2 = Gain2
-        self.rail_ascii_sink_0.set_gain2(float(self.Gain2))
-        self.rail_ascii_sink_0.set_gain3(float(self.Gain2))
-        self.sdrplay3_rsp1a_0.set_gain(-self.Gain2, 'IF')
+        self.sdrplay3_rsp1a_0.set_gain(-(self.Gain2), 'IF', False)
 
     def get_Gain1(self):
         return self.Gain1
@@ -1227,8 +1210,8 @@ class NsfIntegrate80(gr.top_block, Qt.QWidget):
         	self._Gain1s_config.add_section('main')
         self._Gain1s_config.set('main', 'gain1', str(self.Gain1))
         self._Gain1s_config.write(open(self.ConfigFile, 'w'))
-        self.rail_ascii_sink_0.set_gain1(self.Gain1)
-        self.sdrplay3_rsp1a_0.set_gain(-self.Gain1, 'RF')
+        self.rail_ascii_sink_0.set_gain1(float(self.Gain1))
+        self.sdrplay3_rsp1a_0.set_gain(-(self.Gain1), 'RF', False)
 
     def get_Elevation(self):
         return self.Elevation
@@ -1255,8 +1238,9 @@ class NsfIntegrate80(gr.top_block, Qt.QWidget):
         self._device_save_config.read(self.ConfigFile)
         if not self._device_save_config.has_section('main'):
         	self._device_save_config.add_section('main')
-        self._device_save_config.set('main', 'device', str(self.Device))
+        self._device_save_config.set('main', 'device', str((self.Device).replace("%", "%%")))
         self._device_save_config.write(open(self.ConfigFile, 'w'))
+        self.rail_ascii_sink_0.set_device(self.Device)
 
     def get_DebugOn(self):
         return self.DebugOn
@@ -1354,7 +1338,7 @@ def main(top_block_cls=NsfIntegrate80, options=None):
     qapp = Qt.QApplication(sys.argv)
 
     tb = top_block_cls()
-
+    snippets_main_after_init(tb)
     tb.start()
 
     tb.show()

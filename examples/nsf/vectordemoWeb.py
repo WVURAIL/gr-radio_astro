@@ -139,6 +139,8 @@ class vectordemoWeb(gr.top_block):
         self.blocks_add_const_vxx_0.set_k([50.]*self.fftsize)
         self.blocks_add_const_vxx_0_0.set_k([0.]*self.fftsize)
         self.blocks_add_const_vxx_0_1.set_k([100.]*self.fftsize)
+        self.rail_vmedian_0.set_vlen(self.fftsize)
+        self.rail_vmedian_0_0.set_vlen(self.fftsize)
 
 
 

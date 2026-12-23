@@ -8,7 +8,7 @@
 # Title: NSF Watch for Events whille recording spectra
 # Author: Glen Langston
 # Description: PlutoSDR Dongle
-# GNU Radio version: 3.10.0.0-rc1
+# GNU Radio version: 3.10.1.1
 
 from packaging.version import Version as StrictVersion
 
@@ -104,6 +104,11 @@ class NsfWatch45(gr.top_block, Qt.QWidget):
         try: observers_save = self._observers_save_config.get('main', 'observers')
         except: observers_save = 'Science Aficionado'
         self.observers_save = observers_save
+        self._nsigmas_config = configparser.ConfigParser()
+        self._nsigmas_config.read(ConfigFile)
+        try: nsigmas = self._nsigmas_config.getfloat('main', 'nsigma')
+        except: nsigmas = 5.0
+        self.nsigmas = nsigmas
         self._nAves_config = configparser.ConfigParser()
         self._nAves_config.read(ConfigFile)
         try: nAves = self._nAves_config.getint('main', 'nave')
@@ -117,7 +122,7 @@ class NsfWatch45(gr.top_block, Qt.QWidget):
         self._device_save_config = configparser.ConfigParser()
         self._device_save_config.read(ConfigFile)
         try: device_save = self._device_save_config.get('main', 'device')
-        except: device_save = 'airspy,bias=1,pack=1'
+        except: device_save = 'uri=ip:pluto.local'
         self.device_save = device_save
         self._Gain1s_config = configparser.ConfigParser()
         self._Gain1s_config.read(ConfigFile)
@@ -138,15 +143,15 @@ class NsfWatch45(gr.top_block, Qt.QWidget):
         self.Azimuth_save = Azimuth_save
         self.observer = observer = observers_save
         self.numin = numin = (Frequency - (Bandwidth/2.))
-        self.nsigma = nsigma = 5.0
+        self.nsigma = nsigma = nsigmas
         self.nAve = nAve = nAves
         self.fftsize = fftsize = fftsize_save
         self.Telescope = Telescope = telescope_save
-        self.Record = Record = 1
+        self.Record = Record = 0
         self.H1 = H1 = 1420.406E6
         self.Gain2 = Gain2 = 12.
         self.Gain1 = Gain1 = Gain1s
-        self.EventMode = EventMode = 1
+        self.EventMode = EventMode = 0
         self.Elevation = Elevation = Elevation_save
         self.Device = Device = device_save
         self.Azimuth = Azimuth = Azimuth_save
@@ -165,7 +170,7 @@ class NsfWatch45(gr.top_block, Qt.QWidget):
             self.top_grid_layout.setRowStretch(r, 1)
         for c in range(0, 2):
             self.top_grid_layout.setColumnStretch(c, 1)
-        self._nsigma_range = Range(0., 10., .1, 5.0, 100)
+        self._nsigma_range = Range(0., 10., .1, nsigmas, 100)
         self._nsigma_win = RangeWidget(self._nsigma_range, self.set_nsigma, "N Sigma", "counter", float, QtCore.Qt.Horizontal)
         self.top_grid_layout.addWidget(self._nsigma_win, 2, 5, 1, 2)
         for r in range(2, 3):
@@ -317,7 +322,7 @@ class NsfWatch45(gr.top_block, Qt.QWidget):
         tune_args = ['']
         settings = ['']
 
-        self.soapy_plutosdr_source_0_0 = soapy.source(dev, "fc32", 1, '',
+        self.soapy_plutosdr_source_0_0 = soapy.source(dev, "fc32", 1, Device,
                                   stream_args, tune_args, settings)
         self.soapy_plutosdr_source_0_0.set_sample_rate(0, Bandwidth)
         self.soapy_plutosdr_source_0_0.set_bandwidth(0, 5e6)
@@ -329,10 +334,10 @@ class NsfWatch45(gr.top_block, Qt.QWidget):
         self.rail_vmedian_0_0_0 = rail.vmedian(fftsize, 4)
         self.rail_vmedian_0_0 = rail.vmedian(fftsize, 4)
         self.rail_vmedian_0 = rail.vmedian(fftsize, 4)
-        self.rail_event_sink_0 = rail.event_sink(ObsName+"Event.not", fftsize, Frequency, Bandwidth, EventMode, 'Event Detection', observer, Telescope, Device, float(Gain1), Azimuth, Elevation)
+        self.rail_event_sink_0 = rail.event_sink(ObsName+"Event.not", fftsize, Frequency, Bandwidth, EventMode, 'Event Detection', observer, Telescope, Device, float(Gain1), Azimuth, Elevation, float(Gain2), float(Gain2))
         self.rail_event_log_0 = rail.event_log('', 'Event Detection', fftsize, Bandwidth)
-        self.rail_ascii_sink_0 = rail.ascii_sink(ObsName+".not", observer, fftsize, Frequency, Bandwidth, Azimuth, Elevation, Record, 0, 4**5, nAve, Telescope, device_save, float(Gain1), float(Gain2), float(Gain2))
         self.rail_detect_0 = rail.detect(fftsize, nsigma, Frequency, Bandwidth, fftsize/Bandwidth, 2)
+        self.rail_ascii_sink_0 = rail.ascii_sink(ObsName+".not", observer, fftsize, Frequency, Bandwidth, Azimuth, Elevation, Record, 0, 4**5, nAve, Telescope, Device, float(Gain1), float(Gain2), float(Gain2))
         self.qtgui_number_sink_0 = qtgui.number_sink(
             gr.sizeof_float,
             0,
@@ -423,7 +428,6 @@ class NsfWatch45(gr.top_block, Qt.QWidget):
         self.blocks_complex_to_float_0 = blocks.complex_to_float(1)
 
 
-
         ##################################################
         # Connections
         ##################################################
@@ -433,9 +437,9 @@ class NsfWatch45(gr.top_block, Qt.QWidget):
         self.connect((self.blocks_stream_to_vector_0_0, 0), (self.fft_vxx_0, 0))
         self.connect((self.blocks_stream_to_vector_0_0, 0), (self.rail_detect_0, 0))
         self.connect((self.fft_vxx_0, 0), (self.blocks_complex_to_mag_squared_0, 0))
+        self.connect((self.rail_ascii_sink_0, 0), (self.qtgui_number_sink_0, 0))
         self.connect((self.rail_detect_0, 0), (self.rail_event_log_0, 0))
         self.connect((self.rail_detect_0, 0), (self.rail_event_sink_0, 0))
-        self.connect((self.rail_ascii_sink_0, 0), (self.qtgui_number_sink_0, 0))
         self.connect((self.rail_vmedian_0, 0), (self.rail_vmedian_0_0, 0))
         self.connect((self.rail_vmedian_0_0, 0), (self.rail_vmedian_0_1, 0))
         self.connect((self.rail_vmedian_0_0_0, 0), (self.rail_vmedian_0_1_0, 0))
@@ -501,7 +505,7 @@ class NsfWatch45(gr.top_block, Qt.QWidget):
         self._device_save_config.read(self.ConfigFile)
         if not self._device_save_config.has_section('main'):
         	self._device_save_config.add_section('main')
-        self._device_save_config.set('main', 'device', str(self.Device))
+        self._device_save_config.set('main', 'device', str((self.Device).replace("%", "%%")))
         self._device_save_config.write(open(self.ConfigFile, 'w'))
         self._fftsize_save_config = configparser.ConfigParser()
         self._fftsize_save_config.read(self.ConfigFile)
@@ -515,17 +519,23 @@ class NsfWatch45(gr.top_block, Qt.QWidget):
         	self._nAves_config.add_section('main')
         self._nAves_config.set('main', 'nave', str(self.nAve))
         self._nAves_config.write(open(self.ConfigFile, 'w'))
+        self._nsigmas_config = configparser.ConfigParser()
+        self._nsigmas_config.read(self.ConfigFile)
+        if not self._nsigmas_config.has_section('main'):
+        	self._nsigmas_config.add_section('main')
+        self._nsigmas_config.set('main', 'nsigma', str(self.nsigma))
+        self._nsigmas_config.write(open(self.ConfigFile, 'w'))
         self._observers_save_config = configparser.ConfigParser()
         self._observers_save_config.read(self.ConfigFile)
         if not self._observers_save_config.has_section('main'):
         	self._observers_save_config.add_section('main')
-        self._observers_save_config.set('main', 'observers', str(self.observer))
+        self._observers_save_config.set('main', 'observers', str((self.observer).replace("%", "%%")))
         self._observers_save_config.write(open(self.ConfigFile, 'w'))
         self._telescope_save_config = configparser.ConfigParser()
         self._telescope_save_config.read(self.ConfigFile)
         if not self._telescope_save_config.has_section('main'):
         	self._telescope_save_config.add_section('main')
-        self._telescope_save_config.set('main', 'telescope', str(self.Telescope))
+        self._telescope_save_config.set('main', 'telescope', str((self.Telescope).replace("%", "%%")))
         self._telescope_save_config.write(open(self.ConfigFile, 'w'))
 
     def get_Frequencys(self):
@@ -556,6 +566,13 @@ class NsfWatch45(gr.top_block, Qt.QWidget):
         self.observers_save = observers_save
         self.set_observer(self.observers_save)
 
+    def get_nsigmas(self):
+        return self.nsigmas
+
+    def set_nsigmas(self, nsigmas):
+        self.nsigmas = nsigmas
+        self.set_nsigma(self.nsigmas)
+
     def get_nAves(self):
         return self.nAves
 
@@ -576,7 +593,6 @@ class NsfWatch45(gr.top_block, Qt.QWidget):
     def set_device_save(self, device_save):
         self.device_save = device_save
         self.set_Device(self.device_save)
-        self.rail_ascii_sink_0.set_device(self.device_save)
 
     def get_Gain1s(self):
         return self.Gain1s
@@ -647,7 +663,7 @@ class NsfWatch45(gr.top_block, Qt.QWidget):
         self._observers_save_config.read(self.ConfigFile)
         if not self._observers_save_config.has_section('main'):
         	self._observers_save_config.add_section('main')
-        self._observers_save_config.set('main', 'observers', str(self.observer))
+        self._observers_save_config.set('main', 'observers', str((self.observer).replace("%", "%%")))
         self._observers_save_config.write(open(self.ConfigFile, 'w'))
         self.rail_ascii_sink_0.set_observers(self.observer)
         self.rail_event_sink_0.set_observer(self.observer)
@@ -663,6 +679,12 @@ class NsfWatch45(gr.top_block, Qt.QWidget):
 
     def set_nsigma(self, nsigma):
         self.nsigma = nsigma
+        self._nsigmas_config = configparser.ConfigParser()
+        self._nsigmas_config.read(self.ConfigFile)
+        if not self._nsigmas_config.has_section('main'):
+        	self._nsigmas_config.add_section('main')
+        self._nsigmas_config.set('main', 'nsigma', str(self.nsigma))
+        self._nsigmas_config.write(open(self.ConfigFile, 'w'))
         self.rail_detect_0.set_dms(self.nsigma)
 
     def get_nAve(self):
@@ -694,6 +716,11 @@ class NsfWatch45(gr.top_block, Qt.QWidget):
         self.rail_detect_0.set_vlen(self.fftsize)
         self.rail_event_log_0.set_vlen(self.fftsize)
         self.rail_event_sink_0.set_vlen(self.fftsize)
+        self.rail_vmedian_0.set_vlen(self.fftsize)
+        self.rail_vmedian_0_0.set_vlen(self.fftsize)
+        self.rail_vmedian_0_0_0.set_vlen(self.fftsize)
+        self.rail_vmedian_0_1.set_vlen(self.fftsize)
+        self.rail_vmedian_0_1_0.set_vlen(self.fftsize)
 
     def get_Telescope(self):
         return self.Telescope
@@ -705,10 +732,10 @@ class NsfWatch45(gr.top_block, Qt.QWidget):
         self._telescope_save_config.read(self.ConfigFile)
         if not self._telescope_save_config.has_section('main'):
         	self._telescope_save_config.add_section('main')
-        self._telescope_save_config.set('main', 'telescope', str(self.Telescope))
+        self._telescope_save_config.set('main', 'telescope', str((self.Telescope).replace("%", "%%")))
         self._telescope_save_config.write(open(self.ConfigFile, 'w'))
-        self.rail_event_sink_0.set_telescope(self.Telescope)
         self.rail_ascii_sink_0.set_site(self.Telescope)
+        self.rail_event_sink_0.set_telescope(self.Telescope)
 
     def get_Record(self):
         return self.Record
@@ -731,6 +758,8 @@ class NsfWatch45(gr.top_block, Qt.QWidget):
         self.Gain2 = Gain2
         self.rail_ascii_sink_0.set_gain2(float(self.Gain2))
         self.rail_ascii_sink_0.set_gain3(float(self.Gain2))
+        self.rail_event_sink_0.set_gain2(float(self.Gain2))
+        self.rail_event_sink_0.set_gain3(float(self.Gain2))
 
     def get_Gain1(self):
         return self.Gain1
@@ -781,8 +810,9 @@ class NsfWatch45(gr.top_block, Qt.QWidget):
         self._device_save_config.read(self.ConfigFile)
         if not self._device_save_config.has_section('main'):
         	self._device_save_config.add_section('main')
-        self._device_save_config.set('main', 'device', str(self.Device))
+        self._device_save_config.set('main', 'device', str((self.Device).replace("%", "%%")))
         self._device_save_config.write(open(self.ConfigFile, 'w'))
+        self.rail_ascii_sink_0.set_device(self.Device)
         self.rail_event_sink_0.set_device(self.Device)
 
     def get_Azimuth(self):

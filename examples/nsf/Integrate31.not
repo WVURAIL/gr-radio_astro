@@ -2,7 +2,7 @@
 # NOTEA     = Noise Source Pluto
 # NOTEB     = 
 # OBSERVER  = Science Aficionado
-# DEVICE    = airspy,bias=1,pack=1
+# DEVICE    = uri=ip:pluto.local
 # DATADIR   = ../data/
 # SITE      = Noise Source Pluto
 # CITY      = Green Bank
@@ -44,8 +44,8 @@
 # LST       = 00:00:00.000
 # AZ        = 180.0
 # EL        = -90.0
-# TELLON    = +00:00:00.000
-# TELLAT    = +00:00:00.000
+# TELLON    = -79:50:22.920
+# TELLAT    = +38:25:59.160
 # TELALT    = 0.0
 # RA        = 08:57:31.480
 # DEC       = +00:10:12.200

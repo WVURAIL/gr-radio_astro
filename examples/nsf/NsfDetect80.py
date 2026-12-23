@@ -121,7 +121,7 @@ class NsfDetect80(gr.top_block, Qt.QWidget):
         self._device_save_config = configparser.ConfigParser()
         self._device_save_config.read(ConfigFile)
         try: device_save = self._device_save_config.get('main', 'device')
-        except: device_save = 'airspy,bias=1,pack=1'
+        except: device_save = 'SDRPlay RSP1A'
         self.device_save = device_save
         self._IQMode_save_config = configparser.ConfigParser()
         self._IQMode_save_config.read(ConfigFile)
@@ -200,6 +200,17 @@ class NsfDetect80(gr.top_block, Qt.QWidget):
         ##################################################
         # Blocks
         ##################################################
+        self._observer_tool_bar = Qt.QToolBar(self)
+        self._observer_tool_bar.addWidget(Qt.QLabel("Who" + ": "))
+        self._observer_line_edit = Qt.QLineEdit(str(self.observer))
+        self._observer_tool_bar.addWidget(self._observer_line_edit)
+        self._observer_line_edit.returnPressed.connect(
+            lambda: self.set_observer(str(str(self._observer_line_edit.text()))))
+        self.top_grid_layout.addWidget(self._observer_tool_bar, 0, 0, 1, 2)
+        for r in range(0, 1):
+            self.top_grid_layout.setRowStretch(r, 1)
+        for c in range(0, 2):
+            self.top_grid_layout.setColumnStretch(c, 1)
         self._nsigma_range = Range(0., 10., .1, nsigmas, 100)
         self._nsigma_win = RangeWidget(self._nsigma_range, self.set_nsigma, "N Sigma", "counter", float, QtCore.Qt.Horizontal)
         self.top_grid_layout.addWidget(self._nsigma_win, 2, 2, 1, 2)
@@ -419,12 +430,12 @@ class NsfDetect80(gr.top_block, Qt.QWidget):
                 channels_size=1
             ),
         )
-        self.sdrplay3_rsp1a_0.set_sample_rate(samp_rate)
-        self.sdrplay3_rsp1a_0.set_center_freq(Frequency)
+        self.sdrplay3_rsp1a_0.set_sample_rate(samp_rate, False)
+        self.sdrplay3_rsp1a_0.set_center_freq(Frequency, False)
         self.sdrplay3_rsp1a_0.set_bandwidth(8000e3)
         self.sdrplay3_rsp1a_0.set_gain_mode(False)
-        self.sdrplay3_rsp1a_0.set_gain(-IF_attn, 'IF')
-        self.sdrplay3_rsp1a_0.set_gain(-Gain1, 'RF')
+        self.sdrplay3_rsp1a_0.set_gain(-(IF_attn), 'IF', False)
+        self.sdrplay3_rsp1a_0.set_gain(-(Gain1), 'RF', False)
         self.sdrplay3_rsp1a_0.set_freq_corr(0)
         self.sdrplay3_rsp1a_0.set_dc_offset_mode(bool(DcOffsetMode))
         self.sdrplay3_rsp1a_0.set_iq_balance_mode(bool(IQMode))
@@ -432,10 +443,11 @@ class NsfDetect80(gr.top_block, Qt.QWidget):
         self.sdrplay3_rsp1a_0.set_rf_notch_filter(bool(BroadcastNotch))
         self.sdrplay3_rsp1a_0.set_dab_notch_filter(bool(DabNotch))
         self.sdrplay3_rsp1a_0.set_biasT(bool(BiasOn))
+        self.sdrplay3_rsp1a_0.set_stream_tags(False)
         self.sdrplay3_rsp1a_0.set_debug_mode(bool(DebugOn))
         self.sdrplay3_rsp1a_0.set_sample_sequence_gaps_check(True)
         self.sdrplay3_rsp1a_0.set_show_gain_changes(True)
-        self.rail_event_sink_0 = rail.event_sink(ObsName+"Event.not", fftsize, Frequency, Bandwidth, EventMode, 'Event Detection', observer, Telescope, Device, float(IF_attn), Azimuth, Elevation)
+        self.rail_event_sink_0 = rail.event_sink(ObsName+"Event.not", fftsize, Frequency, Bandwidth, EventMode, 'Event Detection', observer, Telescope, Device, float(Gain1), Azimuth, Elevation, float(IF_attn), float(IF_attn))
         self.rail_event_log_0 = rail.event_log('', 'Event Detection', fftsize, Bandwidth)
         self.rail_detect_0 = rail.detect(fftsize, nsigma, Frequency, Bandwidth, fftsize/Bandwidth, Detect)
         self.qtgui_time_sink_x_0_0 = qtgui.time_sink_c(
@@ -540,17 +552,6 @@ class NsfDetect80(gr.top_block, Qt.QWidget):
             self.top_grid_layout.setRowStretch(r, 1)
         for c in range(0, 3):
             self.top_grid_layout.setColumnStretch(c, 1)
-        self._observer_tool_bar = Qt.QToolBar(self)
-        self._observer_tool_bar.addWidget(Qt.QLabel("Who" + ": "))
-        self._observer_line_edit = Qt.QLineEdit(str(self.observer))
-        self._observer_tool_bar.addWidget(self._observer_line_edit)
-        self._observer_line_edit.returnPressed.connect(
-            lambda: self.set_observer(str(str(self._observer_line_edit.text()))))
-        self.top_grid_layout.addWidget(self._observer_tool_bar, 0, 0, 1, 2)
-        for r in range(0, 1):
-            self.top_grid_layout.setRowStretch(r, 1)
-        for c in range(0, 2):
-            self.top_grid_layout.setColumnStretch(c, 1)
         self._nAve_tool_bar = Qt.QToolBar(self)
         self._nAve_tool_bar.addWidget(Qt.QLabel("N_Ave." + ": "))
         self._nAve_line_edit = Qt.QLineEdit(str(self.nAve))
@@ -570,8 +571,8 @@ class NsfDetect80(gr.top_block, Qt.QWidget):
         ##################################################
         # Connections
         ##################################################
-        self.connect((self.blocks_complex_to_float_0, 0), (self.qtgui_histogram_sink_x_0, 0))
         self.connect((self.blocks_complex_to_float_0, 1), (self.qtgui_histogram_sink_x_0, 1))
+        self.connect((self.blocks_complex_to_float_0, 0), (self.qtgui_histogram_sink_x_0, 0))
         self.connect((self.blocks_stream_to_vector_0_0_0, 0), (self.rail_detect_0, 0))
         self.connect((self.blocks_vector_to_stream_0, 0), (self.qtgui_time_sink_x_0_0, 0))
         self.connect((self.rail_detect_0, 0), (self.blocks_vector_to_stream_0, 0))
@@ -678,7 +679,7 @@ class NsfDetect80(gr.top_block, Qt.QWidget):
         self._device_save_config.read(self.ConfigFile)
         if not self._device_save_config.has_section('main'):
         	self._device_save_config.add_section('main')
-        self._device_save_config.set('main', 'device', str(self.Device))
+        self._device_save_config.set('main', 'device', str((self.Device).replace("%", "%%")))
         self._device_save_config.write(open(self.ConfigFile, 'w'))
         self._fftsize_save_config = configparser.ConfigParser()
         self._fftsize_save_config.read(self.ConfigFile)
@@ -702,13 +703,13 @@ class NsfDetect80(gr.top_block, Qt.QWidget):
         self._observers_save_config.read(self.ConfigFile)
         if not self._observers_save_config.has_section('main'):
         	self._observers_save_config.add_section('main')
-        self._observers_save_config.set('main', 'observers', str(self.observer))
+        self._observers_save_config.set('main', 'observers', str((self.observer).replace("%", "%%")))
         self._observers_save_config.write(open(self.ConfigFile, 'w'))
         self._telescope_save_config = configparser.ConfigParser()
         self._telescope_save_config.read(self.ConfigFile)
         if not self._telescope_save_config.has_section('main'):
         	self._telescope_save_config.add_section('main')
-        self._telescope_save_config.set('main', 'telescope', str(self.Telescope))
+        self._telescope_save_config.set('main', 'telescope', str((self.Telescope).replace("%", "%%")))
         self._telescope_save_config.write(open(self.ConfigFile, 'w'))
 
     def get_Frequencys(self):
@@ -804,7 +805,7 @@ class NsfDetect80(gr.top_block, Qt.QWidget):
         self.rail_detect_0.set_freq(self.Frequency)
         self.rail_event_sink_0.set_frequency(self.Frequency)
         self.rail_event_sink_0.set_frequency(self.Frequency)
-        self.sdrplay3_rsp1a_0.set_center_freq(self.Frequency)
+        self.sdrplay3_rsp1a_0.set_center_freq(self.Frequency, False)
 
     def get_Elevation_save(self):
         return self.Elevation_save
@@ -879,7 +880,7 @@ class NsfDetect80(gr.top_block, Qt.QWidget):
 
     def set_samp_rate(self, samp_rate):
         self.samp_rate = samp_rate
-        self.sdrplay3_rsp1a_0.set_sample_rate(self.samp_rate)
+        self.sdrplay3_rsp1a_0.set_sample_rate(self.samp_rate, False)
 
     def get_observer(self):
         return self.observer
@@ -891,7 +892,7 @@ class NsfDetect80(gr.top_block, Qt.QWidget):
         self._observers_save_config.read(self.ConfigFile)
         if not self._observers_save_config.has_section('main'):
         	self._observers_save_config.add_section('main')
-        self._observers_save_config.set('main', 'observers', str(self.observer))
+        self._observers_save_config.set('main', 'observers', str((self.observer).replace("%", "%%")))
         self._observers_save_config.write(open(self.ConfigFile, 'w'))
         self.rail_event_sink_0.set_observer(self.observer)
 
@@ -953,7 +954,7 @@ class NsfDetect80(gr.top_block, Qt.QWidget):
         self._telescope_save_config.read(self.ConfigFile)
         if not self._telescope_save_config.has_section('main'):
         	self._telescope_save_config.add_section('main')
-        self._telescope_save_config.set('main', 'telescope', str(self.Telescope))
+        self._telescope_save_config.set('main', 'telescope', str((self.Telescope).replace("%", "%%")))
         self._telescope_save_config.write(open(self.ConfigFile, 'w'))
         self.rail_event_sink_0.set_telescope(self.Telescope)
 
@@ -983,8 +984,9 @@ class NsfDetect80(gr.top_block, Qt.QWidget):
         	self._IF_attn_save_config.add_section('main')
         self._IF_attn_save_config.set('main', 'ifattn', str(self.IF_attn))
         self._IF_attn_save_config.write(open(self.ConfigFile, 'w'))
-        self.rail_event_sink_0.set_gain1(float(self.IF_attn))
-        self.sdrplay3_rsp1a_0.set_gain(-self.IF_attn, 'IF')
+        self.rail_event_sink_0.set_gain2(float(self.IF_attn))
+        self.rail_event_sink_0.set_gain3(float(self.IF_attn))
+        self.sdrplay3_rsp1a_0.set_gain(-(self.IF_attn), 'IF', False)
 
     def get_H1(self):
         return self.H1
@@ -1004,7 +1006,8 @@ class NsfDetect80(gr.top_block, Qt.QWidget):
         	self._Gain1s_config.add_section('main')
         self._Gain1s_config.set('main', 'gain1', str(self.Gain1))
         self._Gain1s_config.write(open(self.ConfigFile, 'w'))
-        self.sdrplay3_rsp1a_0.set_gain(-self.Gain1, 'RF')
+        self.rail_event_sink_0.set_gain1(float(self.Gain1))
+        self.sdrplay3_rsp1a_0.set_gain(-(self.Gain1), 'RF', False)
 
     def get_EventMode(self):
         return self.EventMode
@@ -1038,7 +1041,7 @@ class NsfDetect80(gr.top_block, Qt.QWidget):
         self._device_save_config.read(self.ConfigFile)
         if not self._device_save_config.has_section('main'):
         	self._device_save_config.add_section('main')
-        self._device_save_config.set('main', 'device', str(self.Device))
+        self._device_save_config.set('main', 'device', str((self.Device).replace("%", "%%")))
         self._device_save_config.write(open(self.ConfigFile, 'w'))
         self.rail_event_sink_0.set_device(self.Device)
 

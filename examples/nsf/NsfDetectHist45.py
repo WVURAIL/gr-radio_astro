@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-##################################################
+
+#
+# SPDX-License-Identifier: GPL-3.0
+#
 # GNU Radio Python Flow Graph
 # Title: Nsf PlutoSdr Event Detect: 4.5MHz
 # Author: Glen Langston
 # Description: Event Detection using PlutoSdr
-# Generated: Fri Oct 11 12:09:16 2019
-##################################################
+# GNU Radio version: 3.10.1.1
 
 from packaging.version import Version as StrictVersion
 
@@ -21,28 +23,32 @@ if __name__ == '__main__':
             print("Warning: failed to XInitThreads()")
 
 from PyQt5 import Qt
-from PyQt5 import Qt, QtCore
 from PyQt5.QtCore import QObject, pyqtSlot
-from gnuradio import blocks
 from gnuradio import eng_notation
-from gnuradio import gr
 from gnuradio import qtgui
-from gnuradio.eng_option import eng_option
+import sip
+from gnuradio import blocks
+from gnuradio import gr
 from gnuradio.filter import firdes
-from gnuradio.qtgui import Range, RangeWidget
-from optparse import OptionParser
-import configparser
+from gnuradio.fft import window
+import sys
+import signal
+from argparse import ArgumentParser
+from gnuradio.eng_arg import eng_float, intx
 from gnuradio import rail
 from gnuradio import soapy
-import sip
-import sys
-from gnuradio import qtgui
+from gnuradio.qtgui import Range, RangeWidget
+from PyQt5 import QtCore
+import configparser
 
+
+
+from gnuradio import qtgui
 
 class NsfDetectHist45(gr.top_block, Qt.QWidget):
 
     def __init__(self):
-        gr.top_block.__init__(self, "Nsf PlutoSdr Event Detect: 4.5MHz")
+        gr.top_block.__init__(self, "Nsf PlutoSdr Event Detect: 4.5MHz", catch_exceptions=True)
         Qt.QWidget.__init__(self)
         self.setWindowTitle("Nsf PlutoSdr Event Detect: 4.5MHz")
         qtgui.util.check_set_qss()
@@ -63,8 +69,14 @@ class NsfDetectHist45(gr.top_block, Qt.QWidget):
         self.top_layout.addLayout(self.top_grid_layout)
 
         self.settings = Qt.QSettings("GNU Radio", "NsfDetectHist45")
-        self.restoreGeometry(self.settings.value("geometry", type=QtCore.QByteArray))
 
+        try:
+            if StrictVersion(Qt.qVersion()) < StrictVersion("5.0.0"):
+                self.restoreGeometry(self.settings.value("geometry").toByteArray())
+            else:
+                self.restoreGeometry(self.settings.value("geometry"))
+        except:
+            pass
 
         ##################################################
         # Variables
@@ -81,6 +93,11 @@ class NsfDetectHist45(gr.top_block, Qt.QWidget):
         try: observer_save = self._observer_save_config.get('main', 'observer')
         except: observer_save = 'Science Aficionado'
         self.observer_save = observer_save
+        self._nsigmas_config = configparser.ConfigParser()
+        self._nsigmas_config.read(ConfigFile)
+        try: nsigmas = self._nsigmas_config.getfloat('main', 'nsigma')
+        except: nsigmas = 5.0
+        self.nsigmas = nsigmas
         self._fftsize_save_config = configparser.ConfigParser()
         self._fftsize_save_config.read(ConfigFile)
         try: fftsize_save = self._fftsize_save_config.getint('main', 'samplesize')
@@ -89,7 +106,7 @@ class NsfDetectHist45(gr.top_block, Qt.QWidget):
         self._device_save_config = configparser.ConfigParser()
         self._device_save_config.read(ConfigFile)
         try: device_save = self._device_save_config.get('main', 'device')
-        except: device_save = '192.168.2.1'
+        except: device_save = 'uri=ip:pluto.local'
         self.device_save = device_save
         self._Gain1s_config = configparser.ConfigParser()
         self._Gain1s_config.read(ConfigFile)
@@ -116,7 +133,7 @@ class NsfDetectHist45(gr.top_block, Qt.QWidget):
         try: Azimuth_save = self._Azimuth_save_config.getfloat('main', 'azimuth')
         except: Azimuth_save = 180.
         self.Azimuth_save = Azimuth_save
-        self.nsigma = nsigma = 5.0
+        self.nsigma = nsigma = nsigmas
         self.fftsize = fftsize = fftsize_save
         self.Telescope = Telescope = telescope_save
         self.Observer = Observer = observer_save
@@ -132,153 +149,175 @@ class NsfDetectHist45(gr.top_block, Qt.QWidget):
         ##################################################
         # Blocks
         ##################################################
-        self._nsigma_range = Range(0., 10., .1, 5.0, 100)
-        self._nsigma_win = RangeWidget(self._nsigma_range, self.set_nsigma, 'N Sigma', "counter", float)
+        self._nsigma_range = Range(0., 10., .1, nsigmas, 100)
+        self._nsigma_win = RangeWidget(self._nsigma_range, self.set_nsigma, "N Sigma", "counter", float, QtCore.Qt.Horizontal)
         self.top_grid_layout.addWidget(self._nsigma_win, 2, 7, 1, 2)
         for r in range(2, 3):
             self.top_grid_layout.setRowStretch(r, 1)
         for c in range(7, 9):
             self.top_grid_layout.setColumnStretch(c, 1)
         self._fftsize_tool_bar = Qt.QToolBar(self)
-        self._fftsize_tool_bar.addWidget(Qt.QLabel('Sample_Size'+": "))
+        self._fftsize_tool_bar.addWidget(Qt.QLabel("Sample_Size" + ": "))
         self._fftsize_line_edit = Qt.QLineEdit(str(self.fftsize))
         self._fftsize_tool_bar.addWidget(self._fftsize_line_edit)
         self._fftsize_line_edit.returnPressed.connect(
-        	lambda: self.set_fftsize(int(str(self._fftsize_line_edit.text()))))
+            lambda: self.set_fftsize(int(str(self._fftsize_line_edit.text()))))
         self.top_grid_layout.addWidget(self._fftsize_tool_bar, 1, 2, 1, 2)
         for r in range(1, 2):
             self.top_grid_layout.setRowStretch(r, 1)
         for c in range(2, 4):
             self.top_grid_layout.setColumnStretch(c, 1)
         self._Telescope_tool_bar = Qt.QToolBar(self)
-        self._Telescope_tool_bar.addWidget(Qt.QLabel('Tel'+": "))
+        self._Telescope_tool_bar.addWidget(Qt.QLabel("Tel" + ": "))
         self._Telescope_line_edit = Qt.QLineEdit(str(self.Telescope))
         self._Telescope_tool_bar.addWidget(self._Telescope_line_edit)
         self._Telescope_line_edit.returnPressed.connect(
-        	lambda: self.set_Telescope(str(str(self._Telescope_line_edit.text()))))
+            lambda: self.set_Telescope(str(str(self._Telescope_line_edit.text()))))
         self.top_grid_layout.addWidget(self._Telescope_tool_bar, 1, 0, 1, 2)
         for r in range(1, 2):
             self.top_grid_layout.setRowStretch(r, 1)
         for c in range(0, 2):
             self.top_grid_layout.setColumnStretch(c, 1)
         self._Observer_tool_bar = Qt.QToolBar(self)
-        self._Observer_tool_bar.addWidget(Qt.QLabel('Who'+": "))
+        self._Observer_tool_bar.addWidget(Qt.QLabel("Who" + ": "))
         self._Observer_line_edit = Qt.QLineEdit(str(self.Observer))
         self._Observer_tool_bar.addWidget(self._Observer_line_edit)
         self._Observer_line_edit.returnPressed.connect(
-        	lambda: self.set_Observer(str(str(self._Observer_line_edit.text()))))
+            lambda: self.set_Observer(str(str(self._Observer_line_edit.text()))))
         self.top_grid_layout.addWidget(self._Observer_tool_bar, 0, 0, 1, 2)
         for r in range(0, 1):
             self.top_grid_layout.setRowStretch(r, 1)
         for c in range(0, 2):
             self.top_grid_layout.setColumnStretch(c, 1)
-        self._Mode_options = (0, 2, )
-        self._Mode_labels = ('Monitor', 'Detect', )
+        # Create the options list
+        self._Mode_options = [0, 2]
+        # Create the labels list
+        self._Mode_labels = ['Monitor', 'Detect']
+        # Create the combo box
         self._Mode_tool_bar = Qt.QToolBar(self)
-        self._Mode_tool_bar.addWidget(Qt.QLabel('Data Mode'+": "))
+        self._Mode_tool_bar.addWidget(Qt.QLabel("Data Mode" + ": "))
         self._Mode_combo_box = Qt.QComboBox()
         self._Mode_tool_bar.addWidget(self._Mode_combo_box)
-        for label in self._Mode_labels: self._Mode_combo_box.addItem(label)
+        for _label in self._Mode_labels: self._Mode_combo_box.addItem(_label)
         self._Mode_callback = lambda i: Qt.QMetaObject.invokeMethod(self._Mode_combo_box, "setCurrentIndex", Qt.Q_ARG("int", self._Mode_options.index(i)))
         self._Mode_callback(self.Mode)
         self._Mode_combo_box.currentIndexChanged.connect(
-        	lambda i: self.set_Mode(self._Mode_options[i]))
+            lambda i: self.set_Mode(self._Mode_options[i]))
+        # Create the radio buttons
         self.top_grid_layout.addWidget(self._Mode_tool_bar, 2, 5, 1, 2)
         for r in range(2, 3):
             self.top_grid_layout.setRowStretch(r, 1)
         for c in range(5, 7):
             self.top_grid_layout.setColumnStretch(c, 1)
         self._Gain1_tool_bar = Qt.QToolBar(self)
-        self._Gain1_tool_bar.addWidget(Qt.QLabel('Gain1'+": "))
+        self._Gain1_tool_bar.addWidget(Qt.QLabel("Gain1" + ": "))
         self._Gain1_line_edit = Qt.QLineEdit(str(self.Gain1))
         self._Gain1_tool_bar.addWidget(self._Gain1_line_edit)
         self._Gain1_line_edit.returnPressed.connect(
-        	lambda: self.set_Gain1(eng_notation.str_to_num(str(self._Gain1_line_edit.text()))))
+            lambda: self.set_Gain1(eng_notation.str_to_num(str(self._Gain1_line_edit.text()))))
         self.top_grid_layout.addWidget(self._Gain1_tool_bar, 0, 2, 1, 2)
         for r in range(0, 1):
             self.top_grid_layout.setRowStretch(r, 1)
         for c in range(2, 4):
             self.top_grid_layout.setColumnStretch(c, 1)
         self._Frequency_tool_bar = Qt.QToolBar(self)
-        self._Frequency_tool_bar.addWidget(Qt.QLabel('Freq. Hz'+": "))
+        self._Frequency_tool_bar.addWidget(Qt.QLabel("Freq. Hz" + ": "))
         self._Frequency_line_edit = Qt.QLineEdit(str(self.Frequency))
         self._Frequency_tool_bar.addWidget(self._Frequency_line_edit)
         self._Frequency_line_edit.returnPressed.connect(
-        	lambda: self.set_Frequency(eng_notation.str_to_num(str(self._Frequency_line_edit.text()))))
+            lambda: self.set_Frequency(eng_notation.str_to_num(str(self._Frequency_line_edit.text()))))
         self.top_grid_layout.addWidget(self._Frequency_tool_bar, 0, 5, 1, 2)
         for r in range(0, 1):
             self.top_grid_layout.setRowStretch(r, 1)
         for c in range(5, 7):
             self.top_grid_layout.setColumnStretch(c, 1)
-        self._EventMode_options = (0, 1, )
-        self._EventMode_labels = ('Wait', 'Write', )
+        # Create the options list
+        self._EventMode_options = [0, 1]
+        # Create the labels list
+        self._EventMode_labels = ['Wait', 'Write']
+        # Create the combo box
         self._EventMode_tool_bar = Qt.QToolBar(self)
-        self._EventMode_tool_bar.addWidget(Qt.QLabel('Write Mode'+": "))
+        self._EventMode_tool_bar.addWidget(Qt.QLabel("Write Mode" + ": "))
         self._EventMode_combo_box = Qt.QComboBox()
         self._EventMode_tool_bar.addWidget(self._EventMode_combo_box)
-        for label in self._EventMode_labels: self._EventMode_combo_box.addItem(label)
+        for _label in self._EventMode_labels: self._EventMode_combo_box.addItem(_label)
         self._EventMode_callback = lambda i: Qt.QMetaObject.invokeMethod(self._EventMode_combo_box, "setCurrentIndex", Qt.Q_ARG("int", self._EventMode_options.index(i)))
         self._EventMode_callback(self.EventMode)
         self._EventMode_combo_box.currentIndexChanged.connect(
-        	lambda i: self.set_EventMode(self._EventMode_options[i]))
+            lambda i: self.set_EventMode(self._EventMode_options[i]))
+        # Create the radio buttons
         self.top_grid_layout.addWidget(self._EventMode_tool_bar, 2, 2, 1, 2)
         for r in range(2, 3):
             self.top_grid_layout.setRowStretch(r, 1)
         for c in range(2, 4):
             self.top_grid_layout.setColumnStretch(c, 1)
         self._Elevation_tool_bar = Qt.QToolBar(self)
-        self._Elevation_tool_bar.addWidget(Qt.QLabel('Elevation'+": "))
+        self._Elevation_tool_bar.addWidget(Qt.QLabel("Elevation" + ": "))
         self._Elevation_line_edit = Qt.QLineEdit(str(self.Elevation))
         self._Elevation_tool_bar.addWidget(self._Elevation_line_edit)
         self._Elevation_line_edit.returnPressed.connect(
-        	lambda: self.set_Elevation(eng_notation.str_to_num(str(self._Elevation_line_edit.text()))))
+            lambda: self.set_Elevation(eng_notation.str_to_num(str(self._Elevation_line_edit.text()))))
         self.top_grid_layout.addWidget(self._Elevation_tool_bar, 1, 7, 1, 2)
         for r in range(1, 2):
             self.top_grid_layout.setRowStretch(r, 1)
         for c in range(7, 9):
             self.top_grid_layout.setColumnStretch(c, 1)
         self._Device_tool_bar = Qt.QToolBar(self)
-        self._Device_tool_bar.addWidget(Qt.QLabel('Dev'+": "))
+        self._Device_tool_bar.addWidget(Qt.QLabel("Dev" + ": "))
         self._Device_line_edit = Qt.QLineEdit(str(self.Device))
         self._Device_tool_bar.addWidget(self._Device_line_edit)
         self._Device_line_edit.returnPressed.connect(
-        	lambda: self.set_Device(str(str(self._Device_line_edit.text()))))
+            lambda: self.set_Device(str(str(self._Device_line_edit.text()))))
         self.top_grid_layout.addWidget(self._Device_tool_bar, 2, 0, 1, 2)
         for r in range(2, 3):
             self.top_grid_layout.setRowStretch(r, 1)
         for c in range(0, 2):
             self.top_grid_layout.setColumnStretch(c, 1)
         self._Bandwidth_tool_bar = Qt.QToolBar(self)
-        self._Bandwidth_tool_bar.addWidget(Qt.QLabel('Bandwidth'+": "))
+        self._Bandwidth_tool_bar.addWidget(Qt.QLabel("Bandwidth" + ": "))
         self._Bandwidth_line_edit = Qt.QLineEdit(str(self.Bandwidth))
         self._Bandwidth_tool_bar.addWidget(self._Bandwidth_line_edit)
         self._Bandwidth_line_edit.returnPressed.connect(
-        	lambda: self.set_Bandwidth(eng_notation.str_to_num(str(self._Bandwidth_line_edit.text()))))
+            lambda: self.set_Bandwidth(eng_notation.str_to_num(str(self._Bandwidth_line_edit.text()))))
         self.top_grid_layout.addWidget(self._Bandwidth_tool_bar, 1, 5, 1, 2)
         for r in range(1, 2):
             self.top_grid_layout.setRowStretch(r, 1)
         for c in range(5, 7):
             self.top_grid_layout.setColumnStretch(c, 1)
         self._Azimuth_tool_bar = Qt.QToolBar(self)
-        self._Azimuth_tool_bar.addWidget(Qt.QLabel('Azimuth'+": "))
+        self._Azimuth_tool_bar.addWidget(Qt.QLabel("Azimuth" + ": "))
         self._Azimuth_line_edit = Qt.QLineEdit(str(self.Azimuth))
         self._Azimuth_tool_bar.addWidget(self._Azimuth_line_edit)
         self._Azimuth_line_edit.returnPressed.connect(
-        	lambda: self.set_Azimuth(eng_notation.str_to_num(str(self._Azimuth_line_edit.text()))))
+            lambda: self.set_Azimuth(eng_notation.str_to_num(str(self._Azimuth_line_edit.text()))))
         self.top_grid_layout.addWidget(self._Azimuth_tool_bar, 0, 7, 1, 2)
         for r in range(0, 1):
             self.top_grid_layout.setRowStretch(r, 1)
         for c in range(7, 9):
             self.top_grid_layout.setColumnStretch(c, 1)
-        self.rail_event_sink_0 = rail.event_sink(ObsName+".not", fftsize, Frequency, Bandwidth, EventMode, 'Event Detection', Observer, Telescope, Device, float(Gain1), Azimuth, Elevation)
+        self.soapy_plutosdr_source_0 = None
+        dev = 'driver=plutosdr'
+        stream_args = ''
+        tune_args = ['']
+        settings = ['']
+
+        self.soapy_plutosdr_source_0 = soapy.source(dev, "fc32", 1, Device,
+                                  stream_args, tune_args, settings)
+        self.soapy_plutosdr_source_0.set_sample_rate(0, Bandwidth)
+        self.soapy_plutosdr_source_0.set_bandwidth(0, 20e6)
+        self.soapy_plutosdr_source_0.set_gain_mode(0, False)
+        self.soapy_plutosdr_source_0.set_frequency(0, Frequency)
+        self.soapy_plutosdr_source_0.set_gain(0, min(max(Gain1, 0.0), 73.0))
+        self.rail_event_sink_0 = rail.event_sink(ObsName+".not", fftsize, Frequency, Bandwidth, EventMode, 'Event Detection', Observer, Telescope, Device, float(Gain1), Azimuth, Elevation, 11.0, 11.0)
         self.rail_detect_0 = rail.detect(fftsize, nsigma, Frequency, Bandwidth, fftsize/Bandwidth, Mode)
         self.qtgui_histogram_sink_x_0 = qtgui.histogram_sink_f(
-        	fftsize,
-        	100,
-                -.5,
-                .5,
-        	"",
-        	2
+            fftsize,
+            100,
+            -.5,
+            .5,
+            "",
+            2,
+            None # parent
         )
 
         self.qtgui_histogram_sink_x_0.set_update_time(1)
@@ -287,21 +326,20 @@ class NsfDetectHist45(gr.top_block, Qt.QWidget):
         self.qtgui_histogram_sink_x_0.enable_grid(False)
         self.qtgui_histogram_sink_x_0.enable_axis_labels(True)
 
-        if not True:
-          self.qtgui_histogram_sink_x_0.disable_legend()
 
         labels = ['I', 'Q', '', '', '',
-                  '', '', '', '', '']
+            '', '', '', '', '']
         widths = [1, 1, 1, 1, 1,
-                  1, 1, 1, 1, 1]
+            1, 1, 1, 1, 1]
         colors = ["blue", "red", "green", "black", "cyan",
-                  "magenta", "yellow", "dark red", "dark green", "dark blue"]
+            "magenta", "yellow", "dark red", "dark green", "dark blue"]
         styles = [1, 1, 1, 1, 1,
-                  1, 1, 1, 1, 1]
-        markers = [-1, -1, -1, -1, -1,
-                   -1, -1, -1, -1, -1]
+            1, 1, 1, 1, 1]
+        markers= [-1, -1, -1, -1, -1,
+            -1, -1, -1, -1, -1]
         alphas = [1.0, 1.0, 1.0, 1.0, 1.0,
-                  1.0, 1.0, 1.0, 1.0, 1.0]
+            1.0, 1.0, 1.0, 1.0, 1.0]
+
         for i in range(2):
             if len(labels[i]) == 0:
                 self.qtgui_histogram_sink_x_0.set_line_label(i, "Data {0}".format(i))
@@ -319,37 +357,27 @@ class NsfDetectHist45(gr.top_block, Qt.QWidget):
             self.top_grid_layout.setRowStretch(r, 1)
         for c in range(0, 5):
             self.top_grid_layout.setColumnStretch(c, 1)
-        self.soapy_plutosdr_source_0 = None
-        dev = 'driver=plutosdr'
-        stream_args = ''
-        tune_args = ['']
-        settings = ['']
-
-        self.soapy_plutosdr_source_0 = soapy.source(dev, "fc32", 1, '',
-                                  stream_args, tune_args, settings)
-        self.soapy_plutosdr_source_0.set_sample_rate(0, Bandwidth)
-        self.soapy_plutosdr_source_0.set_bandwidth(0, 20e6)
-        self.soapy_plutosdr_source_0.set_gain_mode(0, False)
-        self.soapy_plutosdr_source_0.set_frequency(0, Frequency)
-        self.soapy_plutosdr_source_0.set_gain(0, min(max(Gain1, 0.0), 73.0))
         self.blocks_stream_to_vector_0 = blocks.stream_to_vector(gr.sizeof_gr_complex*1, fftsize)
         self.blocks_complex_to_float_0 = blocks.complex_to_float(1)
-
 
 
         ##################################################
         # Connections
         ##################################################
-        self.connect((self.blocks_complex_to_float_0, 1), (self.qtgui_histogram_sink_x_0, 1))
         self.connect((self.blocks_complex_to_float_0, 0), (self.qtgui_histogram_sink_x_0, 0))
+        self.connect((self.blocks_complex_to_float_0, 1), (self.qtgui_histogram_sink_x_0, 1))
         self.connect((self.blocks_stream_to_vector_0, 0), (self.rail_detect_0, 0))
+        self.connect((self.rail_detect_0, 0), (self.rail_event_sink_0, 0))
         self.connect((self.soapy_plutosdr_source_0, 0), (self.blocks_complex_to_float_0, 0))
         self.connect((self.soapy_plutosdr_source_0, 0), (self.blocks_stream_to_vector_0, 0))
-        self.connect((self.rail_detect_0, 0), (self.rail_event_sink_0, 0))
+
 
     def closeEvent(self, event):
         self.settings = Qt.QSettings("GNU Radio", "NsfDetectHist45")
         self.settings.setValue("geometry", self.saveGeometry())
+        self.stop()
+        self.wait()
+
         event.accept()
 
     def get_ObsName(self):
@@ -357,68 +385,74 @@ class NsfDetectHist45(gr.top_block, Qt.QWidget):
 
     def set_ObsName(self, ObsName):
         self.ObsName = ObsName
-        self.rail_event_sink_0.set_setup( self.ObsName+".not")
         self.set_ConfigFile(self.ObsName+".conf")
+        self.rail_event_sink_0.set_setup(self.ObsName+".not")
 
     def get_ConfigFile(self):
         return self.ConfigFile
 
     def set_ConfigFile(self, ConfigFile):
         self.ConfigFile = ConfigFile
-        self._telescope_save_config = configparser.ConfigParser()
-        self._telescope_save_config.read(self.ConfigFile)
-        if not self._telescope_save_config.has_section('main'):
-        	self._telescope_save_config.add_section('main')
-        self._telescope_save_config.set('main', 'telescope', str(self.Telescope))
-        self._telescope_save_config.write(open(self.ConfigFile, 'w'))
-        self._observer_save_config = configparser.ConfigParser()
-        self._observer_save_config.read(self.ConfigFile)
-        if not self._observer_save_config.has_section('main'):
-        	self._observer_save_config.add_section('main')
-        self._observer_save_config.set('main', 'observer', str(self.Observer))
-        self._observer_save_config.write(open(self.ConfigFile, 'w'))
-        self._fftsize_save_config = configparser.ConfigParser()
-        self._fftsize_save_config.read(self.ConfigFile)
-        if not self._fftsize_save_config.has_section('main'):
-        	self._fftsize_save_config.add_section('main')
-        self._fftsize_save_config.set('main', 'samplesize', str(self.fftsize))
-        self._fftsize_save_config.write(open(self.ConfigFile, 'w'))
-        self._device_save_config = configparser.ConfigParser()
-        self._device_save_config.read(self.ConfigFile)
-        if not self._device_save_config.has_section('main'):
-        	self._device_save_config.add_section('main')
-        self._device_save_config.set('main', 'device', str(self.Device))
-        self._device_save_config.write(open(self.ConfigFile, 'w'))
-        self._Gain1s_config = configparser.ConfigParser()
-        self._Gain1s_config.read(self.ConfigFile)
-        if not self._Gain1s_config.has_section('main'):
-        	self._Gain1s_config.add_section('main')
-        self._Gain1s_config.set('main', 'gain1', str(self.Gain1))
-        self._Gain1s_config.write(open(self.ConfigFile, 'w'))
-        self._Frequencys_config = configparser.ConfigParser()
-        self._Frequencys_config.read(self.ConfigFile)
-        if not self._Frequencys_config.has_section('main'):
-        	self._Frequencys_config.add_section('main')
-        self._Frequencys_config.set('main', 'frequency', str(self.Frequency))
-        self._Frequencys_config.write(open(self.ConfigFile, 'w'))
-        self._Elevation_save_config = configparser.ConfigParser()
-        self._Elevation_save_config.read(self.ConfigFile)
-        if not self._Elevation_save_config.has_section('main'):
-        	self._Elevation_save_config.add_section('main')
-        self._Elevation_save_config.set('main', 'elevation', str(self.Elevation))
-        self._Elevation_save_config.write(open(self.ConfigFile, 'w'))
-        self._Bandwidths_config = configparser.ConfigParser()
-        self._Bandwidths_config.read(self.ConfigFile)
-        if not self._Bandwidths_config.has_section('main'):
-        	self._Bandwidths_config.add_section('main')
-        self._Bandwidths_config.set('main', 'bandwidth', str(self.Bandwidth))
-        self._Bandwidths_config.write(open(self.ConfigFile, 'w'))
         self._Azimuth_save_config = configparser.ConfigParser()
         self._Azimuth_save_config.read(self.ConfigFile)
         if not self._Azimuth_save_config.has_section('main'):
         	self._Azimuth_save_config.add_section('main')
         self._Azimuth_save_config.set('main', 'azimuth', str(self.Azimuth))
         self._Azimuth_save_config.write(open(self.ConfigFile, 'w'))
+        self._Bandwidths_config = configparser.ConfigParser()
+        self._Bandwidths_config.read(self.ConfigFile)
+        if not self._Bandwidths_config.has_section('main'):
+        	self._Bandwidths_config.add_section('main')
+        self._Bandwidths_config.set('main', 'bandwidth', str(self.Bandwidth))
+        self._Bandwidths_config.write(open(self.ConfigFile, 'w'))
+        self._Elevation_save_config = configparser.ConfigParser()
+        self._Elevation_save_config.read(self.ConfigFile)
+        if not self._Elevation_save_config.has_section('main'):
+        	self._Elevation_save_config.add_section('main')
+        self._Elevation_save_config.set('main', 'elevation', str(self.Elevation))
+        self._Elevation_save_config.write(open(self.ConfigFile, 'w'))
+        self._Frequencys_config = configparser.ConfigParser()
+        self._Frequencys_config.read(self.ConfigFile)
+        if not self._Frequencys_config.has_section('main'):
+        	self._Frequencys_config.add_section('main')
+        self._Frequencys_config.set('main', 'frequency', str(self.Frequency))
+        self._Frequencys_config.write(open(self.ConfigFile, 'w'))
+        self._Gain1s_config = configparser.ConfigParser()
+        self._Gain1s_config.read(self.ConfigFile)
+        if not self._Gain1s_config.has_section('main'):
+        	self._Gain1s_config.add_section('main')
+        self._Gain1s_config.set('main', 'gain1', str(self.Gain1))
+        self._Gain1s_config.write(open(self.ConfigFile, 'w'))
+        self._device_save_config = configparser.ConfigParser()
+        self._device_save_config.read(self.ConfigFile)
+        if not self._device_save_config.has_section('main'):
+        	self._device_save_config.add_section('main')
+        self._device_save_config.set('main', 'device', str((self.Device).replace("%", "%%")))
+        self._device_save_config.write(open(self.ConfigFile, 'w'))
+        self._fftsize_save_config = configparser.ConfigParser()
+        self._fftsize_save_config.read(self.ConfigFile)
+        if not self._fftsize_save_config.has_section('main'):
+        	self._fftsize_save_config.add_section('main')
+        self._fftsize_save_config.set('main', 'samplesize', str(self.fftsize))
+        self._fftsize_save_config.write(open(self.ConfigFile, 'w'))
+        self._nsigmas_config = configparser.ConfigParser()
+        self._nsigmas_config.read(self.ConfigFile)
+        if not self._nsigmas_config.has_section('main'):
+        	self._nsigmas_config.add_section('main')
+        self._nsigmas_config.set('main', 'nsigma', str(self.nsigma))
+        self._nsigmas_config.write(open(self.ConfigFile, 'w'))
+        self._observer_save_config = configparser.ConfigParser()
+        self._observer_save_config.read(self.ConfigFile)
+        if not self._observer_save_config.has_section('main'):
+        	self._observer_save_config.add_section('main')
+        self._observer_save_config.set('main', 'observer', str((self.Observer).replace("%", "%%")))
+        self._observer_save_config.write(open(self.ConfigFile, 'w'))
+        self._telescope_save_config = configparser.ConfigParser()
+        self._telescope_save_config.read(self.ConfigFile)
+        if not self._telescope_save_config.has_section('main'):
+        	self._telescope_save_config.add_section('main')
+        self._telescope_save_config.set('main', 'telescope', str((self.Telescope).replace("%", "%%")))
+        self._telescope_save_config.write(open(self.ConfigFile, 'w'))
 
     def get_telescope_save(self):
         return self.telescope_save
@@ -433,6 +467,13 @@ class NsfDetectHist45(gr.top_block, Qt.QWidget):
     def set_observer_save(self, observer_save):
         self.observer_save = observer_save
         self.set_Observer(self.observer_save)
+
+    def get_nsigmas(self):
+        return self.nsigmas
+
+    def set_nsigmas(self, nsigmas):
+        self.nsigmas = nsigmas
+        self.set_nsigma(self.nsigmas)
 
     def get_fftsize_save(self):
         return self.fftsize_save
@@ -488,7 +529,13 @@ class NsfDetectHist45(gr.top_block, Qt.QWidget):
 
     def set_nsigma(self, nsigma):
         self.nsigma = nsigma
-        self.rail_detect_0.set_dms( self.nsigma)
+        self._nsigmas_config = configparser.ConfigParser()
+        self._nsigmas_config.read(self.ConfigFile)
+        if not self._nsigmas_config.has_section('main'):
+        	self._nsigmas_config.add_section('main')
+        self._nsigmas_config.set('main', 'nsigma', str(self.nsigma))
+        self._nsigmas_config.write(open(self.ConfigFile, 'w'))
+        self.rail_detect_0.set_dms(self.nsigma)
 
     def get_fftsize(self):
         return self.fftsize
@@ -496,14 +543,14 @@ class NsfDetectHist45(gr.top_block, Qt.QWidget):
     def set_fftsize(self, fftsize):
         self.fftsize = fftsize
         Qt.QMetaObject.invokeMethod(self._fftsize_line_edit, "setText", Qt.Q_ARG("QString", str(self.fftsize)))
-        self.rail_event_sink_0.set_vlen( self.fftsize)
-        self.rail_detect_0.set_vlen( self.fftsize)
         self._fftsize_save_config = configparser.ConfigParser()
         self._fftsize_save_config.read(self.ConfigFile)
         if not self._fftsize_save_config.has_section('main'):
         	self._fftsize_save_config.add_section('main')
         self._fftsize_save_config.set('main', 'samplesize', str(self.fftsize))
         self._fftsize_save_config.write(open(self.ConfigFile, 'w'))
+        self.rail_detect_0.set_vlen(self.fftsize)
+        self.rail_event_sink_0.set_vlen(self.fftsize)
 
     def get_Telescope(self):
         return self.Telescope
@@ -515,9 +562,9 @@ class NsfDetectHist45(gr.top_block, Qt.QWidget):
         self._telescope_save_config.read(self.ConfigFile)
         if not self._telescope_save_config.has_section('main'):
         	self._telescope_save_config.add_section('main')
-        self._telescope_save_config.set('main', 'telescope', str(self.Telescope))
+        self._telescope_save_config.set('main', 'telescope', str((self.Telescope).replace("%", "%%")))
         self._telescope_save_config.write(open(self.ConfigFile, 'w'))
-        self.rail_event_sink_0.set_telescope( self.Telescope)
+        self.rail_event_sink_0.set_telescope(self.Telescope)
 
     def get_Observer(self):
         return self.Observer
@@ -525,13 +572,13 @@ class NsfDetectHist45(gr.top_block, Qt.QWidget):
     def set_Observer(self, Observer):
         self.Observer = Observer
         Qt.QMetaObject.invokeMethod(self._Observer_line_edit, "setText", Qt.Q_ARG("QString", str(self.Observer)))
-        self.rail_event_sink_0.set_observer( self.Observer)
         self._observer_save_config = configparser.ConfigParser()
         self._observer_save_config.read(self.ConfigFile)
         if not self._observer_save_config.has_section('main'):
         	self._observer_save_config.add_section('main')
-        self._observer_save_config.set('main', 'observer', str(self.Observer))
+        self._observer_save_config.set('main', 'observer', str((self.Observer).replace("%", "%%")))
         self._observer_save_config.write(open(self.ConfigFile, 'w'))
+        self.rail_event_sink_0.set_observer(self.Observer)
 
     def get_Mode(self):
         return self.Mode
@@ -539,7 +586,7 @@ class NsfDetectHist45(gr.top_block, Qt.QWidget):
     def set_Mode(self, Mode):
         self.Mode = Mode
         self._Mode_callback(self.Mode)
-        self.rail_detect_0.set_mode( self.Mode)
+        self.rail_detect_0.set_mode(self.Mode)
 
     def get_Gain1(self):
         return self.Gain1
@@ -547,14 +594,14 @@ class NsfDetectHist45(gr.top_block, Qt.QWidget):
     def set_Gain1(self, Gain1):
         self.Gain1 = Gain1
         Qt.QMetaObject.invokeMethod(self._Gain1_line_edit, "setText", Qt.Q_ARG("QString", eng_notation.num_to_str(self.Gain1)))
-        self.rail_event_sink_0.set_gain1( float(self.Gain1))
-        self.soapy_plutosdr_source_0.set_gain(0, min(max(self.Gain1, 0.0), 73.0))
         self._Gain1s_config = configparser.ConfigParser()
         self._Gain1s_config.read(self.ConfigFile)
         if not self._Gain1s_config.has_section('main'):
         	self._Gain1s_config.add_section('main')
         self._Gain1s_config.set('main', 'gain1', str(self.Gain1))
         self._Gain1s_config.write(open(self.ConfigFile, 'w'))
+        self.rail_event_sink_0.set_gain1(float(self.Gain1))
+        self.soapy_plutosdr_source_0.set_gain(0, min(max(self.Gain1, 0.0), 73.0))
 
     def get_Frequency(self):
         return self.Frequency
@@ -562,15 +609,16 @@ class NsfDetectHist45(gr.top_block, Qt.QWidget):
     def set_Frequency(self, Frequency):
         self.Frequency = Frequency
         Qt.QMetaObject.invokeMethod(self._Frequency_line_edit, "setText", Qt.Q_ARG("QString", eng_notation.num_to_str(self.Frequency)))
-        self.rail_event_sink_0.set_frequency( self.Frequency)
-        self.rail_detect_0.set_freq( self.Frequency)
-        self.soapy_plutosdr_source_0.set_frequency(0, self.Frequency)
         self._Frequencys_config = configparser.ConfigParser()
         self._Frequencys_config.read(self.ConfigFile)
         if not self._Frequencys_config.has_section('main'):
         	self._Frequencys_config.add_section('main')
         self._Frequencys_config.set('main', 'frequency', str(self.Frequency))
         self._Frequencys_config.write(open(self.ConfigFile, 'w'))
+        self.rail_detect_0.set_freq(self.Frequency)
+        self.rail_event_sink_0.set_frequency(self.Frequency)
+        self.rail_event_sink_0.set_frequency(self.Frequency)
+        self.soapy_plutosdr_source_0.set_frequency(0, self.Frequency)
 
     def get_EventMode(self):
         return self.EventMode
@@ -578,7 +626,7 @@ class NsfDetectHist45(gr.top_block, Qt.QWidget):
     def set_EventMode(self, EventMode):
         self.EventMode = EventMode
         self._EventMode_callback(self.EventMode)
-        self.rail_event_sink_0.set_record( self.EventMode)
+        self.rail_event_sink_0.set_record(self.EventMode)
 
     def get_Elevation(self):
         return self.Elevation
@@ -586,13 +634,13 @@ class NsfDetectHist45(gr.top_block, Qt.QWidget):
     def set_Elevation(self, Elevation):
         self.Elevation = Elevation
         Qt.QMetaObject.invokeMethod(self._Elevation_line_edit, "setText", Qt.Q_ARG("QString", eng_notation.num_to_str(self.Elevation)))
-        self.rail_event_sink_0.set_telel( self.Elevation)
         self._Elevation_save_config = configparser.ConfigParser()
         self._Elevation_save_config.read(self.ConfigFile)
         if not self._Elevation_save_config.has_section('main'):
         	self._Elevation_save_config.add_section('main')
         self._Elevation_save_config.set('main', 'elevation', str(self.Elevation))
         self._Elevation_save_config.write(open(self.ConfigFile, 'w'))
+        self.rail_event_sink_0.set_telel(self.Elevation)
 
     def get_Device(self):
         return self.Device
@@ -600,13 +648,13 @@ class NsfDetectHist45(gr.top_block, Qt.QWidget):
     def set_Device(self, Device):
         self.Device = Device
         Qt.QMetaObject.invokeMethod(self._Device_line_edit, "setText", Qt.Q_ARG("QString", str(self.Device)))
-        self.rail_event_sink_0.set_device( self.Device)
         self._device_save_config = configparser.ConfigParser()
         self._device_save_config.read(self.ConfigFile)
         if not self._device_save_config.has_section('main'):
         	self._device_save_config.add_section('main')
-        self._device_save_config.set('main', 'device', str(self.Device))
+        self._device_save_config.set('main', 'device', str((self.Device).replace("%", "%%")))
         self._device_save_config.write(open(self.ConfigFile, 'w'))
+        self.rail_event_sink_0.set_device(self.Device)
 
     def get_Bandwidth(self):
         return self.Bandwidth
@@ -614,15 +662,15 @@ class NsfDetectHist45(gr.top_block, Qt.QWidget):
     def set_Bandwidth(self, Bandwidth):
         self.Bandwidth = Bandwidth
         Qt.QMetaObject.invokeMethod(self._Bandwidth_line_edit, "setText", Qt.Q_ARG("QString", eng_notation.num_to_str(self.Bandwidth)))
-        self.rail_event_sink_0.set_sample_rate( self.Bandwidth)
-        self.rail_detect_0.set_bw( self.Bandwidth)
-        self.soapy_plutosdr_source_0.set_sample_rate(0, self.Bandwidth)
         self._Bandwidths_config = configparser.ConfigParser()
         self._Bandwidths_config.read(self.ConfigFile)
         if not self._Bandwidths_config.has_section('main'):
         	self._Bandwidths_config.add_section('main')
         self._Bandwidths_config.set('main', 'bandwidth', str(self.Bandwidth))
         self._Bandwidths_config.write(open(self.ConfigFile, 'w'))
+        self.rail_detect_0.set_bw(self.Bandwidth)
+        self.rail_event_sink_0.set_sample_rate(self.Bandwidth)
+        self.soapy_plutosdr_source_0.set_sample_rate(0, self.Bandwidth)
 
     def get_Azimuth(self):
         return self.Azimuth
@@ -630,29 +678,44 @@ class NsfDetectHist45(gr.top_block, Qt.QWidget):
     def set_Azimuth(self, Azimuth):
         self.Azimuth = Azimuth
         Qt.QMetaObject.invokeMethod(self._Azimuth_line_edit, "setText", Qt.Q_ARG("QString", eng_notation.num_to_str(self.Azimuth)))
-        self.rail_event_sink_0.set_telaz( self.Azimuth)
         self._Azimuth_save_config = configparser.ConfigParser()
         self._Azimuth_save_config.read(self.ConfigFile)
         if not self._Azimuth_save_config.has_section('main'):
         	self._Azimuth_save_config.add_section('main')
         self._Azimuth_save_config.set('main', 'azimuth', str(self.Azimuth))
         self._Azimuth_save_config.write(open(self.ConfigFile, 'w'))
+        self.rail_event_sink_0.set_telaz(self.Azimuth)
+
+
 
 
 def main(top_block_cls=NsfDetectHist45, options=None):
 
+    if StrictVersion("4.5.0") <= StrictVersion(Qt.qVersion()) < StrictVersion("5.0.0"):
+        style = gr.prefs().get_string('qtgui', 'style', 'raster')
+        Qt.QApplication.setGraphicsSystem(style)
     qapp = Qt.QApplication(sys.argv)
 
     tb = top_block_cls()
+
     tb.start()
+
     tb.show()
 
-    def quitting():
+    def sig_handler(sig=None, frame=None):
         tb.stop()
         tb.wait()
-    qapp.aboutToQuit.connect(quitting)
-    qapp.exec_()
 
+        Qt.QApplication.quit()
+
+    signal.signal(signal.SIGINT, sig_handler)
+    signal.signal(signal.SIGTERM, sig_handler)
+
+    timer = Qt.QTimer()
+    timer.start(500)
+    timer.timeout.connect(lambda: None)
+
+    qapp.exec_()
 
 if __name__ == '__main__':
     main()

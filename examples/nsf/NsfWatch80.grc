@@ -347,7 +347,7 @@ blocks:
     options: '[0, 1, 2]'
     orient: Qt.QHBoxLayout
     type: int
-    value: '1'
+    value: '0'
     widget: radio_buttons
   states:
     bus_sink: false
@@ -418,18 +418,6 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate: [992, 472]
-    rotation: 0
-    state: enabled
-- name: Gain2
-  id: variable
-  parameters:
-    comment: ''
-    value: '12.'
-  states:
-    bus_sink: false
-    bus_source: false
-    bus_structure: null
-    coordinate: [832, 596]
     rotation: 0
     state: enabled
 - name: H1
@@ -543,7 +531,7 @@ blocks:
     options: '[0, 1, 2]'
     orient: Qt.QHBoxLayout
     type: int
-    value: '1'
+    value: '0'
     widget: radio_buttons
   states:
     bus_sink: false
@@ -575,8 +563,8 @@ blocks:
     option: device
     section: main
     type: string
-    value: airspy,bias=1,pack=1
-    writeback: Device
+    value: SDRPlay RSP1A
+    writeback: (Device).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -722,7 +710,7 @@ blocks:
     section: main
     type: string
     value: Science Aficionado
-    writeback: observer
+    writeback: (observer).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -751,7 +739,7 @@ blocks:
     section: main
     type: string
     value: Bubble Wrap Horn
-    writeback: Telescope
+    writeback: (Telescope).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -1022,12 +1010,12 @@ blocks:
     azimuth: Azimuth
     bandwidth: Bandwidth
     comment: ''
-    device: device_save
+    device: Device
     elevation: Elevation
     frequency: Frequency
-    gain1: float(IF_attn)
-    gain2: float(Gain2)
-    gain3: float(Gain1)
+    gain1: float(Gain1)
+    gain2: float(IF_attn)
+    gain3: float(IF_attn)
     maxoutbuf: '0'
     minoutbuf: '0'
     nave: nAve
@@ -1073,7 +1061,9 @@ blocks:
     device: Device
     elevation: Elevation
     frequency: Frequency
-    gain1: float(IF_attn)
+    gain1: float(Gain1)
+    gain2: float(IF_attn)
+    gain3: float(IF_attn)
     note: Event Detection
     observer: observer
     record: EventMode

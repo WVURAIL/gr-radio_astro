@@ -8,7 +8,7 @@
 # Title: Nsf Detect+Spectra: Airspy-mini 6MHz Astronomical Obs.
 # Author: Glen Langston
 # Description: Astronomy with 6MHz Airspy Mini Events and Spectra
-# GNU Radio version: 3.10.5.1
+# GNU Radio version: 3.10.1.1
 
 from gnuradio import blocks
 from gnuradio import fft
@@ -148,14 +148,13 @@ class NsfWatchNoGui60(gr.top_block):
         ##################################################
         # Blocks
         ##################################################
-
         self.rail_vmedian_0_0_1_0 = rail.vmedian(fftsize, 4)
         self.rail_vmedian_0_0_1 = rail.vmedian(fftsize, 4)
         self.rail_vmedian_0_0_0 = rail.vmedian(fftsize, 4)
         self.rail_vmedian_0 = rail.vmedian(fftsize, 4)
-        self.rail_event_sink_0 = rail.event_sink(ObsName+"Event.not", fftsize, Frequency, Bandwidth, True, 'Event Detection', Observer, Telescope, Device, float(Gain1), Azimuth, Elevation)
-        self.rail_ascii_sink_0 = rail.ascii_sink(ObsName+".not", observer, fftsize, Frequency, Bandwidth, Azimuth, Elevation, 1, 0, (4**4), nAve, Telescope, device_save, float(Gain1), float(Gain2), float(Gain3))
+        self.rail_event_sink_0 = rail.event_sink(ObsName+"Event.not", fftsize, Frequency, Bandwidth, True, 'Event Detection', Observer, Telescope, Device, float(Gain1), Azimuth, Elevation, float(Gain2), float(Gain3))
         self.rail_detect_0 = rail.detect(fftsize, nsigma, Frequency, Bandwidth, fftsize/Bandwidth, True)
+        self.rail_ascii_sink_0 = rail.ascii_sink(ObsName+".not", observer, fftsize, Frequency, Bandwidth, Azimuth, Elevation, 1, 0, 4**4, nAve, Telescope, Device, float(Gain1), float(Gain2), float(Gain3))
         self.osmosdr_source_0 = osmosdr.source(
             args="numchan=" + str(1) + " " + Device
         )
@@ -184,8 +183,8 @@ class NsfWatchNoGui60(gr.top_block):
         self.connect((self.blocks_stream_to_vector_0_0, 0), (self.rail_detect_0, 0))
         self.connect((self.fft_vxx_0_0, 0), (self.blocks_complex_to_mag_squared_0, 0))
         self.connect((self.osmosdr_source_0, 0), (self.blocks_stream_to_vector_0_0, 0))
-        self.connect((self.rail_detect_0, 0), (self.rail_event_sink_0, 0))
         self.connect((self.rail_ascii_sink_0, 0), (self.blocks_null_sink_0, 0))
+        self.connect((self.rail_detect_0, 0), (self.rail_event_sink_0, 0))
         self.connect((self.rail_vmedian_0, 0), (self.rail_ascii_sink_0, 0))
         self.connect((self.rail_vmedian_0_0_0, 0), (self.rail_vmedian_0, 0))
         self.connect((self.rail_vmedian_0_0_1, 0), (self.rail_vmedian_0_0_1_0, 0))
@@ -276,7 +275,7 @@ class NsfWatchNoGui60(gr.top_block):
         self._device_save_config.read(self.ConfigFile)
         if not self._device_save_config.has_section('main'):
         	self._device_save_config.add_section('main')
-        self._device_save_config.set('main', 'device', str(self.Device))
+        self._device_save_config.set('main', 'device', str((self.Device).replace("%", "%%")))
         self._device_save_config.write(open(self.ConfigFile, 'w'))
         self._fftsize_save_config = configparser.ConfigParser()
         self._fftsize_save_config.read(self.ConfigFile)
@@ -300,13 +299,13 @@ class NsfWatchNoGui60(gr.top_block):
         self._observers_save_config.read(self.ConfigFile)
         if not self._observers_save_config.has_section('main'):
         	self._observers_save_config.add_section('main')
-        self._observers_save_config.set('main', 'observers', str(self.observer))
+        self._observers_save_config.set('main', 'observers', str((self.observer).replace("%", "%%")))
         self._observers_save_config.write(open(self.ConfigFile, 'w'))
         self._telescope_save_config = configparser.ConfigParser()
         self._telescope_save_config.read(self.ConfigFile)
         if not self._telescope_save_config.has_section('main'):
         	self._telescope_save_config.add_section('main')
-        self._telescope_save_config.set('main', 'telescope', str(self.Telescope))
+        self._telescope_save_config.set('main', 'telescope', str((self.Telescope).replace("%", "%%")))
         self._telescope_save_config.write(open(self.ConfigFile, 'w'))
 
     def get_Bandwidths(self):
@@ -359,7 +358,6 @@ class NsfWatchNoGui60(gr.top_block):
     def set_device_save(self, device_save):
         self.device_save = device_save
         self.set_Device(self.device_save)
-        self.rail_ascii_sink_0.set_device(self.device_save)
 
     def get_IQMode_save(self):
         return self.IQMode_save
@@ -464,7 +462,7 @@ class NsfWatchNoGui60(gr.top_block):
         self._observers_save_config.read(self.ConfigFile)
         if not self._observers_save_config.has_section('main'):
         	self._observers_save_config.add_section('main')
-        self._observers_save_config.set('main', 'observers', str(self.observer))
+        self._observers_save_config.set('main', 'observers', str((self.observer).replace("%", "%%")))
         self._observers_save_config.write(open(self.ConfigFile, 'w'))
         self.rail_ascii_sink_0.set_observers(self.observer)
 
@@ -521,10 +519,10 @@ class NsfWatchNoGui60(gr.top_block):
         self._telescope_save_config.read(self.ConfigFile)
         if not self._telescope_save_config.has_section('main'):
         	self._telescope_save_config.add_section('main')
-        self._telescope_save_config.set('main', 'telescope', str(self.Telescope))
+        self._telescope_save_config.set('main', 'telescope', str((self.Telescope).replace("%", "%%")))
         self._telescope_save_config.write(open(self.ConfigFile, 'w'))
-        self.rail_event_sink_0.set_telescope(self.Telescope)
         self.rail_ascii_sink_0.set_site(self.Telescope)
+        self.rail_event_sink_0.set_telescope(self.Telescope)
 
     def get_Samples(self):
         return self.Samples
@@ -571,6 +569,7 @@ class NsfWatchNoGui60(gr.top_block):
         self._Gain3s_config.write(open(self.ConfigFile, 'w'))
         self.osmosdr_source_0.set_bb_gain(float(self.Gain3), 0)
         self.rail_ascii_sink_0.set_gain3(float(self.Gain3))
+        self.rail_event_sink_0.set_gain3(float(self.Gain3))
 
     def get_Gain2(self):
         return self.Gain2
@@ -585,6 +584,7 @@ class NsfWatchNoGui60(gr.top_block):
         self._Gain2s_config.write(open(self.ConfigFile, 'w'))
         self.osmosdr_source_0.set_if_gain(float(self.Gain2), 0)
         self.rail_ascii_sink_0.set_gain2(float(self.Gain2))
+        self.rail_event_sink_0.set_gain2(float(self.Gain2))
 
     def get_Gain1(self):
         return self.Gain1
@@ -641,8 +641,9 @@ class NsfWatchNoGui60(gr.top_block):
         self._device_save_config.read(self.ConfigFile)
         if not self._device_save_config.has_section('main'):
         	self._device_save_config.add_section('main')
-        self._device_save_config.set('main', 'device', str(self.Device))
+        self._device_save_config.set('main', 'device', str((self.Device).replace("%", "%%")))
         self._device_save_config.write(open(self.ConfigFile, 'w'))
+        self.rail_ascii_sink_0.set_device(self.Device)
         self.rail_event_sink_0.set_device(self.Device)
 
     def get_DebugOn(self):

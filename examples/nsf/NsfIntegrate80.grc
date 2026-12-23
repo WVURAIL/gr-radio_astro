@@ -525,7 +525,7 @@ blocks:
     options: '[0, 1, 2]'
     orient: Qt.QHBoxLayout
     type: int
-    value: '1'
+    value: '0'
     widget: radio_buttons
   states:
     bus_sink: false
@@ -587,8 +587,8 @@ blocks:
     option: device
     section: main
     type: string
-    value: airspy,bias=1,pack=1
-    writeback: Device
+    value: SDRPlay RSP1A
+    writeback: (Device).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -696,7 +696,7 @@ blocks:
     section: main
     type: string
     value: Science Aficionado
-    writeback: observer
+    writeback: (observer).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -755,7 +755,7 @@ blocks:
     section: main
     type: string
     value: Bubble Wrap Horn
-    writeback: Telescope
+    writeback: (Telescope).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -808,23 +808,6 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate: [984, 684]
-    rotation: 0
-    state: enabled
-- name: xaxis_save_0
-  id: variable_config
-  parameters:
-    comment: ''
-    config_file: ConfigFile
-    option: Xaxis
-    section: main
-    type: int
-    value: '0'
-    writeback: Xaxis
-  states:
-    bus_sink: false
-    bus_source: false
-    bus_structure: null
-    coordinate: [984, 500]
     rotation: 0
     state: enabled
 - name: xmins
@@ -897,6 +880,21 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate: [1192, 628.0]
+    rotation: 0
+    state: enabled
+- name: Gold_line
+  id: snippet
+  parameters:
+    alias: ''
+    code: self.qtgui_vector_sink_f_0_0.set_line_color(0, "gold")
+    comment: The list of colors has no gold
+    priority: '0'
+    section: main_after_init
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1416, 24]
     rotation: 0
     state: enabled
 - name: blocks_complex_to_float_0
@@ -1214,12 +1212,12 @@ blocks:
     azimuth: Azimuth
     bandwidth: Bandwidth
     comment: ''
-    device: device_save
+    device: Device
     elevation: Elevation
     frequency: Frequency
-    gain1: Gain1
-    gain2: float(Gain2)
-    gain3: float(Gain2)
+    gain1: float(Gain1)
+    gain2: float(IF_attn)
+    gain3: float(IF_attn)
     maxoutbuf: '0'
     minoutbuf: '0'
     nave: nAve
