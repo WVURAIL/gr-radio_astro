@@ -84,11 +84,6 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
         ##################################################
         self.ObsName = ObsName = "Integrate60"
         self.ConfigFile = ConfigFile = ObsName+".conf"
-        self._fftsize_save_config = configparser.ConfigParser()
-        self._fftsize_save_config.read(ConfigFile)
-        try: fftsize_save = self._fftsize_save_config.getint('main', 'fftsize')
-        except: fftsize_save = 1024
-        self.fftsize_save = fftsize_save
         self._Frequencys_config = configparser.ConfigParser()
         self._Frequencys_config.read(ConfigFile)
         try: Frequencys = self._Frequencys_config.getfloat('main', 'Frequency')
@@ -104,7 +99,11 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
         try: nAves = self._nAves_config.getint('main', 'nave')
         except: nAves = 20
         self.nAves = nAves
-        self.fftsize = fftsize = fftsize_save
+        self._fftsize_save_config = configparser.ConfigParser()
+        self._fftsize_save_config.read(ConfigFile)
+        try: fftsize_save = self._fftsize_save_config.getint('main', 'fftsize')
+        except: fftsize_save = 1024
+        self.fftsize_save = fftsize_save
         self.Frequency = Frequency = Frequencys
         self.Bandwidth = Bandwidth = Bandwidths
         self._xaxis_save_config = configparser.ConfigParser()
@@ -117,13 +116,14 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
         try: telescope_save = self._telescope_save_config.get('main', 'telescope')
         except: telescope_save = 'Bubble Wrap Horn'
         self.telescope_save = telescope_save
-        self.tAve = tAve = int( nAves * fftsize * 256 / Bandwidth)
+        self.tAve = tAve = int( nAves * fftsize_save * 256 / Bandwidths)
         self._observers_save_config = configparser.ConfigParser()
         self._observers_save_config.read(ConfigFile)
         try: observers_save = self._observers_save_config.get('main', 'observers')
         except: observers_save = 'Science Aficionado'
         self.observers_save = observers_save
         self.numin = numin = (Frequency - (Bandwidth/2.))
+        self.fftsize = fftsize = fftsize_save
         self._device_save_config = configparser.ConfigParser()
         self._device_save_config.read(ConfigFile)
         try: device_save = self._device_save_config.get('main', 'device')
@@ -170,9 +170,9 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
         self.Gain3 = Gain3 = Gain3s
         self.Gain2 = Gain2 = Gain2s
         self.Gain1 = Gain1 = Gain1s
-        self.Elevation = Elevation = int(int(Elevation_save/10.)*10.)
+        self.Elevation = Elevation = Elevation_save
         self.Device = Device = device_save
-        self.Azimuth = Azimuth = int(int(Azimuth_save/5)*5)
+        self.Azimuth = Azimuth = Azimuth_save
 
         ##################################################
         # Blocks
@@ -406,21 +406,12 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
             self.top_grid_layout.setRowStretch(r, 1)
         for c in range(4, 6):
             self.top_grid_layout.setColumnStretch(c, 1)
-        # Create the options list
-        self._Elevation_options = [90, 80, 70, 60, 50, 40, 30, 20, 10, 0, -50, -90]
-        # Create the labels list
-        self._Elevation_labels = map(str, self._Elevation_options)
-        # Create the combo box
         self._Elevation_tool_bar = Qt.QToolBar(self)
         self._Elevation_tool_bar.addWidget(Qt.QLabel("Elevation" + ": "))
-        self._Elevation_combo_box = Qt.QComboBox()
-        self._Elevation_tool_bar.addWidget(self._Elevation_combo_box)
-        for _label in self._Elevation_labels: self._Elevation_combo_box.addItem(_label)
-        self._Elevation_callback = lambda i: Qt.QMetaObject.invokeMethod(self._Elevation_combo_box, "setCurrentIndex", Qt.Q_ARG("int", self._Elevation_options.index(i)))
-        self._Elevation_callback(self.Elevation)
-        self._Elevation_combo_box.currentIndexChanged.connect(
-            lambda i: self.set_Elevation(self._Elevation_options[i]))
-        # Create the radio buttons
+        self._Elevation_line_edit = Qt.QLineEdit(str(self.Elevation))
+        self._Elevation_tool_bar.addWidget(self._Elevation_line_edit)
+        self._Elevation_line_edit.returnPressed.connect(
+            lambda: self.set_Elevation(eng_notation.str_to_num(str(self._Elevation_line_edit.text()))))
         self.top_grid_layout.addWidget(self._Elevation_tool_bar, 1, 6, 1, 2)
         for r in range(1, 2):
             self.top_grid_layout.setRowStretch(r, 1)
@@ -448,21 +439,12 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
             self.top_grid_layout.setRowStretch(r, 1)
         for c in range(4, 6):
             self.top_grid_layout.setColumnStretch(c, 1)
-        # Create the options list
-        self._Azimuth_options = [0, 30, 45, 60, 90, 120, 135, 150, 180, 210, 225, 240, 270, 300, 315, 330]
-        # Create the labels list
-        self._Azimuth_labels = map(str, self._Azimuth_options)
-        # Create the combo box
         self._Azimuth_tool_bar = Qt.QToolBar(self)
         self._Azimuth_tool_bar.addWidget(Qt.QLabel("Azimuth" + ": "))
-        self._Azimuth_combo_box = Qt.QComboBox()
-        self._Azimuth_tool_bar.addWidget(self._Azimuth_combo_box)
-        for _label in self._Azimuth_labels: self._Azimuth_combo_box.addItem(_label)
-        self._Azimuth_callback = lambda i: Qt.QMetaObject.invokeMethod(self._Azimuth_combo_box, "setCurrentIndex", Qt.Q_ARG("int", self._Azimuth_options.index(i)))
-        self._Azimuth_callback(self.Azimuth)
-        self._Azimuth_combo_box.currentIndexChanged.connect(
-            lambda i: self.set_Azimuth(self._Azimuth_options[i]))
-        # Create the radio buttons
+        self._Azimuth_line_edit = Qt.QLineEdit(str(self.Azimuth))
+        self._Azimuth_tool_bar.addWidget(self._Azimuth_line_edit)
+        self._Azimuth_line_edit.returnPressed.connect(
+            lambda: self.set_Azimuth(eng_notation.str_to_num(str(self._Azimuth_line_edit.text()))))
         self.top_grid_layout.addWidget(self._Azimuth_tool_bar, 0, 6, 1, 2)
         for r in range(0, 1):
             self.top_grid_layout.setRowStretch(r, 1)
@@ -765,13 +747,6 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
         self._xaxis_save_config.set('main', 'Xaxis', str(self.Xaxis))
         self._xaxis_save_config.write(open(self.ConfigFile, 'w'))
 
-    def get_fftsize_save(self):
-        return self.fftsize_save
-
-    def set_fftsize_save(self, fftsize_save):
-        self.fftsize_save = fftsize_save
-        self.set_fftsize(self.fftsize_save)
-
     def get_Frequencys(self):
         return self.Frequencys
 
@@ -785,33 +760,22 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
     def set_Bandwidths(self, Bandwidths):
         self.Bandwidths = Bandwidths
         self.set_Bandwidth(self.Bandwidths)
+        self.set_tAve(int( self.nAves * self.fftsize_save * 256 / self.Bandwidths))
 
     def get_nAves(self):
         return self.nAves
 
     def set_nAves(self, nAves):
         self.nAves = nAves
-        self.set_tAve(int( self.nAves * self.fftsize * 256 / self.Bandwidth))
+        self.set_tAve(int( self.nAves * self.fftsize_save * 256 / self.Bandwidths))
 
-    def get_fftsize(self):
-        return self.fftsize
+    def get_fftsize_save(self):
+        return self.fftsize_save
 
-    def set_fftsize(self, fftsize):
-        self.fftsize = fftsize
-        self._fftsize_callback(self.fftsize)
-        self._fftsize_save_config = configparser.ConfigParser()
-        self._fftsize_save_config.read(self.ConfigFile)
-        if not self._fftsize_save_config.has_section('main'):
-        	self._fftsize_save_config.add_section('main')
-        self._fftsize_save_config.set('main', 'fftsize', str(self.fftsize))
-        self._fftsize_save_config.write(open(self.ConfigFile, 'w'))
-        self.set_nAve(int( self.tAve*self.Bandwidth/(self.fftsize*(4**4))) + 1)
-        self.set_tAve(int( self.nAves * self.fftsize * 256 / self.Bandwidth))
-        self.set_xsteps([self.Bandwidth*1.E-6/self.fftsize, -self.Bandwidth*3.E5/(self.H1*self.fftsize), 1])
-        self.rail_vmedian_0_0.set_vlen(self.fftsize)
-        self.rail_vmedian_0_0_0.set_vlen(self.fftsize)
-        self.rail_vmedian_0_0_0_0.set_vlen(self.fftsize)
-        self.rail_vmedian_0_1.set_vlen(self.fftsize)
+    def set_fftsize_save(self, fftsize_save):
+        self.fftsize_save = fftsize_save
+        self.set_fftsize(self.fftsize_save)
+        self.set_tAve(int( self.nAves * self.fftsize_save * 256 / self.Bandwidths))
 
     def get_Frequency(self):
         return self.Frequency
@@ -844,7 +808,6 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
         self._Bandwidths_config.write(open(self.ConfigFile, 'w'))
         self.set_nAve(int( self.tAve*self.Bandwidth/(self.fftsize*(4**4))) + 1)
         self.set_numin((self.Frequency - (self.Bandwidth/2.)))
-        self.set_tAve(int( self.nAves * self.fftsize * 256 / self.Bandwidth))
         self.set_xsteps([self.Bandwidth*1.E-6/self.fftsize, -self.Bandwidth*3.E5/(self.H1*self.fftsize), 1])
         self.osmosdr_source_0.set_sample_rate(self.Bandwidth)
         self.osmosdr_source_0.set_bandwidth(self.Bandwidth, 0)
@@ -887,6 +850,25 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
         self.numin = numin
         self.set_xmins([self.numin*1E-6, (self.H1 - self.numin)*(3E5/self.H1), 0 ])
 
+    def get_fftsize(self):
+        return self.fftsize
+
+    def set_fftsize(self, fftsize):
+        self.fftsize = fftsize
+        self._fftsize_callback(self.fftsize)
+        self._fftsize_save_config = configparser.ConfigParser()
+        self._fftsize_save_config.read(self.ConfigFile)
+        if not self._fftsize_save_config.has_section('main'):
+        	self._fftsize_save_config.add_section('main')
+        self._fftsize_save_config.set('main', 'fftsize', str(self.fftsize))
+        self._fftsize_save_config.write(open(self.ConfigFile, 'w'))
+        self.set_nAve(int( self.tAve*self.Bandwidth/(self.fftsize*(4**4))) + 1)
+        self.set_xsteps([self.Bandwidth*1.E-6/self.fftsize, -self.Bandwidth*3.E5/(self.H1*self.fftsize), 1])
+        self.rail_vmedian_0_0.set_vlen(self.fftsize)
+        self.rail_vmedian_0_0_0.set_vlen(self.fftsize)
+        self.rail_vmedian_0_0_0_0.set_vlen(self.fftsize)
+        self.rail_vmedian_0_1.set_vlen(self.fftsize)
+
     def get_device_save(self):
         return self.device_save
 
@@ -928,14 +910,14 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
 
     def set_Elevation_save(self, Elevation_save):
         self.Elevation_save = Elevation_save
-        self.set_Elevation(int(int(self.Elevation_save/10.)*10.))
+        self.set_Elevation(self.Elevation_save)
 
     def get_Azimuth_save(self):
         return self.Azimuth_save
 
     def set_Azimuth_save(self, Azimuth_save):
         self.Azimuth_save = Azimuth_save
-        self.set_Azimuth(int(int(self.Azimuth_save/5)*5))
+        self.set_Azimuth(self.Azimuth_save)
 
     def get_yunits(self):
         return self.yunits
@@ -1107,7 +1089,7 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
 
     def set_Elevation(self, Elevation):
         self.Elevation = Elevation
-        self._Elevation_callback(self.Elevation)
+        Qt.QMetaObject.invokeMethod(self._Elevation_line_edit, "setText", Qt.Q_ARG("QString", eng_notation.num_to_str(self.Elevation)))
         self._Elevation_save_config = configparser.ConfigParser()
         self._Elevation_save_config.read(self.ConfigFile)
         if not self._Elevation_save_config.has_section('main'):
@@ -1136,7 +1118,7 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
 
     def set_Azimuth(self, Azimuth):
         self.Azimuth = Azimuth
-        self._Azimuth_callback(self.Azimuth)
+        Qt.QMetaObject.invokeMethod(self._Azimuth_line_edit, "setText", Qt.Q_ARG("QString", eng_notation.num_to_str(self.Azimuth)))
         self._Azimuth_save_config = configparser.ConfigParser()
         self._Azimuth_save_config.read(self.ConfigFile)
         if not self._Azimuth_save_config.has_section('main'):

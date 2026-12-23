@@ -41,4 +41,10 @@ These need no telescope. The FM receivers need an Airspy. The fundamental-freque
 | [receivers](receivers/) | FM radio |
 | [sampling](sampling/) | Sampling and aliasing |
 
-Open `moving-average-block.grc` and press Generate before you open `moving-average-comparison.grc`, which uses it.
+`moving-average-comparison.grc` uses the block in `moving-average-block.grc`. Make this block once, from the `gr-rail` folder:
+
+```sh
+grcc -u examples/dspira/filters/moving-average-block.grc
+```
+
+Then start Companion, or press Reload Blocks if it is open.

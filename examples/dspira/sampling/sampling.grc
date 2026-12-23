@@ -331,7 +331,7 @@ blocks:
     tr_chan: '0'
     tr_delay: '0.0'
     tr_level: '0.0'
-    tr_mode: qtgui.TRIG_MODE_TAG
+    tr_mode: qtgui.TRIG_MODE_FREE
     tr_slope: qtgui.TRIG_SLOPE_POS
     tr_tag: '"t0"'
     type: float

@@ -24,13 +24,13 @@ OBSERVING = [path for path in sorted(PROGRAMS.glob("Nsf*.py"))
              if path.stem not in ("NsfPing", "NsfSdrplayTest80")]    # those have fixed settings
 FILES = {"ascii_sink": rail.ascii_sink, "event_sink": rail.event_sink}
 
-# settings in the .conf file, all different. The ones with a list in NsfIntegrate60 are in that list.
+# settings in the .conf file, all different. The gains and the FFT size are in the lists of the programs for 6 MHz.
 START = {"observers": "50% Ada", "observer": "50% Ada", "telescope": "Horn 100% cardboard", "device": "radio=1,bias=0",
-         "frequency": 1419.5e6, "bandwidth": 3.5e6, "azimuth": 45., "elevation": 60., "gain1": 21., "gain2": 14.,
+         "frequency": 1419.5e6, "bandwidth": 3.5e6, "azimuth": 75., "elevation": 45., "gain1": 21., "gain2": 14.,
          "gain3": 12., "ifattn": 33., "nsigma": 7.3, "nsimga": 7.3, "nave": 25, "fftsize": 512, "samplesize": 512}
 # what is typed in the boxes, by the text in front of them
 TYPED = {"Who": "Grace 9%", "Tel": "Horn %d", "Dev": "radio=2,name=%s", "Freq. Hz": "1421.25M", "Frequency": "1421.25e6",
-         "Bandwidth": "2500000", "Azimuth": "90", "Elevation": "30", "Gain1": "19", "Gain2": "17", "Gain3": "15",
+         "Bandwidth": "2500000", "Azimuth": "85", "Elevation": "35", "Gain1": "19", "Gain2": "17", "Gain3": "15",
          "IF_attn": "44", "N Sigma": "8.1", "N_Ave.": "30"}
 # the line of the files for each box
 LINES = {"Who": "observer", "Tel": "site", "Dev": "device", "Freq. Hz": "centerFreqHz", "Frequency": "centerFreqHz",
@@ -284,6 +284,24 @@ class Programs(unittest.TestCase):
         # start the program again
         self.compare(Program(path), now)
 
+    def test_averaging_time_is_kept(self):
+        for name in ("NsfIntegrate60", "NsfWatch60"):
+            with self.subTest(name), contextlib.redirect_stdout(io.StringIO()):
+                self.prepare(PROGRAMS / (name + ".py"))
+                program = Program(PROGRAMS / (name + ".py"))
+                program.boxes["T Ave (s)"]("3")
+                bandwidth, channels = START["bandwidth"], START["fftsize"]
+                for label, text in (("Bandwidth", "2500000"), ("FFT Size", "1024")):
+                    program.boxes[label](text)
+                    if label == "Bandwidth":
+                        bandwidth = float(text)
+                    else:
+                        channels = int(text)
+                    self.assertEqual(program.program.tAve, 3)
+                    seconds = program.files()["ascii_sink"].nave * 256 * channels / bandwidth
+                    self.assertTrue(3 <= seconds < 3.2, seconds)
+                self.assertEqual(Program(program.path).program.tAve, 3)
+
     def test_programs_with_a_window_wait_at_the_start(self):
         for path in OBSERVING:
             self.prepare(path)
@@ -293,6 +311,12 @@ class Programs(unittest.TestCase):
             for name in ("Record", "EventMode"):
                 if hasattr(program.program, name) and isinstance(getattr(program.program, name), (int, bool)):
                     self.assertEqual(bool(getattr(program.program, name)), not controls, f"{path.name}: {name}")
+
+    def test_programs_without_a_window_need_no_keyboard(self):
+        programs = sorted(PROGRAMS.glob("*NoGui*.py"))
+        self.assertEqual(len(programs), 4)
+        for path in programs:
+            self.assertNotIn("input(", path.read_text(), path.name)
 
     def test_programs_call_the_blocks_correctly(self):
         programs = sorted(PROGRAMS.glob("*.py"))
