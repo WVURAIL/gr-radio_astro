@@ -63,4 +63,4 @@ Both `dspira.power_spectrum` and the existing `dspira.powerSpectrum` entry point
 The old `gnuradio.dspira.powerSpectrum` module import remains available.
 
 Saved GRC block identifiers remain unchanged, including `radio_astro_powerSpectrum`.
-CMake installs that definition under its original filename to replace older installations without duplicate blocks.
+That definition also keeps its original file name, so it replaces an older installed copy.

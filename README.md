@@ -11,10 +11,11 @@ Watch demonstrations on [DSPIRA's YouTube channel](https://www.youtube.com/@dspi
 | [applications](applications/) | Seven telescope flowgraphs, grouped by observing task |
 | [examples](examples/) | 29 teaching flowgraphs, grouped by DSP topic |
 | [data-processing](data-processing/) | Calibration, sky maps, coordinate conversion, CSV export, and power plots |
-| [python/gnuradio/dspira](python/gnuradio/dspira/) | Twelve GNU Radio processing blocks |
+| [python/dspira](python/dspira/) | Twelve GNU Radio processing blocks and their tests |
 | [grc](grc/) | GNU Radio Companion definitions for those blocks |
+| apps, cmake, include, lib | The rest of GNU Radio's standard package layout |
 | [docs](docs/) | Installation, compatibility, block reference, and file locations |
-| [tests](tests/) | Processing-block and observation-data checks |
+| [tests](tests/) | Checks of the observation-processing scripts |
 | [scripts](scripts/) | Catalog and flowgraph validation tools |
 | [licenses](licenses/) | Original notices for teaching examples |
 | [reference/signal-sources](reference/signal-sources/) | Two historical GNU Radio exercises on timing across sample batches, with tests |
