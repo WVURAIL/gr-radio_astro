@@ -483,7 +483,7 @@ class NsfWatch80(gr.top_block, Qt.QWidget):
         self.radio_astro_vmedian_0_0 = dspira.vmedian(fftsize, 4)
         self.radio_astro_vmedian_0 = dspira.vmedian(fftsize, 4)
         self.radio_astro_ra_event_sink_0 = dspira.ra_event_sink(ObsName+"Event.not", fftsize, Frequency, Bandwidth, EventMode, 'Event Detection', 'Observer', Telescope, Device, float(IF_attn), Azimuth, Elevation)
-        self.radio_astro_ra_event_log_0 = dspira.ra_event_log('', 'Event Detection', fftsize, 1.0)
+        self.radio_astro_ra_event_log_0 = dspira.ra_event_log('', 'Event Detection', fftsize, Bandwidth)
         self.radio_astro_ra_ascii_sink_0 = dspira.ra_ascii_sink(ObsName+".not", observer, fftsize, Frequency, Bandwidth, Azimuth, Elevation, Record, 0, 4**5, nAve, telescope_save, device_save, float(IF_attn), float(Gain2), float(Gain1))
         self.radio_astro_detect_0 = dspira.detect(fftsize, nsigma, Frequency, Bandwidth, fftsize/Bandwidth, EventMode)
         self.qtgui_number_sink_0 = qtgui.number_sink(
@@ -884,6 +884,7 @@ class NsfWatch80(gr.top_block, Qt.QWidget):
         self.set_samp_rate(self.Bandwidth)
         self.radio_astro_detect_0.set_bw(self.Bandwidth)
         self.radio_astro_ra_ascii_sink_0.set_bandwidth(self.Bandwidth)
+        self.radio_astro_ra_event_log_0.set_sample_rate(self.Bandwidth)
         self.radio_astro_ra_event_sink_0.set_sample_rate(self.Bandwidth)
 
     def get_Azimuth_save(self):

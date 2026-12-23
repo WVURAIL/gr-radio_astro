@@ -44,8 +44,8 @@ def main():
                         prefs=gr.prefs())
     platform.build_library()
     root = Path(__file__).resolve().parents[1]
-    needs = {root / entry["path"]: entry["needs"]
-             for entry in json.loads((root / "applications/catalog.json").read_text()) if "needs" in entry}
+    needs = {root / entry["path"]: entry["needs"] for folder in ("applications", "examples")
+             for entry in json.loads((root / folder / "catalog.json").read_text()) if "needs" in entry}
     paths = args.paths or sorted((root / "applications").rglob("*.grc"))
     if args.examples:
         catalog = json.loads((root / "examples/catalog.json").read_text())
@@ -57,7 +57,8 @@ def main():
     with tempfile.TemporaryDirectory() as temporary:
         for index, path in enumerate(paths):
             plugins = needs.get(path.resolve(), [])
-            if plugins and not args.all and missing_blocks(platform, path):
+            missing = missing_blocks(platform, path)
+            if plugins and missing and not args.all and not any(name.startswith("radio_astro_") for name in missing):
                 skipped.append(path.name)
                 print("SKIP", path.name, "needs", " and ".join(plugins))
                 continue

@@ -6,7 +6,7 @@ options:
     cmake_opt: ''
     comment: ''
     copyright: ''
-    description: Event Detection using RTLSDR
+    description: Event Detection using Airspy
     gen_cmake: 'On'
     gen_linking: dynamic
     generate_options: qt_gui
@@ -22,7 +22,7 @@ options:
     run_options: prompt
     sizing_mode: fixed
     thread_safe_setters: ''
-    title: 'Nsf RTLSDR Event Detect: 3MHz'
+    title: 'Nsf Airspy Mini Event Detect: 6 MHz'
     window_size: '[1400,1100]'
   states:
     bus_sink: false

@@ -25,7 +25,9 @@ files = [root / entry["path"] for entry in applications]
 local_ids = {yaml.safe_load(p.read_text())["id"] for p in (root / "grc").glob("*.block.yml")}
 for path in files:
     graph = yaml.safe_load(path.read_text())
-    assert graph["options"]["parameters"]["id"], path
+    graph_id = graph["options"]["parameters"]["id"]
+    # Companion names the generated program after the ID
+    assert graph_id and (path.parent.name != "nsf" or graph_id == path.stem), (path, "ID differs from the file name")
     blocks = graph["blocks"]
     names = [block["name"] for block in blocks]
     assert len(names) == len(set(names)), (path, "duplicate block name")
