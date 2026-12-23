@@ -11,15 +11,18 @@ parameters:
 - id: vec_length
   label: Vector Length
   dtype: int
+  default: '1024'
 
 inputs:
 - label: in
   domain: stream
+  dtype: complex
   vlen: ${vec_length}
 
 outputs:
 - label: output
   domain: stream
+  dtype: complex
   vlen: ${vec_length}
 
 file_format: 1

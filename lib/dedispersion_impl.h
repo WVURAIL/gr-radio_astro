@@ -29,7 +29,6 @@ namespace gr {
     class dedispersion_impl : public dedispersion
     {
      private:
-      // Nothing to declare in this block.
       int d_vec_length;
       float d_dms;
       float d_f_obs;

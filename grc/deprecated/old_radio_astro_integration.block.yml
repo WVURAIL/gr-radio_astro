@@ -13,9 +13,11 @@ parameters:
 - id: vec_length
   label: Vector Length
   dtype: int
+  default: '1024'
 - id: n_integrations
   label: Number of Integrations
   dtype: int
+  default: '10'
 
 inputs:
 - label: in

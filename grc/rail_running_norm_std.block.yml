@@ -1,16 +1,16 @@
 id: rail_running_norm_std
-label: running_norm_std
+label: Running Standard Deviation
 category: '[RAIL]/Averaging'
 
 templates:
   imports: from gnuradio import rail
-  make: rail.running_norm_std(${intype},${vec_length}, ${running_length})
+  make: rail.running_norm_std(${intype}, ${vec_length}, ${running_length})
 
 parameters:
 - id: intype
   label: IO Type
   dtype: enum
-  default: 'Complex'
+  default: 'complex'
   options: ['complex', 'float', 'int']
   option_labels: ['Complex', 'Float', 'Int']
   option_attributes:
@@ -18,9 +18,11 @@ parameters:
 - id: vec_length
   label: Vector Length
   dtype: int
+  default: '1024'
 - id: running_length
-  label: Number of previous samples to use in running std
+  label: Number of Vectors
   dtype: int
+  default: '40'
 
 inputs:
 - label: in
@@ -33,5 +35,13 @@ outputs:
   domain: stream
   dtype: ${intype}
   vlen: ${vec_length}
+
+documentation: |-
+  Standard deviation of the latest vectors, for each element of the vector.
+
+  Input: vectors, or single samples with a vector length of 1.
+  Output: one result for each input vector. At the start it uses the vectors received so far, so the first result is 0.
+
+  Number of Vectors: how many of the latest vectors are used.
 
 file_format: 1

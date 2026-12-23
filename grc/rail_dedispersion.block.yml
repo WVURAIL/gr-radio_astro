@@ -1,5 +1,5 @@
 id: rail_dedispersion
-label: dedispersion
+label: Dedispersion
 category: '[RAIL]/Detection'
 
 templates:
@@ -8,23 +8,29 @@ templates:
 
 parameters:
 - id: vec_length
-  label: vec_length
+  label: Channels
   dtype: int
+  default: '256'
 - id: dms
-  label: dms
+  label: Dispersion Measure (pc/cm^3)
   dtype: float
+  default: '0.0'
 - id: f_obs
-  label: f_obs
+  label: Center Frequency (MHz)
   dtype: float
+  default: '1420.4'
 - id: bw
-  label: bw
+  label: Bandwidth (MHz)
   dtype: float
+  default: '2.0'
 - id: t_int
-  label: t_int
+  label: Time per Spectrum (ms)
   dtype: float
+  default: '1.0'
 - id: nt
-  label: nt
+  label: Spectra in a Frame
   dtype: int
+  default: '256'
 
 inputs:
 - label: in
@@ -37,5 +43,14 @@ outputs:
   domain: stream
   dtype: float
   vlen: ${nt}
+
+documentation: |-
+  Lines up the channels of a dispersed pulse and adds them.
+
+  Input: frames of power spectra, one spectrum after the other, with the lowest frequency first.
+  Output: for each frame, the sum of all channels at each time. A pulse appears at the time when it arrives in the lowest channel.
+
+  The channels are shifted in a circle: what leaves the frame at the end comes back at the start.
+  Note the units: MHz for frequencies and ms for time.
 
 file_format: 1

@@ -25,10 +25,15 @@ from gnuradio import gr
 
 
 class correlate(gr.sync_block):
-    """Compute x_i * conj(x_j) per channel for i <= j in each spectrum.
+    """
+    Correlate spectra: x_i * conj(x_j) in each channel, for all pairs with i <= j.
 
-    Each output vector stores the pairs in upper triangular row order,
-    starting with (0, 0), (0, 1), ... and ending with (n - 1, n - 1).
+    Each output vector holds one spectrum for each pair, in the order (0, 0),
+    (0, 1), ... (0, n - 1), (1, 1), ... (n - 1, n - 1).
+
+    Args:
+        n_inputs: number of inputs
+        vec_length: number of channels in a spectrum
     """
 
     def __init__(self, n_inputs, vec_length):
@@ -44,8 +49,8 @@ class correlate(gr.sync_block):
     def work(self, input_items, output_items):
         out = output_items[0]
         count = min(len(out), *(len(stream) for stream in input_items))
+        spectra = [stream[:count].reshape(count, self.vec_length) for stream in input_items]
         products = out[:count].reshape(count, self.out_size, self.vec_length)
         for pair, (i, j) in enumerate(zip(self.in1_indices, self.in2_indices)):
-            products[:, pair, :] = input_items[i][:count] * input_items[j][:count].conjugate()
+            products[:, pair, :] = spectra[i] * spectra[j].conjugate()
         return count
-
