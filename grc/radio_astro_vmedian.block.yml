@@ -1,10 +1,10 @@
 id: radio_astro_vmedian
 label: vmedian
-category: '[radio_astro]'
+category: '[LightWork]'
 
 templates:
-  imports: from gnuradio import radio_astro
-  make: radio_astro.vmedian(${vec_length}, ${n})
+  imports: from gnuradio import lightwork
+  make: lightwork.vmedian(${vec_length}, ${n})
   callbacks:
     - set_mode(${n})
     - set_vlen(${vec_length})

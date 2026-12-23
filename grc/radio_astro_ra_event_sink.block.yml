@@ -1,10 +1,10 @@
 id: radio_astro_ra_event_sink
 label: ra_event_sink
-category: '[radio_astro]'
+category: '[LightWork]'
 
 templates:
-  imports: from gnuradio import radio_astro
-  make: radio_astro.ra_event_sink(${setup}, ${vlen}, ${frequency}, ${bandwidth}, ${record}, ${note}, ${observer}, ${telescope}, ${device}, ${gain1}, ${azimuth}, ${elevation})
+  imports: from gnuradio import lightwork
+  make: lightwork.ra_event_sink(${setup}, ${vlen}, ${frequency}, ${bandwidth}, ${record}, ${note}, ${observer}, ${telescope}, ${device}, ${gain1}, ${azimuth}, ${elevation})
   callbacks:
     - set_setup(${setup})
     - set_vlen(${vlen})

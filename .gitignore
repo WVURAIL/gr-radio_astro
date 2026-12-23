@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+/build/
+# Saved by the programs when they are started in programs/
+/data/
+/events/
+/eventlog/

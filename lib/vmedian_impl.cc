@@ -34,7 +34,7 @@
 #include <chrono>
 
 namespace gr {
-  namespace radio_astro {
+  namespace lightwork {
 
     vmedian::sptr
     vmedian::make(int vec_length, int n)
@@ -182,6 +182,6 @@ namespace gr {
       return nout;
     } // end of vmedian_impl::vmedian()
 
-  } /* namespace radio_astro */
+  } /* namespace lightwork */
 } /* namespace gr */
 
