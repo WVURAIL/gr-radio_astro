@@ -11,7 +11,7 @@ LimeSDR and SDRplay receivers need [their own drivers](receivers.md) as well, an
 Then download, build, test and install:
 
 ```sh
-git clone https://github.com/WVURAIL/gr-rail.git
+git clone --branch gr-rail --single-branch https://github.com/WVURAIL/gr-radio_astro.git gr-rail
 cd gr-rail
 cmake -S . -B build -DPYTHON_EXECUTABLE=/usr/bin/python3
 cmake --build build
@@ -21,7 +21,7 @@ sudo ldconfig
 python3 -c "from gnuradio import rail; print(rail.__file__)"
 ```
 
-The first `cmake` command may print deprecation warnings and `fatal: No tags can describe`. Both are harmless.
+The first `cmake` command may print deprecation warnings and a line that starts with `fatal: No annotated tags can describe`. Both are harmless.
 
 If GNU Radio Companion is open, restart it. The blocks are under **RAIL**.
 

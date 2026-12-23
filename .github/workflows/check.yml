@@ -1,9 +1,7 @@
 name: Check gr-rail
 on:
   push:
-    branches-ignore: ['dependabot/**']    # their pull requests run the same checks
   pull_request:
-  workflow_dispatch:
 permissions:
   contents: read
 jobs:

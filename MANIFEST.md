@@ -18,7 +18,7 @@ copyright_owner:
   - Quiet Skies LLC
 license: GPLv3
 gr_supported_version: v3.10
-repo: https://github.com/WVURAIL/gr-rail
+repo: https://github.com/WVURAIL/gr-radio_astro/tree/gr-rail
 website: https://rail.wvu.edu/
 ---
 GNU Radio blocks from the WVU Radio Astronomy Instrumentation Laboratory. They

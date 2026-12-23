@@ -1,17 +1,18 @@
 # Contributing
 
-Open an [issue](https://github.com/WVURAIL/gr-rail/issues) or a pull request, or write to [rail@wvu.edu](mailto:rail@wvu.edu).
+Open an [issue](https://github.com/WVURAIL/gr-radio_astro/issues) or a pull request, or write to [rail@wvu.edu](mailto:rail@wvu.edu).
+Choose `gr-rail` as the base branch of a pull request; GitHub suggests `main`, which is the older package.
 
 ## What belongs here
 
 Everything here is GNU Radio: blocks, flowgraphs, and programs made from flowgraphs. Other work has its own place:
 
-| Work | Repository |
+| Work | Where |
 | --- | --- |
 | Lessons, worksheets, and scripts for lessons | [dspira-site](https://github.com/WVURAIL/dspira-site) |
-| Telescope and amplifier designs | [dspira-hardware](https://github.com/WVURAIL/dspira-hardware) |
-| Notebooks and notes for finding pulsars and FRBs | [transient-search](https://github.com/WVURAIL/transient-search) |
-| LightWork memos | [lightwork-memos](https://github.com/WVURAIL/lightwork-memos) |
+| Telescope and amplifier designs | [dspira-hardware](https://github.com/WVURAIL/os_radio_astro_hw/tree/dspira-hardware) |
+| Notebooks and notes for finding pulsars and FRBs | [transient-search](https://github.com/WVURAIL/gr-transient/tree/transient-search) |
+| LightWork memos | [lightwork-memos](https://github.com/WVURAIL/lightwork/tree/lightwork-memos) |
 
 ## Layout
 

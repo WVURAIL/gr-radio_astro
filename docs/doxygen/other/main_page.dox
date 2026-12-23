@@ -3,6 +3,6 @@
 gr-rail holds GNU Radio blocks for radio astronomy, from the WVU Radio Astronomy
 Instrumentation Laboratory. They average, calibrate, record and search radio signals.
 
-The list of blocks is at https://github.com/WVURAIL/gr-rail/blob/main/docs/blocks.md
+The list of blocks is at https://github.com/WVURAIL/gr-radio_astro/blob/gr-rail/docs/blocks.md
 
 */
