@@ -133,9 +133,9 @@ namespace gr {
     detect_impl::get_utc( )
     // get_utc() returns the time of day of cpu clock in utc fractions of a day
     {
-      double utc = 0, seconds = 0, dtd = 0.;
+      double utc = 0, seconds = 0;
       struct timespec ts;
-      long r = clock_gettime(CLOCK_REALTIME, &ts);
+      clock_gettime(CLOCK_REALTIME, &ts);
       char buff[100];
       time_t now = ts.tv_sec;    // time() can still give the second before
       struct tm *ptm = gmtime(&now);
@@ -155,7 +155,7 @@ namespace gr {
     {
       double mjd = 0, seconds = 0, dtd = 0.;
       struct timespec ts;
-      long r = clock_gettime(CLOCK_REALTIME, &ts);
+      clock_gettime(CLOCK_REALTIME, &ts);
       char buff[100];
       time_t now = ts.tv_sec;    // time() can still give the second before
       struct tm *ptm = gmtime(&now);
@@ -199,7 +199,7 @@ namespace gr {
     {
       double seconds = 0, utc = 0., mjd = 0.;
       struct timespec ts;
-      long r = clock_gettime(CLOCK_REALTIME, &ts);
+      clock_gettime(CLOCK_REALTIME, &ts);
       char buff[100];
       time_t now = ts.tv_sec;    // time() can still give the second before
       struct tm *ptm = gmtime(&now);
@@ -333,7 +333,6 @@ namespace gr {
     {
       const gr_complex *in = (const gr_complex *) input_items[0];
       gr_complex *out = (gr_complex *) output_items[0];
-      long ninputs = ninput_items.size();
       int success = 0;
 
       // since this is a 1 to 1 process, the numbrer of inputs is
@@ -407,7 +406,6 @@ namespace gr {
     detect_impl::event(const long ninputs, const gr_complex *input, gr_complex *output)
     {
       //outbuf = (float *) //create fresh one if necessary
-      float n_sigma = d_dms; // translate variables 
       long datalen = d_vec_length * ninputs, inext0 = inext, nevents = 0;
       bool first = false;        // first call with data
       gr_complex rp = 0;
@@ -421,7 +419,7 @@ namespace gr {
       dtd = dtd/d_bw;
       //      if (! initialized) {
 	//	if (printcount < 5) {
-	//printf("Uninit: MJD: %.9f + offset: %15.6f+%10.6fs %ld\n",	\
+	//printf("Uninit: MJD: %.9f + offset: %15.6f+%10.6fs %ld\n",
 	//	 mjd, utc, dtd, datalen);
 	//	}
 	//	printcount++;
