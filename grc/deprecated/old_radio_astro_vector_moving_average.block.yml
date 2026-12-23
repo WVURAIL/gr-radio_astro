@@ -43,4 +43,7 @@ outputs:
   dtype: ${intype}
   vlen: ${vec_length}
 
+asserts:
+- ${ averaging_length >= 1 }
+
 file_format: 1

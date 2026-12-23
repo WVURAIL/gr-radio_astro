@@ -50,6 +50,10 @@ class qa_vector_moving_average(gr_unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "complex, float or int"):
             vector_moving_average(str, 2, 2, 0)
 
+    def test_an_average_needs_a_vector(self):
+        with self.assertRaisesRegex(ValueError, "averaging_length"):
+            vector_moving_average(float, 2, 0, 0)
+
 
 if __name__ == '__main__':
     gr_unittest.run(qa_vector_moving_average)

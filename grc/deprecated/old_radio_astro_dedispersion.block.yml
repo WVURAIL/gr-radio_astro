@@ -45,4 +45,7 @@ outputs:
   dtype: float
   vlen: ${nt}
 
+asserts:
+- ${ t_int > 0 }
+
 file_format: 1
