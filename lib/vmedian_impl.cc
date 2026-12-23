@@ -19,6 +19,7 @@
  */
 
 /* HISTORY
+** 26Dec22 DJG Ask for one vector at a time; several long ones do not fit in a buffer
 ** 21Dec04 GIL Limit decimate to Gnuradio max vector queue
 */
 
@@ -69,11 +70,10 @@ namespace gr {
     void
     vmedian_impl::forecast (int noutput_items, gr_vector_int &ninput_items_required)
     {
-      /* <+forecast+> e.g. ninput_items_required[0] = noutput_items */
       unsigned ninputs = ninput_items_required.size();
-      /* for each output vector, d_n input vectors are needed */
+      /* the vectors are added up one at a time, so one is enough to continue */
       for(unsigned int i = 0; i < ninputs; i++)
-       	    ninput_items_required[i] = d_n*noutput_items;
+       	    ninput_items_required[i] = 1;
     }
 
     void 

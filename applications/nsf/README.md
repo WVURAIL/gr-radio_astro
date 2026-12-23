@@ -82,4 +82,5 @@ These differences change the recorded data:
 - Each event file has the time, peak and noise level of its own event. In gr-radio_astro since 2021 it has those of the event before, and the times are 1 to 3 ms late.
 - Saved spectra count each input spectrum once, also when several arrive together.
 - Events can have up to 16,384 samples. In gr-radio_astro only 2048 are kept. Longer events lose the rest and their noise level is too low, so `NsfWatch90`, `NsfWatch90NoGui` and `NsfWatch100NoGui` react to weaker signals there.
+- An FFT size of 4096 works. In gr-radio_astro the `NsfIntegrate` and `NsfWatch` programs then save nothing.
 - `NsfIntegrate60` and `NsfWatch60` do not turn on automatic IQ balance. It nearly removes the I channel within seconds. A spectral line then looks too weak, with a false copy on the other side of the center.
