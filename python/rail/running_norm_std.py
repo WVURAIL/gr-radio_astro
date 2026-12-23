@@ -31,6 +31,8 @@ class running_norm_std(gr.sync_block):
             datatype = np.int32
         else:
             raise ValueError("intype must be complex, float or int")
+        if running_length < 1:
+            raise ValueError("running_length must be 1 or more")
         gr.sync_block.__init__(self,
             name="running_norm_std",
             in_sig=[(datatype, int(vec_length))],

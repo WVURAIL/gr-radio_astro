@@ -49,6 +49,10 @@ class qa_triggered_save_csv(gr_unittest.TestCase):
             np.testing.assert_array_equal(first, self.vectors(2, 3, 4))     # the trigger at 4 is ignored
             np.testing.assert_array_equal(second, self.vectors(7, 8, 9))
 
+    def test_a_recording_needs_a_vector(self):
+        with self.assertRaisesRegex(ValueError, "save_length"):
+            triggered_save_csv(0, 2, "test")
+
     def test_flowgraph(self):
         trigger = [0] * 100
         trigger[30] = trigger[70] = 1

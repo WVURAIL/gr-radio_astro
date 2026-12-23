@@ -44,6 +44,9 @@ outputs:
   dtype: float
   vlen: ${nt}
 
+asserts:
+- ${ t_int > 0 }
+
 documentation: |-
   Lines up the channels of a dispersed pulse and adds them.
 

@@ -26,6 +26,8 @@ class triggered_save_csv(gr.sync_block):
         notes: text for the file name
     """
     def __init__(self, save_length=20, vec_length=4096, notes="_"):
+        if save_length < 1:
+            raise ValueError("save_length must be 1 or more")
         gr.sync_block.__init__(self,
             name="triggered_save_csv",
             in_sig=[np.int32, (np.complex64,vec_length)],

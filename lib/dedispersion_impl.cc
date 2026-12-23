@@ -24,6 +24,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <stdexcept>
 #include <gnuradio/io_signature.h>
 #include "dedispersion_impl.h"
 
@@ -51,7 +52,10 @@ namespace gr {
               d_bw(bw),
               d_t_int(t_int),
               d_nt(nt)
-    {}
+    {
+      if (!(t_int > 0))
+        throw std::invalid_argument("dedispersion: t_int, the time per spectrum in ms, must be more than 0");
+    }
 
     /*
      * Our virtual destructor.

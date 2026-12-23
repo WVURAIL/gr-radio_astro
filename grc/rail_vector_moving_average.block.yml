@@ -42,6 +42,9 @@ outputs:
   dtype: ${intype}
   vlen: ${vec_length}
 
+asserts:
+- ${ averaging_length >= 1 }
+
 documentation: |-
   Average of the latest vectors, for each element of the vector.
 
