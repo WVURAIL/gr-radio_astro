@@ -9,19 +9,25 @@ The flowgraphs were extracted from examples/DSPIRA at gr-radio_astro commit
 9de98c9c8a281293792ae4dfc3910b6dc6c15c81. Their original author fields are retained.
 Later compatibility changes are recorded in the commit history.
 The extracted directory history is retained in this repository. The complete
-original history remains at https://github.com/WVURAIL/radio-research-software.
+original history remains at https://github.com/WVURAIL/transient-search.
 
 The twelve DSPIRA Python blocks and their GRC definitions were moved from
 gr-radio_astro commit cdbda4f577b538c0750b882241f8a36ecc2e88f8.
 Their original notices remain in the source files. Later corrections to batch
 processing and block interfaces appear in the Git history.
 
-Glen Langston wrote the programs in applications/nsf and the blocks detect, vmedian,
-ra_ascii_sink, ra_event_log, ra_event_sink, ra_integrate, ra_vave and ra_vmedian, with
-their helper files, and the clock set-up in reference/timing. They were copied from
-https://github.com/WVURAIL/gr-radio_astro on December 22, 2026, with their history.
-The notes and pictures in applications/nsf come from that repository's wiki and history.
-Their notices, including those of Quiet Skies LLC, remain in the files.
+Glen Langston wrote the programs in applications/nsf, the blocks detect, vmedian,
+ra_ascii_sink, ra_event_log, ra_event_sink, ra_integrate, ra_vave and ra_vmedian, and
+the clock set-up in reference/timing. Kevin Bandura, Franco Venturi, Pranav Sanghavi,
+EJ Kreinar and John Makous contributed changes, and Franco Venturi wrote demorsp1a.grc.
+They were copied from https://github.com/WVURAIL/gr-radio_astro on December 22, 2026
+(commit 095b116f157d169b2334e5668bc3663c7fd6268f), with their history. The notes and
+pictures in applications/nsf come from that repository's wiki and history. Their
+notices, including those of Quiet Skies LLC, remain in the files.
+
+python/gnuradio/dspira/angles.py is version 2.0 of https://github.com/phn/angles by
+Prasanth Nair, with small changes by Glen Langston. Its BSD license is in
+licenses/angles.txt.
 
 The observation scripts under data-processing/ came from WVURAIL/dspira.
 Their MIT license and original copyright notice are retained in data-processing/LICENSE.

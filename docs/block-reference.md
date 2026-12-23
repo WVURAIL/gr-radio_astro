@@ -27,7 +27,7 @@ Glen Langston wrote the other eight, which the [NSF programs](../applications/ns
 `detect` outputs at most one event for each batch of samples that GNU Radio passes to it, so of several events within a few milliseconds it may keep only the last.
 
 The two C++ blocks are compiled when you install the package.
-The helper modules `radioastronomy`, `angles`, `jdutil` and `filters` are installed with them.
+The helper modules `radioastronomy`, `angles`, `mjd` and `filters` are installed with them.
 
 ## Spectrum batches
 
@@ -50,8 +50,13 @@ can open without an identifier conversion. The blocks appear under **DSPIRA**
 and generate imports from `gnuradio.dspira`.
 
 The older `gr-radio_astro` package can stay installed. Its programs import
-`gnuradio.radio_astro` and keep working. Block definitions with the same name
-come from the package that was installed last.
+`gnuradio.radio_astro` and keep working. Both packages use the same block
+definition files, so Companion shows the blocks of the package installed last:
+
+- To switch to the blocks of this package, run `sudo cmake --install build` again.
+  Do this also after uninstalling `gr-radio_astro`, which removes the shared files.
+- If Companion still shows the other blocks, delete its cache, `~/.cache/grc_gnuradio`
+  (on Ubuntu 26.04, `~/.cache/gnuradio/grc`), and start it again.
 
 Reopen and regenerate older `.grc` files after installing DSPIRA software.
 Previously generated Python scripts retain their old imports; do not assume
@@ -65,7 +70,7 @@ A custom installation prefix must be on that interpreter's `PYTHONPATH`.
 ## Pulsar and fast radio burst search
 
 The dedispersion block and the pulsar notebooks are in
-[radio-research-software](https://github.com/WVURAIL/radio-research-software).
+[transient-search](https://github.com/WVURAIL/transient-search).
 Two of its bench graphs use the HDF5 recorder from this package.
 
 ## File names and compatibility

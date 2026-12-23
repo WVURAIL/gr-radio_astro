@@ -267,7 +267,10 @@
     "tested_with": "GNU Radio 3.10.9.2",
     "runtime_tested": false,
     "topic": "spectrometry",
-    "license": "licenses/institute-examples.txt"
+    "license": "licenses/institute-examples.txt",
+    "needs": [
+      "gr-limesdr"
+    ]
   },
   {
     "title": "LimeSDR polyphase spectrometer",

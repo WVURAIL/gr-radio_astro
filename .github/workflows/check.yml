@@ -1,5 +1,9 @@
 name: Check classroom applications
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches-ignore: ['dependabot/**']    # their pull requests run the same checks
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

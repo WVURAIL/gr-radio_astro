@@ -23,14 +23,10 @@ python3 -c "from gnuradio import dspira; print(dspira.__file__)"
 Restart GNU Radio Companion and open `applications/spectrometry/calibrated-spectrometer.grc`.
 The processing blocks appear in its **DSPIRA** category.
 
-To run one of Glen Langston's [NSF programs](../applications/nsf/), start it from its own folder:
+Glen Langston's NSF programs, such as `NsfIntegrate24.py`, have their own [guide](../applications/nsf/).
 
-```sh
-cd applications/nsf
-python3 NsfIntegrate24.py
-```
-
-For GNU Radio 3.7 or 3.8, use the older [gr-radio_astro](https://github.com/WVURAIL/gr-radio_astro) package instead.
+For GNU Radio 3.8, follow the [Ubuntu 20.04 guide](https://rail.wvu.edu/dspira/gr_radio_astro_Installation_Ubuntu20) instead.
+For GNU Radio 3.7, use the `gr37-maint` branch of [gr-radio_astro](https://github.com/WVURAIL/gr-radio_astro/tree/gr37-maint).
 
 Review receiver settings and calibration values before running an application.
 The spectrometer and interferometers save CSV files in your home directory by default.
@@ -46,5 +42,5 @@ gnuradio-companion
 The selected folder must exist and be writable. You can also edit the `prefix` variables in the flowgraph.
 Experimental lightning detectors save triggered files in their working directory.
 
-Before updating, preserve local receiver settings and edited flowgraphs.
-Run `git pull --ff-only`, then repeat the build, test, and install commands above.
+To update, first save copies of flowgraphs you changed. Then run `git pull --ff-only` in the `dspira-software` folder,
+and repeat the `apt-get install`, build, test, and install commands above. A new version can need more packages.
