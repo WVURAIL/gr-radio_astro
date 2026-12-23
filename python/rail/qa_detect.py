@@ -83,6 +83,19 @@ class qa_detect(gr_unittest.TestCase):
         output, _ = run_samples(detector(256), pulses_in_noise(256, self.PULSES) * .05)
         np.testing.assert_allclose(np.abs(output[1:]).max(axis=1), np.array(self.STRENGTHS) * .05, rtol=1e-4)
 
+    def test_noise_level_of_weak_and_strong_signals(self):
+        for scale in (1e-4, 1e6):
+            with self.subTest(scale=scale):
+                data = (pulses_in_noise(256, self.PULSES[:1]) * scale).astype(np.complex64)
+                _, sink = run_samples(detector(256), data)
+                level, = [pmt.to_python(tag.value) for tag in sink.tags() if pmt.symbol_to_string(tag.key) == "RMS"]
+                self.assertAlmostEqual(level / scale, .05 * np.sqrt(2.), delta=.03)
+
+    def test_too_small_bandwidths_are_refused(self):
+        for bandwidth in (-1., 0., 2.4):    # the last one is in MHz
+            with self.assertRaises(ValueError):
+                detector(256, bandwidth=bandwidth)
+
     def test_monitoring_passes_the_input_without_event_tags(self):
         block = detector(256)
         block.set_mode(0)
