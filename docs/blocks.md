@@ -50,9 +50,14 @@ Seven blocks also have a new name:
 | `ra_event_sink` | `event_sink` | |
 | `ra_event_log` | `event_log` | |
 | `ra_integrate` | `calibrated_integration` | |
-| `ra_vave` | `integration` | They did the same. `set_decimate` is now `set_n_integrations` |
-| `ra_vmedian` | `vmedian` | They did the same. `set_decimate` is now `set_mode` |
+| `ra_vave` | `integration` | They did the same, but the count must be a whole number: `4`, not `4.0`. `set_decimate` is now `set_n_integrations` |
+| `ra_vmedian` | `vmedian` | They did the same, but `vmedian` needs 32 to 16,384 channels and the count must be a whole number. `set_decimate` is now `set_mode` |
 
 Flowgraphs with the old names still open. Companion shows these blocks with "(old name)", in the **Deprecated** group.
 To change a flowgraph to the new names, replace each block with the new one.
-If gr-radio_astro is installed as well, Companion uses its blocks for the old names.
+If gr-radio_astro is installed as well, Companion uses its blocks for the old names. The exception is gr-radio_astro in `/usr` with gr-rail in `/usr/local`: then Companion uses the blocks of gr-rail.
+
+If your own programs use the helper modules, check these too:
+
+- `jdutil` is now `mjd`. It has only `datetime_to_mjd` and `mjd_to_datetime`.
+- `lst` of a `Spectrum` is always in degrees. In gr-radio_astro it is in hours after a file is read, and in degrees after `azel2radec`.
