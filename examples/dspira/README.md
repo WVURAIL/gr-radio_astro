@@ -16,7 +16,8 @@ They were made for the summer courses for teachers, which began in 2017.
 | [limesdr-adding](interferometry/limesdr-adding.grc) | LimeSDR with two horns | Adding interferometer, experimental |
 | [limesdr-multiplying](interferometry/limesdr-multiplying.grc) | LimeSDR with two horns | Multiplying interferometer, experimental |
 
-LimeSDR and PlutoSDR receivers need [their own drivers](../../docs/receivers.md).
+LimeSDR receivers need [their own driver](../../docs/receivers.md#limesdr). The PlutoSDR flowgraph needs only GNU Radio.
+`bias=1` in **Device Arguments** of the osmocom Source sends power for an amplifier up the antenna cable. Change it to `bias=0` if yours has its own power.
 Check the receiver settings and make your own calibration before you keep data.
 
 Data are saved in your home folder. To choose another folder, set `DSPIRA_OUTPUT_DIR` before you start Companion:
