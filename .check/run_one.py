@@ -6,6 +6,11 @@ class Run(cls):
     def start(self, *a):
         super().start(*a)
         def go():
+            # what a student types in the window
+            self.set_Frequency(self.get_Frequency() + 2e5)
+            for s in ("set_observer", "set_Observer"):
+                if hasattr(self, s): getattr(self, s)("Ada Lovelace")
+            if hasattr(self, "set_Telescope"): self.set_Telescope("School horn")
             for s in ("set_Record", "set_EventMode"):
                 if hasattr(self, s): getattr(self, s)(1)
         if hasattr(m, "Qt"): m.Qt.QTimer.singleShot(1500, go)
