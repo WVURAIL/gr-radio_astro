@@ -1,0 +1,63 @@
+#!/usr/bin/env python
+# -*- coding: utf-8 -*-
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+
+import datetime
+from pathlib import Path
+
+import numpy as np
+from gnuradio import gr_unittest
+from gnuradio.rail import angles, radioastronomy
+
+from qa_helpers import read_file
+
+EXAMPLES = Path(__file__).resolve().parents[2] / "examples" / "nsf" / "example-spectra"
+
+
+class qa_radioastronomy(gr_unittest.TestCase):
+
+    def test_sky_positions_can_be_calculated(self):
+        self.assertTrue(radioastronomy.ephemOK, "install python3-ephem")
+
+    def test_example_spectra_can_be_read(self):
+        files = sorted(EXAMPLES.glob("*.*"))
+        self.assertEqual(len(files), 17)
+        for path in files:
+            spectrum = read_file(str(path))
+            self.assertEqual(spectrum.nChan, 1024, path.name)
+            self.assertEqual(spectrum.bandwidthHz, 3.e6, path.name)
+            self.assertEqual(spectrum.telel > 0, path.suffix == ".ast", path.name)
+            self.assertGreater(np.min(spectrum.ydataA[:1024]), 0.)
+
+    def test_a_known_position_is_found_again(self):
+        import ephem
+        for ra, dec in ((279.2347, 38.7837), (30., -.5), (266.4, -28.9), (283.2, 0.)):
+            spectrum = radioastronomy.Spectrum()
+            spectrum.tellon, spectrum.tellat, spectrum.telelev = -79.84, 38.43, 800.
+            for hour in range(0, 24, 3):
+                spectrum.utc = datetime.datetime(2026, 12, 23, hour)
+                observer = ephem.Observer()
+                observer.lon, observer.lat, observer.elevation = "-79.84", "38.43", 800.
+                observer.date = spectrum.utc
+                star = ephem.FixedBody()
+                star._ra, star._dec = np.radians(ra), np.radians(dec)
+                star.compute(observer)
+                if star.alt < .2:
+                    continue
+                spectrum.telaz, spectrum.telel = np.degrees(star.az), np.degrees(star.alt)
+                spectrum.azel2radec()
+                galactic = ephem.Galactic(ephem.Equatorial(np.radians(ra), np.radians(dec)))
+                self.assertAlmostEqual(spectrum.ra, ra, delta=.01)
+                self.assertAlmostEqual(spectrum.dec, dec, delta=.01)
+                self.assertAlmostEqual(spectrum.gallat, np.degrees(galactic.lat), delta=.01)
+
+    def test_small_negative_angles_keep_their_sign(self):
+        for text, degrees in (("-00:30:00", -.5), ("00:30:00", .5), ("-79:30:00", -79.5), ("-118.25", -118.25)):
+            self.assertAlmostEqual(angles.str2deci(text), degrees)
+            self.assertAlmostEqual(angles.str2deci(angles.fmt_angle(degrees, s1=":", s2=":")), degrees)
+
+
+if __name__ == '__main__':
+    gr_unittest.run(qa_radioastronomy)
