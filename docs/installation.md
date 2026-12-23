@@ -38,6 +38,14 @@ git restore .
 git pull --ff-only
 ```
 
+If Git asks for a username, your copy came from an address that no longer exists. Move it to the new one:
+
+```sh
+git remote set-url origin https://github.com/WVURAIL/gr-radio_astro.git
+git fetch origin gr-rail
+git switch -c gr-rail --track origin/gr-rail
+```
+
 Then repeat the `apt-get install`, build, test and install commands above; a new version can need more packages.
 If you run Glen Langston's programs, [update your copy of them](../examples/nsf/README.md#update-your-copy) as well.
 
