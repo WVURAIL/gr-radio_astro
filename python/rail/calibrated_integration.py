@@ -19,6 +19,9 @@
 # Boston, MA 02110-1301, USA.
 #
 # HISTORY
+# 26Dec22 DJG go on if a calibration file can not be written, make no data folder
+# 26Dec22 DJG say when the hot and cold spectra do not fit the frequency, bandwidth or vector length
+# 26Dec22 DJG a new start begins a new average, with the data of its first spectrum
 # 26Dec22 DJG remove forecast().  With it GNU Radio also averaged old contents of its buffers
 # 26Dec22 DJG start a new average after a change of frequency, bandwidth, azimuth or elevation
 # 26Dec22 DJG the elevation decides between hot and cold, also when it changes later
@@ -117,24 +120,8 @@ class calibrated_integration(gr.sync_block):
         self.lock = threading.RLock()    # for one_at_a_time
         self.nintegrate = 0
         self.nskip = 0                   # spectra to leave out after a change
-        self.noteName = str(noteName)
+        self.noteName = radioastronomy.find_notes(noteName)
         self.lastfile = ""
-        noteParts = self.noteName.split('.')
-        #always use .not extension for notes files
-        self.noteName = noteParts[0]+'.not'
-        if len(noteParts) > 2:
-            print("!!! Warning, unexpected Notes File name! ")
-            print("!!! Using file: %s " % (self.noteName))
-        if os.path.isfile( self.noteName):
-            print("Setup File       : %s " % ( self.noteName))
-        else:
-            if os.path.isfile( "Watch.not"):
-                try:
-                    import shutil
-                    shutil.copyfile( "Watch.not", self.noteName)
-                    print("Created %s from file: Watch.not" % (self.noteName))
-                except:
-                    print("! Create the Note file %s, and try again !" % (self.noteName))
         self.obstype = obstype
         self.inttype = inttype
         self.obs = radioastronomy.Spectrum()
@@ -156,14 +143,18 @@ class calibrated_integration(gr.sync_block):
         self.hot = radioastronomy.Spectrum()
         self.cold = radioastronomy.Spectrum()
         self.ref = radioastronomy.Spectrum()
+        # frequency, bandwidth and length of the hot and cold spectra, for check_loads()
+        self.hotset = self.coldset = self.checkset = None
         if os.path.isfile(HOTFILE):
             self.hot.read_spec_ast(HOTFILE)
+            self.hotset = (self.hot.centerFreqHz, self.hot.bandwidthHz, self.hot.nChan)
             self.hot.ydataA = self.hot.ydataA/self.hot.nave
         else:
             self.hot.read_spec_ast(self.noteName)    # read the parameters
             self.hot.ydataA = self.hot.ydataA/self.hot.nave
         if os.path.isfile(COLDFILE):
             self.cold.read_spec_ast(COLDFILE)
+            self.coldset = (self.cold.centerFreqHz, self.cold.bandwidthHz, self.cold.nChan)
             self.cold.ydataA = self.cold.ydataA/self.cold.nave
         else:
             self.cold.read_spec_ast(self.noteName)    # read the parameters
@@ -204,13 +195,6 @@ class calibrated_integration(gr.sync_block):
         self.read_notes(self.obs)                # read the parameters
         self.obs.observer = observers
         self.read_notes(self.ave)                # read the parameters
-        # prepare to start writing observations
-        if not os.path.exists(self.obs.datadir):
-            os.makedirs(self.obs.datadir)
-        nd = len(self.obs.datadir)
-        if self.obs.datadir[nd-1] != '/':
-            self.obs.datadir = self.obs.datadir + "/"
-            print("DataDir          : %s " % (self.obs.datadir))
         print("Observer Names   : %s " % (self.obs.observer))
         self.obstypes = list(range(radioastronomy.NOBSTYPES))
         self.intstatus = list(range(radioastronomy.NINTTYPES))
@@ -380,7 +364,7 @@ class calibrated_integration(gr.sync_block):
         """
         Record the name of the spectrum file used for setup, then read values
         """
-        self.noteName = str(noteName).split('.')[0]+'.not'
+        self.noteName = radioastronomy.find_notes(noteName)
         self.read_notes(self.obs)                # read the parameters
 
     @one_at_a_time
@@ -499,7 +483,17 @@ class calibrated_integration(gr.sync_block):
         outname = outname.replace(":", "")
                 
         self.obs.writecount = self.obs.writecount + 1
-        self.obs.write_ascii_file(self.obs.datadir, outname)
+        self.obs.save_file(radioastronomy.make_folder(self.obs.datadir), outname, replace=False)
+
+    def check_loads(self):
+        """
+        Kelvins need a hot and a cold spectrum taken with the settings of now.  If not, say so once
+        """
+        now = (self.obs.centerFreqHz, self.obs.bandwidthHz, self.vlen)
+        if self.checkset != now and (self.hotset != now or self.coldset != now):
+            print("! Take a hot load and a cold sky spectrum with this frequency and bandwidth.")
+            print("! Until then the Kelvins are wrong.")
+        self.checkset = now
 
     def compute_thotcold(self, yv, hv, cv, thot, tcold):
         """ 
@@ -539,6 +533,16 @@ class calibrated_integration(gr.sync_block):
         tsky = Sgain * yv
 
         return tsky, tsysmedian
+
+    @one_at_a_time
+    def start(self):
+        """
+        GNU Radio calls this when the flowgraph starts, also after a pause.  Start a new average
+        """
+        self.nintegrate = 0
+        self.ave.ydataB = np.zeros(self.vlen)
+        self.startutc = None                 # known when the first spectrum arrives
+        return True
 
     @one_at_a_time
     def work(self, input_items, output_items):
@@ -589,6 +593,9 @@ class calibrated_integration(gr.sync_block):
                     self.nintegrate = 0
                     self.ave.ydataB = np.zeros(self.vlen)
             else: # else averaging and maybe writing
+                if self.startutc is None:          # the data of this spectrum came in just before
+                    dt = self.obs.nmedian * self.vlen / self.obs.bandwidthHz
+                    self.startutc = now - datetime.timedelta(seconds=(nv - i)*dt)
                 self.ave.ydataB = self.ave.ydataB + spec
                 self.nintegrate = self.nintegrate + 1
                 oneovern = 1./float(self.nintegrate)
@@ -617,6 +624,7 @@ class calibrated_integration(gr.sync_block):
                     self.hot.utc = self.ave.utc
                     self.hot.durationSec = self.ave.durationSec
                     self.hot.ydataA[0:1] = self.hot.ydataA[2]
+                    self.hotset = (self.obs.centerFreqHz, self.obs.bandwidthHz, self.vlen)
                 elif self.obstype == radioastronomy.OBSCOLD:
                     self.cold.ydataA = np.maximum(self.ave.ydataA[0:self.vlen], self.epsilons[0:self.vlen])
                     self.cold.nave = self.nintegrate
@@ -624,6 +632,7 @@ class calibrated_integration(gr.sync_block):
                     self.cold.utc = self.ave.utc
                     self.cold.durationSec = self.ave.durationSec
                     self.cold.ydataA[0:1] = self.cold.ydataA[2]
+                    self.coldset = (self.obs.centerFreqHz, self.obs.bandwidthHz, self.vlen)
                 elif self.obstype == radioastronomy.OBSREF:
                     self.ref.ydataA = np.maximum(self.ave.ydataA[0:self.vlen], self.epsilons[0:self.vlen])
                     self.ref.nave = self.nintegrate
@@ -639,24 +648,24 @@ class calibrated_integration(gr.sync_block):
                         self.hot.ydataA = np.maximum(self.ave.ydataB[0:self.vlen], self.epsilons[0:self.vlen])
                         self.hot.ydataA[0:1] = self.hot.ydataA[2]
                         self.hot.azel2radec()
-                        self.hot.write_ascii_file("./", HOTFILE)
+                        if self.hot.save_file("./", HOTFILE):
+                            lastfile = HOTFILE
                         self.hot.ydataA = self.hot.ydataA/self.hot.nave      # the plots show averages
-                        lastfile = HOTFILE
                     elif self.obstype == radioastronomy.OBSCOLD:
                         self.cold.ydataA = np.maximum(self.ave.ydataB[0:self.vlen], self.epsilons[0:self.vlen])
                         self.cold.ydataA[0:1] = self.cold.ydataA[2]
                         self.cold.azel2radec()
-                        self.cold.write_ascii_file("./", COLDFILE)
+                        if self.cold.save_file("./", COLDFILE):
+                            lastfile = COLDFILE
                         self.cold.ydataA = self.cold.ydataA/self.cold.nave
-                        lastfile = COLDFILE
                     elif self.obstype == radioastronomy.OBSREF:
                         self.ref.ydataA = np.maximum(self.ave.ydataB[0:self.vlen], self.epsilons[0:self.vlen])
                         self.ref.ydataA[0:1] = self.ref.ydataA[2]
                         self.ref.azel2radec()
-                        self.ref.write_ascii_file("./", REFFILE)
+                        if self.ref.save_file("./", REFFILE):
+                            lastfile = REFFILE
                         self.ref.ydataA = self.ref.ydataA/self.ref.nave
-                        lastfile = REFFILE
-                    if self.lastfile != lastfile:
+                    if lastfile != "" and self.lastfile != lastfile:
                         print("Wrote %s " % ( lastfile))
                         self.lastfile = lastfile
                 if self.inttype != radioastronomy.INTSAVE:
@@ -683,6 +692,7 @@ class calibrated_integration(gr.sync_block):
                 cold[nout] = 10. * np.log10(np.maximum(self.cold.ydataA, self.epsilons))
                 ref[nout] = 10. * np.log10(np.maximum(self.ref.ydataA, self.epsilons))
             else:           # else need Kelvins
+                self.check_loads()
                 hv = self.hot.ydataA[0:self.vlen] 
                 hv = np.maximum(hv, self.epsilons[0:self.vlen])
                 cv = self.cold.ydataA[0:self.vlen]

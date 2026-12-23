@@ -76,6 +76,12 @@ class TimedSource(gr.sync_block):
         return 1
 
 
+def block_folder(name):
+    """Put a file where a folder should go. This stops the folder for every user, also for root."""
+    with open(name, "w") as stream:
+        stream.write("not a folder")
+
+
 def pulses_in_noise(length, pulses=(), vectors=80):
     """Vectors of noise with short pulses, given as (sample number, value)."""
     # The detector finds a pulse about two vectors, or 4000 samples, after it arrives.
