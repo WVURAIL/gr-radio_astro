@@ -15,6 +15,7 @@ jobs:
       - uses: actions/checkout@v7
       - shell: bash
         run: |
+          git config --global --add safe.directory '*'
           apt-get install -q $(sed -n 's/^sudo apt-get install //p' docs/installation.md) >/dev/null
           cmake -S . -B build -DPYTHON_EXECUTABLE=/usr/bin/python3 >/dev/null 2>&1 && cmake --build build >/dev/null 2>&1 && cmake --install build >/dev/null; echo "RUN install rc=$?"
           set +e; export CHK=$PWD/.check
