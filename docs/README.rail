@@ -3,8 +3,7 @@ Instrumentation Laboratory. To use the blocks in Python:
 
     from gnuradio import rail
 
-For a list of the blocks and their documentation:
+docs/blocks.md lists the blocks. GNU Radio Companion shows their documentation,
+under RAIL. For a block written in Python, you can also use help, for example:
 
-    help(rail)
-
-The same text appears in GNU Radio Companion, under RAIL.
+    help(rail.integration)
