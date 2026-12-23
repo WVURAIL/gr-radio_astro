@@ -30,4 +30,7 @@ inputs:
   dtype: complex
   vlen: ${vec_length}
 
+asserts:
+- ${ save_length >= 1 }
+
 file_format: 1

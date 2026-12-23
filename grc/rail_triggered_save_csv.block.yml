@@ -29,6 +29,9 @@ inputs:
   dtype: complex
   vlen: ${vec_length}
 
+asserts:
+- ${ save_length >= 1 }
+
 documentation: |-
   Saves a stretch of samples as a CSV file when a trigger arrives.
 

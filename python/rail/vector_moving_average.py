@@ -45,6 +45,8 @@ class vector_moving_average(gr.sync_block):
             datatype = np.int32
         else:
             raise ValueError("intype must be complex, float or int")
+        if averaging_length < 1:
+            raise ValueError("averaging_length must be 1 or more")
         gr.sync_block.__init__(self,
             name="vector moving average",
             in_sig=[(datatype, int(vec_length))],

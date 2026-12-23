@@ -4,7 +4,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 
+import contextlib
 import copy
+import io
 import os
 import threading
 import time
@@ -101,11 +103,11 @@ class qa_calibrated_integration(RunInScratchFolder):
         block = self.make_block(INTSAVE, OBSHOT, -90.)
         write, window = radioastronomy.Spectrum.write_ascii_file, []
 
-        def write_slowly(*arguments):
+        def write_slowly(*arguments, **options):
             window.append(threading.Thread(target=block.set_frequency, args=(1421.e6,)))
             window[0].start()
             window[0].join(.2)
-            write(*arguments)
+            write(*arguments, **options)
 
         with unittest.mock.patch.object(radioastronomy.Spectrum, "write_ascii_file", write_slowly):
             self.feed(block, 3., 21)
@@ -204,6 +206,62 @@ class qa_calibrated_integration(RunInScratchFolder):
         self.assertEqual(block.get_setup(), "Other.not")
         self.assertEqual((block.obs.nChan, block.obs.centerFreqHz, block.obs.bandwidthHz), (VLEN, FREQUENCY, BANDWIDTH))
         self.assertEqual((block.obs.telel, block.obs.nmedian, block.obs.observer), (30., 4, "observer"))
+
+
+    def test_no_data_folder_is_made(self):
+        self.make_block()
+        self.assertEqual(os.listdir(".."), ["run"])
+
+    def test_calibration_goes_on_if_a_file_cannot_be_written(self):
+        block = self.make_block(INTSAVE, OBSHOT, -90.)
+        os.mkdir("Hot.hot")
+        np.testing.assert_allclose(self.feed(block, 3., 21)[2], 3.)
+        os.rmdir("Hot.hot")
+        self.feed(block, 3., 20)
+        self.assertEqual(read_file("Hot.hot").nave, 41)
+
+    def messages(self, block):
+        """Send a spectrum and return what the block prints about the hot and cold spectra."""
+        printed = io.StringIO()
+        with contextlib.redirect_stdout(printed):
+            self.feed(block, 2., 3)
+        return printed.getvalue().count("hot load")
+
+    def test_kelvins_need_hot_and_cold_spectra_with_the_same_settings(self):
+        block = self.make_block(INTSAVE, OBSHOT, -90.)
+        block.set_units(UNITKELVIN)
+        self.assertEqual(self.messages(block), 1)     # there is no cold spectrum yet
+        self.feed(block, 4., 30)
+        block.set_elevation(90.)
+        self.feed(block, 1., 30)
+        block.set_obstype(OBSSURVEY)
+        self.assertEqual(self.messages(block), 0)
+        block.set_bandwidth(5.e6)
+        self.assertEqual(self.messages(block), 1)
+        self.assertEqual(self.messages(block), 0)     # once is enough
+        block.set_bandwidth(BANDWIDTH)
+        self.assertEqual(self.messages(block), 0)     # they fit again
+        # a new program reads the files
+        for bandwidth, count in ((BANDWIDTH, 0), (5.e6, 1)):
+            new = calibrated_integration("Test.not", "observer", VLEN, FREQUENCY, bandwidth, 180., 90.,
+                                         INTWAIT, OBSSURVEY, 4, UNITKELVIN, 300., 10.)
+            self.assertEqual(self.messages(new), count)
+
+    def test_times_begin_with_the_data(self):
+        period, count = .1, 5
+        block = self.make_block(INTRECORD)
+        block.set_nmedian(int(period * BANDWIDTH / VLEN))
+        for _ in range(2):          # the program starts, and goes on after a pause
+            time.sleep(1.)
+            source = TimedSource(np.ones((count, VLEN), np.float32), period)
+            sinks = [blocks.null_sink(gr.sizeof_float * VLEN) for _ in range(5)]
+            flowgraph = gr.top_block()
+            flowgraph.connect(source, block)
+            for port, sink in enumerate(sinks):
+                flowgraph.connect((block, port), sink)
+            flowgraph.run()
+            self.assertEqual(block.nintegrate, count)
+            self.assertAlmostEqual(block.ave.durationSec, count * period, delta=.3)
 
 
 if __name__ == '__main__':

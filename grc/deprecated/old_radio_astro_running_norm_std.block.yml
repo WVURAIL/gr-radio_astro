@@ -37,4 +37,7 @@ outputs:
   dtype: ${intype}
   vlen: ${vec_length}
 
+asserts:
+- ${ running_length >= 1 }
+
 file_format: 1

@@ -57,12 +57,12 @@ documentation: |-
   Finds samples that stand out from the noise and sends on the samples around each one.
 
   Input: vectors of complex samples from the receiver.
-  Output: one vector for each event, with the event in the middle. Its tags have the time (MJD, UTC), PEAK and RMS for Event Sink and Event Log.
+  Output: one vector for each event, with the event in the middle. Its tags have the time (MJD, UTC), PEAK and RMS for Event Sink and Event Log. The first vector is the start of the data, without these tags.
 
   Vector Length: 32 to 16384 samples.
   N Sigma: how many times the noise level (RMS) the real or imaginary part of a sample must exceed.
-  Bandwidth: sample rate of the receiver. The event times depend on it.
-  Mode: 0 = monitor, which passes on the input. 2, or any other number, = detect.
+  Bandwidth: sample rate of the receiver, 1000 Hz or more. The event times depend on it.
+  Mode: 0 = monitor, which passes on the input from the first vector that is not all zeros. 2, or any other number, = detect.
   Center Frequency and Sample Delay are only printed.
 
 file_format: 1

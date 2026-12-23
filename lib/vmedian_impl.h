@@ -38,7 +38,8 @@ namespace gr {
       int d_n2 = d_n-2;
       int count = 0;          // count of vectors so far processed
       int vlen = d_vec_length;
-      float vsum[MAX_VLEN];   // vector sum of samples in channel
+      double vsum[MAX_VLEN];  // vector sum of samples in channel. A float loses the
+                              // small values when a strong spike is added
       float vmin[MAX_VLEN];   // vector of minimum values in channel
       float vmax[MAX_VLEN];   // vector of maximum values in channel
       float oneovern2 = 1./float(d_n2);  // Normally median 4 values, so exclude min,max (2)

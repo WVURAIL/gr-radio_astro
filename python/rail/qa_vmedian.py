@@ -59,6 +59,13 @@ class qa_vmedian(gr_unittest.TestCase):
         output, _ = run_vectors(vmedian(VLEN, 4), self.data)
         self.assertLess(output[0, 5], 20.)
 
+    def test_a_strong_spike_does_not_change_the_median(self):
+        for position in range(4):
+            data = np.repeat(np.float32([1., 2., 3., 4.]), VLEN).reshape(4, VLEN)
+            data[position] = 1.e8
+            output, _ = run_vectors(vmedian(VLEN, 4), data)
+            np.testing.assert_allclose(output[0], np.median(data[:, 0]), rtol=1e-6)
+
 
 if __name__ == '__main__':
     gr_unittest.run(qa_vmedian)

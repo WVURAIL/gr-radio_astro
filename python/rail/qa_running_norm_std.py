@@ -27,6 +27,10 @@ class qa_running_norm_std(gr_unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "complex, float or int"):
             running_norm_std(str, 1024, 8)
 
+    def test_a_standard_deviation_needs_a_vector(self):
+        with self.assertRaisesRegex(ValueError, "running_length"):
+            running_norm_std(float, 1024, 0)
+
     def test_latest_vectors_in_any_division(self):
         data = np.random.RandomState(1).normal(100, 5, (12, 3)).astype(np.float32)
         expected = [data[max(0, i - 3):i + 1].std(axis=0) for i in range(12)]

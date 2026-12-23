@@ -95,9 +95,10 @@ documentation: |-
   Input: vectors of samples from Event Detect. Vectors without the tags of an event are not saved.
 
   Files go to ../events. Their names are the UTC date and time of the event, and end in .eve.
+  Keep the flowgraph in a folder of its own, because ../events is next to that folder. If it cannot be made, as for a flowgraph in the home folder, the files go to ./events.
 
   Notes File: text file with the location of the telescope. The block keeps the other settings in it up to date. A new one starts as a copy of Watch.not.
   Record: 0 = wait, 1 = write files.
-  Bandwidth: sample rate of the receiver.
+  Bandwidth: sample rate of the receiver, 1000 Hz or more.
 
 file_format: 1

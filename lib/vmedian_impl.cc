@@ -19,6 +19,7 @@
  */
 
 /* HISTORY
+** 26Dec22 DJG Sum in double precision. A spike 50 dB above the others changed the median
 ** 26Dec22 DJG Take the vectors as they arrive; n long ones do not fit in a buffer
 ** 26Dec22 DJG No upper limit for n, because of that. Use 3 for smaller numbers
 ** 26Dec22 DJG Do not change n while vectors are added up
@@ -136,14 +137,14 @@ namespace gr {
       int nout = 0;
 
       if ( count == 0) 
-	{ for(unsigned int j=0; j < vlen; j++)
+	{ for(int j=0; j < vlen; j++)
 	    { vsum[j] = vmin[j] = vmax[j] = input[j];
 	    }	  
 	  count = 1;
 	}
       else if (count < d_n1) 
 	{ 
-	  for(unsigned int j=0; j < vlen; j++)
+	  for(int j=0; j < vlen; j++)
 	    { vsum[j] += input[j];
 	      if (input[j] > vmax[j])
 		vmax[j] = input[j];
@@ -153,18 +154,18 @@ namespace gr {
 	  count += 1;
 	}
       else {  /* if here, count is full, time to complete the median */
-	  for(unsigned int j=0; j < vlen; j++)
+	  for(int j=0; j < vlen; j++)
 	    { if (input[j] > vmax[j])
 		output[j] = vsum[j] - vmin[j];
 	      else if (input[j] < vmin[j])
 		output[j] = vsum[j] - vmax[j];
 	      else { /* else neither min nor max, must add to sum */
 		vsum[j] += input[j];
-		output[j] = vsum[j] - (vmax[j] + vmin[j]);
+		output[j] = vsum[j] - vmax[j] - vmin[j];
 	      } /* end else neither min nor max */
 	    } /* end for all channels */
 	  // finally scale by number of vectors averaged
-	  for(unsigned int j=0; j < vlen; j++)
+	  for(int j=0; j < vlen; j++)
 	     output[j] *= oneovern2;
 	  nout = 1;
 	  count = 0;

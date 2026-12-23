@@ -10,7 +10,7 @@ import os
 
 import numpy as np
 from gnuradio import gr
-from ._spectrum_file import create_file
+from ._spectrum_file import channel_frequencies, create_file
 
 class png_print_spectrum(gr.sync_block):
     """
@@ -41,7 +41,7 @@ class png_print_spectrum(gr.sync_block):
         self.prefix = prefix
         self.graphprint_toggle = graphprint_toggle
         self.graphinfo = graphinfo
-        self.frequencies = freq - samp_rate/2 + np.arange(self.vec_length)*samp_rate/self.vec_length
+        self.frequencies = channel_frequencies(freq, samp_rate, self.vec_length)
 
         # Not pyplot, which chooses the display for every plot of the program.
         try:
@@ -84,9 +84,20 @@ class png_print_spectrum(gr.sync_block):
         ax.grid(True, which='major', color='#666666', linestyle='-', linewidth=1)
         ax.grid(True, which='minor', color='#999999', linestyle='-', alpha=0.2)
 
-        with create_file(self.prefix + "spectrum", self.graphinfo + ".png", "xb") as stream:
-            fig.suptitle(os.path.basename(stream.name), **font1)
-            fig.savefig(stream, format="png")
+        try:
+            with create_file(self.prefix + "spectrum", self.graphinfo + ".png", "xb") as stream:
+                fig.suptitle(os.path.basename(stream.name), **font1)
+                fig.savefig(stream, format="png")
+        except OSError as problem:      # such as a full disk; the flowgraph goes on
+            print("Plot not saved:", problem)
+
+    def set_freq(self, freq):
+        self.freq = freq
+        self.frequencies = channel_frequencies(self.freq, self.samp_rate, self.vec_length)
+
+    def set_samp_rate(self, samp_rate):
+        self.samp_rate = samp_rate
+        self.frequencies = channel_frequencies(self.freq, self.samp_rate, self.vec_length)
 
     #Check if graphprint_toggle is changed:
 

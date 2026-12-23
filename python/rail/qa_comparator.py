@@ -28,5 +28,12 @@ class qa_comparator(gr_unittest.TestCase):
         self.assertEqual(output.tolist(), [0, 1])
 
 
+    def test_new_level(self):
+        block, output = comparator(5), np.zeros(1, dtype=np.int32)
+        block.set_level(7)
+        block.work([np.array([6], dtype=np.float32)], [output])
+        self.assertEqual(output[0], 0)
+
+
 if __name__ == '__main__':
     gr_unittest.run(qa_comparator)

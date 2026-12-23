@@ -102,6 +102,20 @@ class qa_hdf5_sink(gr_unittest.TestCase):
             np.testing.assert_array_equal(self.read("input")[:, 0], [0, 1, 0, 1, 0, 1])
             block.h5.close()
 
+    def test_missing_folder(self):
+        self.filename = str(Path(self.filename).parent / "new folder" / "sky.h5")
+        self.sink().work([np.ones((1, 4), np.float32)], [])
+        self.assertEqual(self.read("spectrum").shape, (1, 4))
+
+    def test_recording_goes_on_after_a_failed_write(self):
+        block = self.sink()
+        for value, problem in ((1, None), (2, OSError("full")), (3, RuntimeError("full")), (4, None)):
+            with patch.object(h5py.File, "flush", side_effect=problem):
+                self.assertEqual(block.work([np.full((1, 4), value, np.float32)], []), 1)
+        block.h5.flush()
+        np.testing.assert_array_equal(self.read("spectrum")[:, 0], [1, 4])
+        self.assertEqual(self.read("timestamp").shape, (2, 1))
+
     def test_unknown_type(self):
         with self.assertRaisesRegex(ValueError, "complex, float or int"):
             self.sink(str)

@@ -5,6 +5,8 @@ category: '[RAIL]/Detection'
 templates:
   imports: from gnuradio import rail
   make: rail.comparator(${level})
+  callbacks:
+    - set_level(${level})
 
 parameters:
 - id: level

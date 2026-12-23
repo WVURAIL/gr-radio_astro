@@ -7,6 +7,8 @@ templates:
   imports: from gnuradio import rail
   make: rail.csv_filesink(${vec_length}, ${samp_rate}, ${freq}, ${prefix}, ${save_toggle}, ${integration_select}, ${short_long_time_scale}, ${az}, ${elev}, ${location})
   callbacks:
+    - set_freq(${freq})
+    - set_samp_rate(${samp_rate})
     - set_save_toggle(${save_toggle})
     - set_integration_select(${integration_select})
     - set_az(${az})

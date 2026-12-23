@@ -179,6 +179,22 @@ class qa_companion(gr_unittest.TestCase):
                 for callback in callbacks:
                     eval("block." + callback, {"block": block})
 
+    def test_settings_of_zero_are_shown_as_errors(self):
+        for name, setting in (("vector_moving_average", "averaging_length"), ("running_norm_std", "running_length"),
+                              ("triggered_save_csv", "save_length"), ("dedispersion", "t_int")):
+            for block_name in ("rail_" + name, "radio_astro_" + name):
+                with self.subTest(block_name):
+                    graph = self.flow_graph(GRC, GRC / "deprecated")
+                    self.add(graph, block_name)
+                    block = graph.get_block(block_name)
+                    errors = {}
+                    for value in ("1", "0"):
+                        block.params[setting].set_value(value)
+                        graph.rewrite()
+                        graph.validate()
+                        errors[value] = [message for message in block.get_error_messages() if setting in message]
+                    self.assertEqual((len(errors["1"]), len(errors["0"])), (0, 1), errors)
+
     def test_blocks_of_gr_radio_astro_are_used_if_it_is_installed(self):
         installed = self.folder / "blocks"
         installed.mkdir()

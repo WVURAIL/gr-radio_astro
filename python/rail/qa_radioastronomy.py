@@ -5,13 +5,14 @@
 #
 
 import datetime
+import os
 from pathlib import Path
 
 import numpy as np
 from gnuradio import gr_unittest
-from gnuradio.rail import angles, radioastronomy
+from gnuradio.rail import angles, ascii_sink, calibrated_integration, event_sink, radioastronomy
 
-from qa_helpers import RunInScratchFolder, read_file
+from qa_helpers import BANDWIDTH, FREQUENCY, VLEN, RunInScratchFolder, read_file
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "examples" / "nsf" / "example-spectra"
 
@@ -78,6 +79,34 @@ class qa_files(RunInScratchFolder):
         read = read_file("Values.not")
         for value, name in enumerate(names, 11):
             self.assertAlmostEqual(getattr(read, name), value, msg=name)
+
+    def test_weak_and_strong_spectra_keep_their_digits(self):
+        spectrum = radioastronomy.Spectrum(nChan=4)
+        spectrum.ydataA = np.array([2.e-5, 1.234567e-7, 1234.567, 9.876543e9])
+        for spectrum.nSpec in (1, 2):
+            spectrum.write_ascii_file("./", "Weak.ast")
+            np.testing.assert_allclose(read_file("Weak.ast").ydataA[:4], spectrum.ydataA, rtol=1e-6)
+
+    def test_names_of_notes_files(self):
+        os.mkdir("../notes")
+        watch = radioastronomy.Spectrum(nChan=VLEN)
+        watch.tellat = 38.43
+        watch.write_ascii_file("./", "Watch.not")
+        makers = {
+            "ascii": lambda name: ascii_sink(name, "observer", VLEN, FREQUENCY, BANDWIDTH, 180., 45., 0, 0, 4, 2,
+                                             "telescope", "device", 1., 2., 3.),
+            "event": lambda name: event_sink(name, VLEN, FREQUENCY, BANDWIDTH, 0, "note", "observer", "telescope",
+                                             "device", 1., 180., 45.),
+            "calibrated": lambda name: calibrated_integration(name, "observer", VLEN, FREQUENCY, BANDWIDTH, 180., 45.,
+                                                              0, 0, 4, 0, 300., 10.)}
+        for start in ("./", "../notes/", os.path.abspath("../notes") + "/full-", "horn1.5-"):
+            for kind, make in makers.items():
+                with self.subTest(start=start, block=kind):
+                    block = make(start + kind + ".not")
+                    self.assertAlmostEqual(read_file(start + kind + ".not").tellat, 38.43, places=5)
+                    block.set_setup(start + kind + "-new.not")
+                    self.assertEqual(block.noteName, start + kind + "-new.not")
+                    self.assertAlmostEqual(read_file(start + kind + "-new.not").tellat, 38.43, places=5)
 
     def test_sidereal_time_is_read_in_degrees(self):
         spectrum = radioastronomy.Spectrum(nChan=4)
