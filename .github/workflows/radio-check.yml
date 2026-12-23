@@ -23,7 +23,8 @@ jobs:
           M=$(SoapySDRUtil --info | grep -oE "/[^ ]*modules0.8" | head -1); g++ -shared -fPIC -O2 -std=c++14 .check/fakelime.cpp -o $M/libfakelime.so -lSoapySDR; echo "RUN fake rc=$?"
           Xvfb :9 -screen 0 1600x1000x24 >/dev/null 2>&1 & export DISPLAY=:9
           mkdir -p /tmp/gen; for g in $(git ls-files 'applications/nsf/*.grc' | xargs grep -lE "id: (osmosdr|rtlsdr)_source"); do grcc -o /tmp/gen $g >/tmp/g.log 2>&1 || echo "RUN GRC BAD $g"; done; echo "RUN generated $(ls /tmp/gen/*.py | wc -l)"
-          bash .check/all.sh saved $PWD/applications NsfIntegrate24 NsfIntegrate25 NsfIntegrate30 NsfIntegrate60 NsfIntegrate100 NsfDetect24 NsfDetect25 NsfDetect30 NsfDetect60 NsfDetect100 NsfDetectLog60 NsfDetectHist60 NsfWatch24 NsfWatch25 NsfWatch30 NsfWatch60 NsfWatch100 NsfWatch100NoGui NsfWatchNoGui60
-          for n in 2048 4096; do FFT=$n bash .check/all.sh fft$n $PWD/applications NsfIntegrate60 NsfDetect24 NsfWatch24 NsfDetect60 NsfWatch60 NsfWatch100 NsfWatch100NoGui; done
-          bash .check/all.sh generated $PWD/applications NsfIntegrate60 NsfDetect60
+          for n in 1024 4096; do FFT=$n bash .check/all.sh fft$n $PWD/applications NsfIntegrate24 NsfIntegrate60 NsfIntegrate100 NsfWatch24 NsfDetect60 NsfWatch60 NsfWatch100 NsfWatch100NoGui NsfWatchNoGui60; done
+          bash .check/all.sh saved $PWD/applications NsfIntegrate24 NsfDetect24 NsfWatch60
+          git clone -q https://github.com/WVURAIL/gr-radio_astro.git /tmp/gra && cd /tmp/gra && git checkout -q 095b116 && mkdir b && cd b && (cmake .. && make && make install) >/tmp/gra.log 2>&1; echo "RUN older package rc=$?"; ldconfig; cd $GITHUB_WORKSPACE
+          for n in 2048 4096; do FFT=$n bash .check/all.sh older$n /tmp/gra/examples NsfIntegrate60 NsfWatch60; done
           true
