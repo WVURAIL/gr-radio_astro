@@ -1,7 +1,7 @@
 # Lightning detectors
 
 Kevin Bandura made these flowgraphs in 2025 and 2026. They are experimental.
-Each one saves the samples around a trigger as CSV files, in the folder where you start it.
+Each one saves the samples around a trigger as CSV files, in the folder where you start it. A recording takes about 220 MB for each antenna.
 
 | Flowgraph | Radio | Trigger |
 | --- | --- | --- |

@@ -327,19 +327,6 @@ blocks:
     coordinate: [360, 372]
     rotation: 0
     state: enabled
-- name: import_0
-  id: import
-  parameters:
-    alias: ''
-    comment: ''
-    imports: from scipy import signal
-  states:
-    bus_sink: false
-    bus_source: false
-    bus_structure: null
-    coordinate: [104, 84]
-    rotation: 0
-    state: enabled
 - name: low_pass_filter_0
   id: low_pass_filter
   parameters:
@@ -677,7 +664,7 @@ blocks:
     style9: '1'
     tr_chan: '1'
     tr_delay: '0'
-    tr_level: '1'
+    tr_level: '0.5'
     tr_mode: qtgui.TRIG_MODE_AUTO
     tr_slope: qtgui.TRIG_SLOPE_POS
     tr_tag: '""'
@@ -774,7 +761,7 @@ blocks:
     style9: '1'
     tr_chan: '1'
     tr_delay: '0'
-    tr_level: '1'
+    tr_level: '0.5'
     tr_mode: qtgui.TRIG_MODE_AUTO
     tr_slope: qtgui.TRIG_SLOPE_POS
     tr_tag: '""'
@@ -871,7 +858,7 @@ blocks:
     style9: '1'
     tr_chan: '1'
     tr_delay: '0'
-    tr_level: '1'
+    tr_level: '0.5'
     tr_mode: qtgui.TRIG_MODE_AUTO
     tr_slope: qtgui.TRIG_SLOPE_POS
     tr_tag: '""'

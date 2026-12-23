@@ -86,6 +86,11 @@ class NsfWatch60(gr.top_block, Qt.QWidget):
         ##################################################
         self.ObsName = ObsName = "Integrate60"
         self.ConfigFile = ConfigFile = ObsName+".conf"
+        self._nAves_config = configparser.ConfigParser()
+        self._nAves_config.read(ConfigFile)
+        try: nAves = self._nAves_config.getint('main', 'nave')
+        except: nAves = 20
+        self.nAves = nAves
         self._fftsize_save_config = configparser.ConfigParser()
         self._fftsize_save_config.read(ConfigFile)
         try: fftsize_save = self._fftsize_save_config.getint('main', 'fftsize')
@@ -96,19 +101,12 @@ class NsfWatch60(gr.top_block, Qt.QWidget):
         try: Bandwidths = self._Bandwidths_config.getfloat('main', 'Bandwidth')
         except: Bandwidths = 6.e6
         self.Bandwidths = Bandwidths
-        self._nAves_config = configparser.ConfigParser()
-        self._nAves_config.read(ConfigFile)
-        try: nAves = self._nAves_config.getint('main', 'nave')
-        except: nAves = 20
-        self.nAves = nAves
-        self.fftsize = fftsize = fftsize_save
-        self.Bandwidth = Bandwidth = Bandwidths
         self._telescope_save_config = configparser.ConfigParser()
         self._telescope_save_config.read(ConfigFile)
         try: telescope_save = self._telescope_save_config.get('main', 'telescope')
         except: telescope_save = 'Bubble Wrap Horn'
         self.telescope_save = telescope_save
-        self.tAve = tAve = int( nAves * fftsize * 256 / Bandwidth)
+        self.tAve = tAve = int( nAves * fftsize_save * 256 / Bandwidths)
         self._observers_save_config = configparser.ConfigParser()
         self._observers_save_config.read(ConfigFile)
         try: observers_save = self._observers_save_config.get('main', 'observers')
@@ -119,6 +117,7 @@ class NsfWatch60(gr.top_block, Qt.QWidget):
         try: nsigmas = self._nsigmas_config.getfloat('main', 'nsigma')
         except: nsigmas = 5.5
         self.nsigmas = nsigmas
+        self.fftsize = fftsize = fftsize_save
         self._device_save_config = configparser.ConfigParser()
         self._device_save_config.read(ConfigFile)
         try: device_save = self._device_save_config.get('main', 'device')
@@ -149,6 +148,7 @@ class NsfWatch60(gr.top_block, Qt.QWidget):
         try: Elevation_save = self._Elevation_save_config.getfloat('main', 'elevation')
         except: Elevation_save = 90.
         self.Elevation_save = Elevation_save
+        self.Bandwidth = Bandwidth = Bandwidths
         self._Azimuth_save_config = configparser.ConfigParser()
         self._Azimuth_save_config.read(ConfigFile)
         try: Azimuth_save = self._Azimuth_save_config.getfloat('main', 'azimuth')
@@ -647,12 +647,20 @@ class NsfWatch60(gr.top_block, Qt.QWidget):
         self._telescope_save_config.set('main', 'telescope', str((self.Telescope).replace("%", "%%")))
         self._telescope_save_config.write(open(self.ConfigFile, 'w'))
 
+    def get_nAves(self):
+        return self.nAves
+
+    def set_nAves(self, nAves):
+        self.nAves = nAves
+        self.set_tAve(int( self.nAves * self.fftsize_save * 256 / self.Bandwidths))
+
     def get_fftsize_save(self):
         return self.fftsize_save
 
     def set_fftsize_save(self, fftsize_save):
         self.fftsize_save = fftsize_save
         self.set_fftsize(self.fftsize_save)
+        self.set_tAve(int( self.nAves * self.fftsize_save * 256 / self.Bandwidths))
 
     def get_Bandwidths(self):
         return self.Bandwidths
@@ -660,56 +668,7 @@ class NsfWatch60(gr.top_block, Qt.QWidget):
     def set_Bandwidths(self, Bandwidths):
         self.Bandwidths = Bandwidths
         self.set_Bandwidth(self.Bandwidths)
-
-    def get_nAves(self):
-        return self.nAves
-
-    def set_nAves(self, nAves):
-        self.nAves = nAves
-        self.set_tAve(int( self.nAves * self.fftsize * 256 / self.Bandwidth))
-
-    def get_fftsize(self):
-        return self.fftsize
-
-    def set_fftsize(self, fftsize):
-        self.fftsize = fftsize
-        self._fftsize_callback(self.fftsize)
-        self._fftsize_save_config = configparser.ConfigParser()
-        self._fftsize_save_config.read(self.ConfigFile)
-        if not self._fftsize_save_config.has_section('main'):
-        	self._fftsize_save_config.add_section('main')
-        self._fftsize_save_config.set('main', 'fftsize', str(self.fftsize))
-        self._fftsize_save_config.write(open(self.ConfigFile, 'w'))
-        self.set_nAve(int( self.tAve*self.Bandwidth/(self.fftsize*(4**4))) + 1)
-        self.set_tAve(int( self.nAves * self.fftsize * 256 / self.Bandwidth))
-        self.rail_detect_0.set_vlen(self.fftsize)
-        self.rail_event_log_0.set_vlen(self.fftsize)
-        self.rail_event_sink_0.set_vlen(self.fftsize)
-        self.rail_vmedian_0.set_vlen(self.fftsize)
-        self.rail_vmedian_0_0_0.set_vlen(self.fftsize)
-        self.rail_vmedian_0_0_1.set_vlen(self.fftsize)
-        self.rail_vmedian_0_0_1_0.set_vlen(self.fftsize)
-
-    def get_Bandwidth(self):
-        return self.Bandwidth
-
-    def set_Bandwidth(self, Bandwidth):
-        self.Bandwidth = Bandwidth
-        Qt.QMetaObject.invokeMethod(self._Bandwidth_line_edit, "setText", Qt.Q_ARG("QString", eng_notation.num_to_str(self.Bandwidth)))
-        self._Bandwidths_config = configparser.ConfigParser()
-        self._Bandwidths_config.read(self.ConfigFile)
-        if not self._Bandwidths_config.has_section('main'):
-        	self._Bandwidths_config.add_section('main')
-        self._Bandwidths_config.set('main', 'Bandwidth', str(self.Bandwidth))
-        self._Bandwidths_config.write(open(self.ConfigFile, 'w'))
-        self.set_nAve(int( self.tAve*self.Bandwidth/(self.fftsize*(4**4))) + 1)
-        self.set_tAve(int( self.nAves * self.fftsize * 256 / self.Bandwidth))
-        self.osmosdr_source_0.set_sample_rate(self.Bandwidth)
-        self.osmosdr_source_0.set_bandwidth(self.Bandwidth, 0)
-        self.rail_detect_0.set_bw(self.Bandwidth)
-        self.rail_ascii_sink_0.set_bandwidth(self.Bandwidth)
-        self.rail_event_log_0.set_sample_rate(self.Bandwidth)
-        self.rail_event_sink_0.set_sample_rate(self.Bandwidth)
+        self.set_tAve(int( self.nAves * self.fftsize_save * 256 / self.Bandwidths))
 
     def get_telescope_save(self):
         return self.telescope_save
@@ -739,6 +698,27 @@ class NsfWatch60(gr.top_block, Qt.QWidget):
     def set_nsigmas(self, nsigmas):
         self.nsigmas = nsigmas
         self.set_nsigma(self.nsigmas)
+
+    def get_fftsize(self):
+        return self.fftsize
+
+    def set_fftsize(self, fftsize):
+        self.fftsize = fftsize
+        self._fftsize_callback(self.fftsize)
+        self._fftsize_save_config = configparser.ConfigParser()
+        self._fftsize_save_config.read(self.ConfigFile)
+        if not self._fftsize_save_config.has_section('main'):
+        	self._fftsize_save_config.add_section('main')
+        self._fftsize_save_config.set('main', 'fftsize', str(self.fftsize))
+        self._fftsize_save_config.write(open(self.ConfigFile, 'w'))
+        self.set_nAve(int( self.tAve*self.Bandwidth/(self.fftsize*(4**4))) + 1)
+        self.rail_detect_0.set_vlen(self.fftsize)
+        self.rail_event_log_0.set_vlen(self.fftsize)
+        self.rail_event_sink_0.set_vlen(self.fftsize)
+        self.rail_vmedian_0.set_vlen(self.fftsize)
+        self.rail_vmedian_0_0_0.set_vlen(self.fftsize)
+        self.rail_vmedian_0_0_1.set_vlen(self.fftsize)
+        self.rail_vmedian_0_0_1_0.set_vlen(self.fftsize)
 
     def get_device_save(self):
         return self.device_save
@@ -781,6 +761,26 @@ class NsfWatch60(gr.top_block, Qt.QWidget):
     def set_Elevation_save(self, Elevation_save):
         self.Elevation_save = Elevation_save
         self.set_Elevation(self.Elevation_save)
+
+    def get_Bandwidth(self):
+        return self.Bandwidth
+
+    def set_Bandwidth(self, Bandwidth):
+        self.Bandwidth = Bandwidth
+        Qt.QMetaObject.invokeMethod(self._Bandwidth_line_edit, "setText", Qt.Q_ARG("QString", eng_notation.num_to_str(self.Bandwidth)))
+        self._Bandwidths_config = configparser.ConfigParser()
+        self._Bandwidths_config.read(self.ConfigFile)
+        if not self._Bandwidths_config.has_section('main'):
+        	self._Bandwidths_config.add_section('main')
+        self._Bandwidths_config.set('main', 'Bandwidth', str(self.Bandwidth))
+        self._Bandwidths_config.write(open(self.ConfigFile, 'w'))
+        self.set_nAve(int( self.tAve*self.Bandwidth/(self.fftsize*(4**4))) + 1)
+        self.osmosdr_source_0.set_sample_rate(self.Bandwidth)
+        self.osmosdr_source_0.set_bandwidth(self.Bandwidth, 0)
+        self.rail_detect_0.set_bw(self.Bandwidth)
+        self.rail_ascii_sink_0.set_bandwidth(self.Bandwidth)
+        self.rail_event_log_0.set_sample_rate(self.Bandwidth)
+        self.rail_event_sink_0.set_sample_rate(self.Bandwidth)
 
     def get_Azimuth_save(self):
         return self.Azimuth_save
