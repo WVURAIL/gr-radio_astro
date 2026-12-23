@@ -1,0 +1,54 @@
+name: Check programs and blocks
+on:
+  push:
+    branches-ignore: ['dependabot/**']    # their pull requests run the same checks
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  programs:
+    name: Compare programs with their flowgraphs
+    runs-on: ubuntu-24.04
+    env:
+      PYTHONNOUSERSITE: "1"
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gnuradio gr-osmosdr python3-yaml
+          # The block definitions are enough to generate the SDRplay and browser flowgraphs.
+          for plugin in fventuri/gr-sdrplay3@d45cd2d8ff51c39020a9f9ab2e160614619c6900 gnuradio/gr-bokehgui@81345fa94c2ca29b095e2ff3871d3eef825bcb27; do
+            folder="$RUNNER_TEMP/${plugin##*/}"
+            git clone --quiet --filter=blob:none --sparse "https://github.com/${plugin%@*}" "$folder"
+            git -C "$folder" checkout --quiet "${plugin#*@}"
+            git -C "$folder" sparse-checkout set grc
+            echo "$folder/grc" >> "$RUNNER_TEMP/definitions"
+          done
+          export GRC_BLOCKS_PATH="$(paste -sd: "$RUNNER_TEMP/definitions")"
+          /usr/bin/python3 scripts/check_programs.py --all
+  install:
+    name: Install on Ubuntu ${{ matrix.ubuntu }}
+    strategy:
+      fail-fast: false
+      matrix:
+        ubuntu: ["22.04", "24.04", "26.04"]
+    runs-on: ubuntu-24.04
+    container: ubuntu:${{ matrix.ubuntu }}
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - run: apt-get update && apt-get install -y git ca-certificates
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Follow the installation guide
+        shell: bash
+        run: |
+          set -euo pipefail
+          apt-get install -y $(sed -n 's/^sudo apt-get install //p' docs/installation.md)
+          commands=$(sed -n '/^cmake -S/,/^python3 -c/p' docs/installation.md | sed 's/^sudo //')
+          test "$(echo "$commands" | wc -l)" -eq 5
+          echo "$commands"
+          bash -euxc "$commands"
+      - run: python3 scripts/check_programs.py
