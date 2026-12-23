@@ -5,9 +5,9 @@ flags: [ python, deprecated ]
 
 templates:
   imports: from gnuradio import rail
-  make: rail.integration(${vlen}, ${decimate})
+  make: rail.integration(${vlen}, int(${decimate}))
   callbacks:
-    - set_n_integrations(${decimate})
+    - set_n_integrations(int(${decimate}))
 parameters:
 - id: decimate
   label: Vec Decimate

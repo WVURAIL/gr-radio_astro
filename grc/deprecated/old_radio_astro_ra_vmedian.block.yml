@@ -5,9 +5,9 @@ flags: [ python, deprecated ]
 
 templates:
   imports: from gnuradio import rail
-  make: rail.vmedian(${vlen}, ${decimate})
+  make: rail.vmedian(${vlen}, int(${decimate}))
   callbacks:
-    - set_mode(${decimate})
+    - set_mode(int(${decimate}))
 parameters:
 - id: decimate
   label: Vec Median

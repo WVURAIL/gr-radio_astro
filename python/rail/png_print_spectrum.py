@@ -3,6 +3,8 @@
 #
 # Copyright 2021 gr-radio_astro author.
 #
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
 
 
 from datetime import datetime

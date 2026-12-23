@@ -78,7 +78,7 @@ class qa_definitions(gr_unittest.TestCase):
                 self.assertEqual("rail_" + make_arguments(definition)[0], name)
                 self.assertEqual(definition["templates"]["imports"], "from gnuradio import rail")
                 self.assertTrue(definition["category"].startswith("[RAIL]/"))
-                self.assertIn(f" {name}.block.yml\n", installed)
+                self.assertRegex(installed, rf"\s{name}\.block\.yml\s")
 
     def test_new_definitions_are_explained(self):
         for name, definition in self.new.items():
@@ -114,6 +114,9 @@ class qa_definitions(gr_unittest.TestCase):
             text = (GRC / "deprecated" / f"old_radio_astro_{old_name}.block.yml").read_text(encoding="utf-8")
             for before, after in changed.items():
                 text = re.sub(rf"(\$\{{|id: ){before}\b", rf"\g<1>{after}", text)
+            # These two also take 4.0, see the next test.
+            if old_name in ("ra_vave", "ra_vmedian"):
+                text = re.sub(r"int\((\$\{\w+\})\)", r"\1", text)
             old, new = yaml.safe_load(text), self.new["rail_" + new_name]
             with self.subTest(old_name):
                 self.assertEqual(old["templates"]["imports"], new["templates"]["imports"])
@@ -131,6 +134,16 @@ class qa_definitions(gr_unittest.TestCase):
                     ports, new_ports = ([(port.get("dtype"), port.get("vlen", 1), port.get("multiplicity", 1))
                                          for port in definition.get(side, [])] for definition in (old, new))
                     self.assertEqual(ports, new_ports)
+
+    def test_old_averages_take_a_count_from_a_slider(self):
+        # A slider or a settings file gives the count as 4.0. ra_vave and ra_vmedian accepted that.
+        for name in ("ra_vave", "ra_vmedian"):
+            templates = self.old["old_radio_astro_" + name]["templates"]
+            make, callback = [text.replace("${vlen}", "64").replace("${decimate}", "4.0")
+                              for text in (templates["make"], *templates["callbacks"])]
+            with self.subTest(name):
+                block = eval(make, {"rail": rail})
+                eval("block." + callback, {"block": block})
 
 
 @unittest.skipIf(companion is None, "GNU Radio Companion is not installed")

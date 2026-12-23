@@ -5,7 +5,7 @@ Glen Langston - 2019 September 14
 """
 # -*- coding: utf-8 -*-
 #
-# Copyright 2018 Glen Langston, Quiet Skies <+YOU OR YOUR COMPANY+>.
+# Copyright 2018 Glen Langston, Quiet Skies.
 #
 # This is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
