@@ -467,7 +467,7 @@ blocks:
     section: main
     type: string
     value: airspy,bias=1,pack=1
-    writeback: Device
+    writeback: (Device).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -587,7 +587,7 @@ blocks:
     section: main
     type: string
     value: Science Aficionado
-    writeback: observer
+    writeback: (observer).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -649,7 +649,7 @@ blocks:
     section: main
     type: string
     value: Bubble Wrap Horn
-    writeback: Telescope
+    writeback: (Telescope).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false

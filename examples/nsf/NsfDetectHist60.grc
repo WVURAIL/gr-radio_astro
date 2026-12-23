@@ -351,7 +351,7 @@ blocks:
     section: main
     type: string
     value: airspy,bias=1,pack=1
-    writeback: Device
+    writeback: (Device).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -404,13 +404,30 @@ blocks:
     start: '0.'
     step: '.1'
     stop: '10.'
-    value: '5.0'
+    value: nsigmas
     widget: counter
   states:
     bus_sink: false
     bus_source: false
     bus_structure: null
     coordinate: [32, 540]
+    rotation: 0
+    state: enabled
+- name: nsigmas
+  id: variable_config
+  parameters:
+    comment: ''
+    config_file: ConfigFile
+    option: nsimga
+    section: main
+    type: real
+    value: '5.0'
+    writeback: nsigma
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [664, 400]
     rotation: 0
     state: enabled
 - name: observer_save
@@ -422,7 +439,7 @@ blocks:
     section: main
     type: string
     value: Science Aficionado
-    writeback: Observer
+    writeback: (Observer).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -439,7 +456,7 @@ blocks:
     section: main
     type: string
     value: My Horn
-    writeback: Telescope
+    writeback: (Telescope).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -600,7 +617,9 @@ blocks:
     device: Device
     elevation: Elevation
     frequency: Frequency
-    gain1: Gain1
+    gain1: float(Gain1)
+    gain2: float(Gain2)
+    gain3: float(Gain2)
     note: Event Detection
     observer: Observer
     record: EventMode

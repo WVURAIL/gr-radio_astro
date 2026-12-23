@@ -108,6 +108,21 @@ blocks:
     coordinate: [376, 16]
     rotation: 0
     state: enabled
+- name: Device
+  id: variable_qtgui_entry
+  parameters:
+    comment: ''
+    gui_hint: 2,0,1,2
+    label: Dev
+    type: string
+    value: device_save
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [200, 688]
+    rotation: 0
+    state: enabled
 - name: Elevation
   id: variable_qtgui_entry
   parameters:
@@ -161,7 +176,7 @@ blocks:
     options: '[0, 1, 2]'
     orient: Qt.QVBoxLayout
     type: int
-    value: '1'
+    value: '0'
     widget: combo_box
   states:
     bus_sink: false
@@ -306,6 +321,23 @@ blocks:
     coordinate: [376, 412.0]
     rotation: 0
     state: enabled
+- name: device_save
+  id: variable_config
+  parameters:
+    comment: ''
+    config_file: ConfigFile
+    option: device
+    section: main
+    type: string
+    value: uri=ip:pluto.local
+    writeback: (Device).replace("%", "%%")
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [200, 888]
+    rotation: 0
+    state: enabled
 - name: fftsize
   id: variable_qtgui_entry
   parameters:
@@ -350,13 +382,30 @@ blocks:
     start: '0.'
     step: '.1'
     stop: '10.'
-    value: '5.0'
+    value: nsigmas
     widget: counter
   states:
     bus_sink: false
     bus_source: false
     bus_structure: null
     coordinate: [24, 532.0]
+    rotation: 0
+    state: enabled
+- name: nsigmas
+  id: variable_config
+  parameters:
+    comment: ''
+    config_file: ConfigFile
+    option: nsigma
+    section: main
+    type: real
+    value: '5.0'
+    writeback: nsigma
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [24, 864]
     rotation: 0
     state: enabled
 - name: observer_save
@@ -368,7 +417,7 @@ blocks:
     section: main
     type: string
     value: Science Aficionado
-    writeback: Observer
+    writeback: (Observer).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -385,7 +434,7 @@ blocks:
     section: main
     type: string
     value: My Horn
-    writeback: Telescope
+    writeback: (Telescope).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -701,7 +750,7 @@ blocks:
     bandwidth: 5e6
     center_freq: Frequency
     comment: ''
-    dev_args: ''
+    dev_args: Device
     gain: Gain1
     maxoutbuf: '0'
     minoutbuf: '0'

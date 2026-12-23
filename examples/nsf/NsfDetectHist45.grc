@@ -338,8 +338,8 @@ blocks:
     option: device
     section: main
     type: string
-    value: 192.168.2.1
-    writeback: Device
+    value: uri=ip:pluto.local
+    writeback: (Device).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -392,13 +392,30 @@ blocks:
     start: '0.'
     step: '.1'
     stop: '10.'
-    value: '5.0'
+    value: nsigmas
     widget: counter
   states:
     bus_sink: false
     bus_source: false
     bus_structure: null
     coordinate: [32, 540]
+    rotation: 0
+    state: enabled
+- name: nsigmas
+  id: variable_config
+  parameters:
+    comment: ''
+    config_file: ConfigFile
+    option: nsigma
+    section: main
+    type: real
+    value: '5.0'
+    writeback: nsigma
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [32, 8]
     rotation: 0
     state: enabled
 - name: observer_save
@@ -410,7 +427,7 @@ blocks:
     section: main
     type: string
     value: Science Aficionado
-    writeback: Observer
+    writeback: (Observer).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -427,7 +444,7 @@ blocks:
     section: main
     type: string
     value: My Horn
-    writeback: Telescope
+    writeback: (Telescope).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -611,7 +628,7 @@ blocks:
     bandwidth: 20e6
     center_freq: Frequency
     comment: ''
-    dev_args: ''
+    dev_args: Device
     gain: Gain1
     maxoutbuf: '0'
     minoutbuf: '0'
