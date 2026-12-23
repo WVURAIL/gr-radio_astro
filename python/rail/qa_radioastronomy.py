@@ -11,7 +11,7 @@ import numpy as np
 from gnuradio import gr_unittest
 from gnuradio.rail import angles, radioastronomy
 
-from qa_helpers import read_file
+from qa_helpers import RunInScratchFolder, read_file
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "examples" / "nsf" / "example-spectra"
 
@@ -59,5 +59,34 @@ class qa_radioastronomy(gr_unittest.TestCase):
             self.assertAlmostEqual(angles.str2deci(angles.fmt_angle(degrees, s1=":", s2=":")), degrees)
 
 
+class qa_files(RunInScratchFolder):
+
+    def test_values_in_a_file_are_kept(self):
+        spectrum = radioastronomy.Spectrum(nChan=4)
+        names = ("tSys", "tRx", "tRms", "tint", "KperC", "gainFactor", "telSizeAm", "telSizeBm", "etaA", "etaB",
+                 "polAngle", "telelev", "tellat", "tellon", "nave", "nmedian", "count", "fft_rate")
+        for value, name in enumerate(names, 11):
+            setattr(spectrum, name, value)
+        spectrum.write_ascii_file("./", "Values.not")
+        read = read_file("Values.not")
+        for value, name in enumerate(names, 11):
+            self.assertAlmostEqual(getattr(read, name), value, msg=name)
+
+    def test_channel_width(self):
+        spectrum = radioastronomy.Spectrum(nChan=1024)
+        spectrum.bandwidthHz = 3.e6
+        spectrum.write_ascii_file("./", "Width.ast")
+        self.assertEqual(read_file("Width.ast").deltaFreq, 3.e6 / 1024)
+
+    def test_two_spectra_in_a_file(self):
+        spectrum = radioastronomy.Spectrum(nChan=8)
+        spectrum.nSpec = 2
+        spectrum.ydataA, spectrum.ydataB = np.arange(8.), np.arange(8.) + 10.
+        spectrum.write_ascii_file("./", "Two.ast")
+        read = read_file("Two.ast")
+        np.testing.assert_array_equal(read.ydataA[:8], spectrum.ydataA)
+        np.testing.assert_array_equal(read.ydataB[:8], spectrum.ydataB)
+
+
 if __name__ == '__main__':
-    gr_unittest.run(qa_radioastronomy)
+    gr_unittest.main()

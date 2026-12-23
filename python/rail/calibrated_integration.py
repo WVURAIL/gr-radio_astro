@@ -19,6 +19,17 @@
 # Boston, MA 02110-1301, USA.
 #
 # HISTORY
+# 26Dec22 DJG remove forecast().  With it GNU Radio also averaged old contents of its buffers
+# 26Dec22 DJG start a new average after a change of frequency, bandwidth, azimuth or elevation
+# 26Dec22 DJG the elevation decides between hot and cold, also when it changes later
+# 26Dec22 DJG count from zero, 40 spectra were averaged as 41
+# 26Dec22 DJG set_elevation() changed the azimuth of the averages
+# 26Dec22 DJG save files with this block's settings, their own duration and sky position
+# 26Dec22 DJG go on with the average after saving, not with the sum
+# 26Dec22 DJG do not change the input, other blocks read it too
+# 26Dec22 DJG show the hot load at receiver + hot load temperature, not 295 K higher
+# 26Dec22 DJG a new notes file does not replace the settings of the program
+# 26Dec22 DJG use the same channels for the fit with any notes file
 # 23Jun01 GIL when subtracting fit, overwrite hot with average of two shorts
 # 23May12 GIL shorten integration time and smooth
 # 23Mar13 GIL no more np.float()
@@ -44,10 +55,12 @@
 import os
 import sys
 import datetime
+import threading
 import numpy as np
 from gnuradio import gr
 import copy
 from . import filters, radioastronomy
+from .radioastronomy import NSKIP, one_at_a_time
 
 # this block has 5 output spectra:
 # 1st is just the input spectrum
@@ -94,14 +107,16 @@ class calibrated_integration(gr.sync_block):
     def __init__(self, noteName, observers, vlen, frequency, bandwidth, azimuth,
                  elevation, inttype, obstype, nmedian, units, thot, tcold):
         gr.sync_block.__init__(self,
-                               name="integrate",
+                               name="calibrated_integration",
                                in_sig=[(np.float32, int(vlen))],  # 1 input spectrum
                                out_sig=[(np.float32, int(vlen)), (np.float32, int(vlen)),
                                         (np.float32, int(vlen)),  # 5 output spectra
                                         (np.float32, int(vlen)), (np.float32, int(vlen))])
         vlen = int(vlen)
         self.vlen = vlen
-        self.nintegrate = 1
+        self.lock = threading.RLock()    # for one_at_a_time
+        self.nintegrate = 0
+        self.nskip = 0                   # spectra to leave out after a change
         self.noteName = str(noteName)
         self.lastfile = ""
         noteParts = self.noteName.split('.')
@@ -124,8 +139,6 @@ class calibrated_integration(gr.sync_block):
         self.inttype = inttype
         self.obs = radioastronomy.Spectrum()
         self.obs.read_spec_ast(self.noteName)    # read the parameters
-        self.obs.nspec = 1                       # make sure we're working with spectra
-        self.obs.ntime = 0                       # not events
         self.obs.xdata = np.zeros(self.vlen)
         self.obs.ydataA = np.zeros(self.vlen)
         self.obs.ydataB = np.zeros(self.vlen)
@@ -134,8 +147,6 @@ class calibrated_integration(gr.sync_block):
         self.lasttwo = np.zeros(self.vlen)       # save last two double time
         self.nlast = 0
         self.nshort=0
-        self.obs.nchan = self.vlen
-        self.obs.refchan = self.vlen/2.
         self.obs.observer = observers
         self.ave = radioastronomy.Spectrum()
         self.ave.read_spec_ast(self.noteName)    # read the parameters
@@ -190,9 +201,9 @@ class calibrated_integration(gr.sync_block):
         self.yfit = self.obs.ydataA[self.xfit]   # sub-array of fittable data
         self.allchan  = np.array(list(range(self.vlen)))
         print('Setup File       : %s' % (self.noteName))
-        self.obs.read_spec_ast(self.noteName)    # read the parameters
+        self.read_notes(self.obs)                # read the parameters
         self.obs.observer = observers
-        self.ave.read_spec_ast(self.noteName)    # read the parameters
+        self.read_notes(self.ave)                # read the parameters
         # prepare to start writing observations
         if not os.path.exists(self.obs.datadir):
             os.makedirs(self.obs.datadir)
@@ -214,6 +225,26 @@ class calibrated_integration(gr.sync_block):
         self.set_thot(thot)
         self.set_tcold(tcold)
         self.epsilons = np.full(self.vlen, EPSILON)
+        self.nskip = 0                           # all spectra from here on are new
+
+    def read_notes(self, spectrum):
+        """
+        Read the notes file for the values that only the recording block sets, such as the gains.
+        This block's own settings stay, the file can have older ones
+        """
+        now = copy.copy(self.obs)
+        spectrum.read_spec_ast(self.noteName)
+        spectrum.nSpec = 1                       # make sure we're working with spectra
+        spectrum.nTime = 0                       # not events
+        spectrum.nSamples = 0
+        spectrum.nChan = self.vlen
+        spectrum.refChan = self.vlen/2.
+        spectrum.observer = now.observer
+        spectrum.centerFreqHz = now.centerFreqHz
+        spectrum.bandwidthHz = now.bandwidthHz
+        spectrum.telaz = now.telaz
+        spectrum.telel = now.telel
+        spectrum.nmedian = now.nmedian
 
     def update_len(self, spectrum):
         """
@@ -223,9 +254,10 @@ class calibrated_integration(gr.sync_block):
         spectrum.ydataB = np.zeros(self.vlen)
         spectrum.xdata = np.zeros(self.vlen)
         spectrum.nChan = self.vlen
+        spectrum.refChan = self.vlen/2.
         n32 = int(self.vlen/32)  # make an array of indices for baseline fitting
         xa = np.arange(n32)+(4*n32)
-        xb = np.arange(n32)+(n32*27)        
+        xb = np.arange(n32)+(n32*25)        
         self.xfit = np.concatenate((xa,xb))      # indicies for fit 
         self.xindex = np.arange(self.vlen)       # array of integers
         self.yfit = self.obs.ydataA[self.xfit]   # sub-array of fittable data
@@ -234,30 +266,14 @@ class calibrated_integration(gr.sync_block):
         self.shortlast = np.zeros(self.vlen)
         self.nshort=0
         self.nlast=0
-        self.obs.nchan = self.vlen
-        self.obs.refchan = self.vlen/2.
 
-    def forecast(self, noutput_items, ninputs):
-        """
-        forecast the number of spectra required to get required outputs
-        inputs:
-           noutput_items: number of desired output vectors
-           ninputs: number of input data streams (ie block input ports).
-        outputs:
-           ninputs_needed: number of input vectors needed to produce an output
-        """
-        # create an integer array of zeros noutput_items long
-        ninputs_needed = [0] * ninputs
-        for i in range(ninputs):
-            ninputs_needed[i] = self.gateway.history()
-                
-        return ninputs_needed
-    # end of forecast()
-
+    @one_at_a_time
     def set_frequency(self, frequency):
         """
         Update the observing center frequency
         """
+        if self.obs.centerFreqHz != float(frequency):
+            self.nskip = NSKIP
         self.obs.centerFreqHz = float(frequency)
         self.ref.centerFreqHz = float(frequency)
         self.ave.centerFreqHz = float(frequency)
@@ -274,10 +290,13 @@ class calibrated_integration(gr.sync_block):
             self.obs.xdata[iii] = nu
             nu = nu + deltaNu
 
+    @one_at_a_time
     def set_bandwidth(self, bandwidth):
         """
         Set the observing bandwidth
         """
+        if self.obs.bandwidthHz != float(bandwidth):
+            self.nskip = NSKIP
         self.obs.bandwidthHz = float(bandwidth)
         self.ave.bandwidthHz = float(bandwidth)
         self.hot.bandwidthHz = float(bandwidth)
@@ -303,10 +322,13 @@ class calibrated_integration(gr.sync_block):
             self.ref.xdata[iii] = nu
             nu = nu + deltaNu
 
+    @one_at_a_time
     def set_azimuth(self, azimuth):
         """
         Record the Telescope Azimuth for coordinate calculations
         """
+        if self.obs.telaz != float(azimuth):
+            self.nskip = NSKIP
         self.obs.telaz = float(azimuth)
         self.ave.telaz = self.obs.telaz
         self.hot.telaz = self.obs.telaz
@@ -314,17 +336,24 @@ class calibrated_integration(gr.sync_block):
         self.ref.telaz = self.obs.telaz
         print("Setting Azimuth  : %6.1f d" % (self.obs.telaz))
 
+    @one_at_a_time
     def set_elevation(self, elevation):
         """
         Record the Telescope Elevation for coordinate calculations
         """
+        if self.obs.telel != float(elevation):
+            self.nskip = NSKIP
         self.obs.telel = float(elevation)
-        self.ave.telaz = self.obs.telel
-        self.hot.telaz = self.obs.telel
-        self.cold.telaz = self.obs.telel
-        self.ref.telaz = self.obs.telel
+        self.ave.telel = self.obs.telel
+        self.hot.telel = self.obs.telel
+        self.cold.telel = self.obs.telel
+        self.ref.telel = self.obs.telel
         print("Setting Elevation: %6.1f d" % (self.obs.telel))
+        # above the horizon is cold, below is hot
+        if self.obstype == radioastronomy.OBSHOT or self.obstype == radioastronomy.OBSCOLD:
+            self.set_obstype(self.obstype)
 
+    @one_at_a_time
     def set_nmedian(self, nmedian):
         """
         save the number of spectra averaged before input
@@ -346,13 +375,15 @@ class calibrated_integration(gr.sync_block):
         """
         return self.noteName
 
+    @one_at_a_time
     def set_setup(self, noteName):
         """
         Record the name of the spectrum file used for setup, then read values
         """
-        self.noteName = str(noteName)
-        self.obs.read_spec_ast(self.noteName)    # read the parameters
+        self.noteName = str(noteName).split('.')[0]+'.not'
+        self.read_notes(self.obs)                # read the parameters
 
+    @one_at_a_time
     def set_obstype(self, obstype):
         """
         Update the observing type, one of Survey, Wait, Cold, Hot or Ref
@@ -365,6 +396,7 @@ class calibrated_integration(gr.sync_block):
                 self.obstype = radioastronomy.OBSHOT
         print("Observation Type : %s " % (radioastronomy.obslabels[self.obstype]))
 
+    @one_at_a_time
     def set_inttype(self, inttype):
         """
         Update the recording integration type, one of WAIT, RECORD or Save
@@ -372,6 +404,7 @@ class calibrated_integration(gr.sync_block):
         self.inttype = int(inttype)
         print("Integration Type : %s" % (radioastronomy.intlabels[self.inttype]))
         
+    @one_at_a_time
     def set_observers(self, observers):
         """
         Save the name of the observers to give credit
@@ -507,6 +540,7 @@ class calibrated_integration(gr.sync_block):
 
         return tsky, tsysmedian
 
+    @one_at_a_time
     def work(self, input_items, output_items):
         """
         Work averages all input vectors and outputs one vector for each N inputs
@@ -540,16 +574,20 @@ class calibrated_integration(gr.sync_block):
         nout = 0
         for i in range(nv):
             now = datetime.datetime.utcnow()
-            # get the length of one input
-            spec = inn[i]
+            # copy the spectrum.  GNU Radio reuses its buffers, and other blocks read them too
+            spec = np.array(inn[i], dtype=float)
             # deal with average state
-            if self.inttype == radioastronomy.INTWAIT:
-                self.ave.ydataB = np.array(spec)   # copy, GNU Radio reuses its buffers
+            if self.inttype == radioastronomy.INTWAIT or self.nskip > 0:
+                self.ave.ydataB = np.array(spec)
                 self.nintegrate = 1
                 self.ave.ydataA = np.array(spec)
                 self.startutc = now
                 self.obs.utc = now
                 self.obs.count = self.obs.nmedian
+                if self.nskip > 0:                 # older data, start a new average without it
+                    self.nskip = self.nskip - 1
+                    self.nintegrate = 0
+                    self.ave.ydataB = np.zeros(self.vlen)
             else: # else averaging and maybe writing
                 self.ave.ydataB = self.ave.ydataB + spec
                 self.nintegrate = self.nintegrate + 1
@@ -559,57 +597,64 @@ class calibrated_integration(gr.sync_block):
                 # is the number medianed times the number averaged
                 self.ave.count = self.obs.nmedian*self.nintegrate
                 self.ave.utc, duration = radioastronomy.aveutcs(self.startutc, now)
-                self.ave.durationsec = duration
+                self.ave.durationSec = duration
                 # only record aveaged spectra
                 # now, if updating hot, cold or references spectra
                 # if saving files, must reload any configuration changes updated by the sinks
-                if (self.inttype == radioastronomy.INTSAVE) and (self.nintegrate % 20 == 1):
+                dosave = (self.inttype == radioastronomy.INTSAVE) and \
+                    (self.nintegrate > 1) and (self.nintegrate % 20 == 1)
+                if dosave:
                     if self.obstype == radioastronomy.OBSHOT:
-                        self.hot.read_spec_ast(self.noteName)    # read the parameters 
+                        self.read_notes(self.hot)    # read the parameters 
                     elif self.obstype == radioastronomy.OBSCOLD:
-                        self.cold.read_spec_ast(self.noteName)    # read the parameters 
+                        self.read_notes(self.cold)    # read the parameters 
                     elif self.obstype == radioastronomy.OBSREF:
-                        self.ref.read_spec_ast(self.noteName)    # read the parameters 
+                        self.read_notes(self.ref)    # read the parameters 
                 if self.obstype == radioastronomy.OBSHOT:
                     self.hot.ydataA = np.maximum(self.ave.ydataA[0:self.vlen], self.epsilons[0:self.vlen])
                     self.hot.nave = self.nintegrate
                     self.hot.count = self.ave.count
                     self.hot.utc = self.ave.utc
-                    self.hot.durationsec = self.ave.durationsec
+                    self.hot.durationSec = self.ave.durationSec
                     self.hot.ydataA[0:1] = self.hot.ydataA[2]
                 elif self.obstype == radioastronomy.OBSCOLD:
                     self.cold.ydataA = np.maximum(self.ave.ydataA[0:self.vlen], self.epsilons[0:self.vlen])
                     self.cold.nave = self.nintegrate
                     self.cold.count = self.ave.count
                     self.cold.utc = self.ave.utc
-                    self.cold.durationsec = self.ave.durationsec
+                    self.cold.durationSec = self.ave.durationSec
                     self.cold.ydataA[0:1] = self.cold.ydataA[2]
                 elif self.obstype == radioastronomy.OBSREF:
                     self.ref.ydataA = np.maximum(self.ave.ydataA[0:self.vlen], self.epsilons[0:self.vlen])
                     self.ref.nave = self.nintegrate
                     self.ref.count = self.ave.count
                     self.ref.utc = self.ave.utc
-                    self.ref.durationsec = self.ave.durationsec
+                    self.ref.durationSec = self.ave.durationSec
                     self.ref.ydataA[0:1] = self.ref.ydataA[2]
 
 # if writing files, reduce write rate
-                if (self.inttype == radioastronomy.INTSAVE) and (self.nintegrate % 20 == 1):
+                if dosave:
                     lastfile = ""
                     if self.obstype == radioastronomy.OBSHOT:
                         self.hot.ydataA = np.maximum(self.ave.ydataB[0:self.vlen], self.epsilons[0:self.vlen])
                         self.hot.ydataA[0:1] = self.hot.ydataA[2]
+                        self.hot.azel2radec()
                         self.hot.write_ascii_file("./", HOTFILE)
+                        self.hot.ydataA = self.hot.ydataA/self.hot.nave      # the plots show averages
                         lastfile = HOTFILE
                     elif self.obstype == radioastronomy.OBSCOLD:
                         self.cold.ydataA = np.maximum(self.ave.ydataB[0:self.vlen], self.epsilons[0:self.vlen])
-                        self.cold.ydataB[0:1] = self.cold.ydataB[2]
-
+                        self.cold.ydataA[0:1] = self.cold.ydataA[2]
+                        self.cold.azel2radec()
                         self.cold.write_ascii_file("./", COLDFILE)
+                        self.cold.ydataA = self.cold.ydataA/self.cold.nave
                         lastfile = COLDFILE
                     elif self.obstype == radioastronomy.OBSREF:
                         self.ref.ydataA = np.maximum(self.ave.ydataB[0:self.vlen], self.epsilons[0:self.vlen])
                         self.ref.ydataA[0:1] = self.ref.ydataA[2]
+                        self.ref.azel2radec()
                         self.ref.write_ascii_file("./", REFFILE)
+                        self.ref.ydataA = self.ref.ydataA/self.ref.nave
                         lastfile = REFFILE
                     if self.lastfile != lastfile:
                         print("Wrote %s " % ( lastfile))
@@ -634,9 +679,9 @@ class calibrated_integration(gr.sync_block):
                 self.ave.ydataA = np.maximum(self.ave.ydataA, self.epsilons)
                 out[nout] = 10. * np.log10(spec)
                 ave[nout] = 10. * np.log10(self.ave.ydataA)
-                hot[nout] = 10. * np.log10(self.hot.ydataA)
-                cold[nout] = 10. * np.log10(self.cold.ydataA)
-                ref[nout] = 10. * np.log10(self.ref.ydataA)
+                hot[nout] = 10. * np.log10(np.maximum(self.hot.ydataA, self.epsilons))
+                cold[nout] = 10. * np.log10(np.maximum(self.cold.ydataA, self.epsilons))
+                ref[nout] = 10. * np.log10(np.maximum(self.ref.ydataA, self.epsilons))
             else:           # else need Kelvins
                 hv = self.hot.ydataA[0:self.vlen] 
                 hv = np.maximum(hv, self.epsilons[0:self.vlen])
@@ -653,7 +698,7 @@ class calibrated_integration(gr.sync_block):
                 # compute short term Tsys value
                 outs = TSYS * spec * oneoverhot
                 aves = tsys
-                hot[nout] = np.full(self.vlen, TSYS+self.thot)
+                hot[nout] = np.full(self.vlen, TSYS)
                 colds = TSYS * self.cold.ydataA * oneoverhot
                 cold[nout] = TSYS * self.cold.ydataA * oneoverhot
                 refs = TSYS * self.ref.ydataA * oneoverhot
