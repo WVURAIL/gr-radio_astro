@@ -23,6 +23,6 @@ jobs:
           M=$(SoapySDRUtil --info | grep -oE "/[^ ]*modules0.8" | head -1); g++ -shared -fPIC -O2 -std=c++14 .check/fakelime.cpp -o $M/libfakelime.so -lSoapySDR; echo "RUN fake rc=$?"
           Xvfb :9 -screen 0 1600x1000x24 >/dev/null 2>&1 & export DISPLAY=:9
           mkdir -p /tmp/gen; for g in $(git ls-files 'applications/nsf/*.grc' | xargs grep -lE "id: (osmosdr|rtlsdr)_source"); do grcc -o /tmp/gen $g >/tmp/g.log 2>&1 || echo "RUN GRC BAD $g"; done; echo "RUN generated $(ls /tmp/gen/*.py | wc -l)"
-          bash .check/all.sh saved $PWD/applications NsfIntegrate24 NsfIntegrate25 NsfIntegrate30 NsfIntegrate60 NsfIntegrate100 NsfDetect24 NsfDetect25 NsfDetect30 NsfDetect60 NsfDetect100 NsfDetectLog60 NsfWatch24 NsfWatch25 NsfWatch30 NsfWatch60 NsfWatch100 NsfWatch100NoGui NsfWatchNoGui60
-          bash .check/all.sh generated $PWD/applications NsfDetectHist60 NsfIntegrate60 NsfDetect60
+          bash .check/all.sh saved $PWD/applications NsfIntegrate24 NsfIntegrate25 NsfIntegrate30 NsfIntegrate60 NsfIntegrate100 NsfDetect24 NsfDetect25 NsfDetect30 NsfDetect60 NsfDetect100 NsfDetectLog60 NsfDetectHist60 NsfWatch24 NsfWatch25 NsfWatch30 NsfWatch60 NsfWatch100 NsfWatch100NoGui NsfWatchNoGui60
+          bash .check/all.sh generated $PWD/applications NsfIntegrate60 NsfDetect60
           true
