@@ -948,11 +948,11 @@ blocks:
     affinity: ''
     alias: ''
     azimuth: Azimuth
-    bandwidth: Bandwidths
+    bandwidth: Bandwidth
     comment: ''
     device: device_save
     elevation: Elevation
-    frequency: Frequencys
+    frequency: Frequency
     gain1: float(Gain1)
     gain2: float(Gain2)
     gain3: float(Gain2)
@@ -964,7 +964,7 @@ blocks:
     obstype: obstype
     record: Record
     setup: ObsName+".not"
-    site: telescope_save
+    site: Telescope
     vlen: fftsize
   states:
     bus_sink: false
@@ -979,15 +979,15 @@ blocks:
     affinity: ''
     alias: ''
     azimuth: Azimuth
-    bandwidth: Bandwidths
+    bandwidth: Bandwidth
     comment: ''
     elevation: Elevation
-    frequency: Frequencys
+    frequency: Frequency
     inttype: Record
     maxoutbuf: '0'
     minoutbuf: '0'
     nmedian: 4**4
-    observers: observers_save
+    observers: observer
     obstype: obstype
     setup: ObsName+".not"
     tcold: '10.'

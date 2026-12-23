@@ -371,9 +371,9 @@ class NsfWatch30(gr.top_block, Qt.QWidget):
         self.radio_astro_vmedian_0_0_0 = dspira.vmedian(fftsize, 4)
         self.radio_astro_vmedian_0_0 = dspira.vmedian(fftsize, 4)
         self.radio_astro_vmedian_0 = dspira.vmedian(fftsize, 4)
-        self.radio_astro_ra_event_sink_0 = dspira.ra_event_sink(ObsName+"Event.not", fftsize, Frequency, Bandwidth, EventMode, 'Event Detection', 'Observer', Telescope, Device, float(Gain1), Azimuth, Elevation)
+        self.radio_astro_ra_event_sink_0 = dspira.ra_event_sink(ObsName+"Event.not", fftsize, Frequency, Bandwidth, EventMode, 'Event Detection', observer, Telescope, Device, float(Gain1), Azimuth, Elevation)
         self.radio_astro_ra_event_log_0 = dspira.ra_event_log('', 'Event Detection', fftsize, Bandwidth)
-        self.radio_astro_ra_ascii_sink_0 = dspira.ra_ascii_sink(ObsName+".not", observer, fftsize, Frequency, Bandwidth, Azimuth, Elevation, Record, 0, 4**5, nAve, telescope_save, Device, float(Gain1), float(Gain2), float(Gain3))
+        self.radio_astro_ra_ascii_sink_0 = dspira.ra_ascii_sink(ObsName+".not", observer, fftsize, Frequency, Bandwidth, Azimuth, Elevation, Record, 0, 4**5, nAve, Telescope, Device, float(Gain1), float(Gain2), float(Gain3))
         self.radio_astro_detect_0 = dspira.detect(fftsize, nsigma, Frequency, Bandwidth, fftsize/Bandwidth, 2)
         self.qtgui_number_sink_0 = qtgui.number_sink(
             gr.sizeof_float,
@@ -608,7 +608,6 @@ class NsfWatch30(gr.top_block, Qt.QWidget):
     def set_telescope_save(self, telescope_save):
         self.telescope_save = telescope_save
         self.set_Telescope(self.telescope_save)
-        self.radio_astro_ra_ascii_sink_0.set_site(self.telescope_save)
 
     def get_observers_save(self):
         return self.observers_save
@@ -707,6 +706,7 @@ class NsfWatch30(gr.top_block, Qt.QWidget):
         self._observers_save_config.set('main', 'observers', str(self.observer))
         self._observers_save_config.write(open(self.ConfigFile, 'w'))
         self.radio_astro_ra_ascii_sink_0.set_observers(self.observer)
+        self.radio_astro_ra_event_sink_0.set_observer(self.observer)
 
     def get_nsigma(self):
         return self.nsigma
@@ -769,6 +769,7 @@ class NsfWatch30(gr.top_block, Qt.QWidget):
         self._telescope_save_config.set('main', 'telescope', str(self.Telescope))
         self._telescope_save_config.write(open(self.ConfigFile, 'w'))
         self.radio_astro_ra_event_sink_0.set_telescope(self.Telescope)
+        self.radio_astro_ra_ascii_sink_0.set_site(self.Telescope)
 
     def get_Record(self):
         return self.Record

@@ -820,7 +820,7 @@ blocks:
 - name: rtlsdr_source_0
   id: osmosdr_source
   parameters:
-    affinity: '3'
+    affinity: ''
     alias: ''
     ant0: ''
     ant1: ''

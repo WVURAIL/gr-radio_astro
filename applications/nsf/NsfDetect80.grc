@@ -1021,7 +1021,7 @@ blocks:
     frequency: Frequency
     gain1: float(IF_attn)
     note: Event Detection
-    observer: Observer
+    observer: observer
     record: EventMode
     setup: ObsName+"Event.not"
     telescope: Telescope
