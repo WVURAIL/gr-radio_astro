@@ -93,12 +93,12 @@ namespace gr {
       int shift;
       float f_low = d_f_obs - d_bw/2;
       float inv_f_low_sq = 1/(f_low*f_low);
-      for (unsigned int k=0; k < d_nt; k++){
+      for (int k=0; k < d_nt; k++){
         output[k] = 0;
       }
-      for(unsigned int j=0; j < d_vec_length; j++){
+      for(int j=0; j < d_vec_length; j++){
         shift = round( dmk * d_dms * (inv_f_low_sq - 1/((d_bw*j/d_vec_length + f_low)*(d_bw*j/d_vec_length + f_low) )));
-        for(unsigned int k=0; k < d_nt; k++){
+        for(int k=0; k < d_nt; k++){
           const int64_t offset = int64_t(k) - shift;
           const int y = int((offset % d_nt + d_nt) % d_nt);
           output[k] += input[y*d_vec_length+j];
