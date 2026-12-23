@@ -176,7 +176,7 @@ blocks:
     options: '[0, 1, 2]'
     orient: Qt.QVBoxLayout
     type: int
-    value: '1'
+    value: '0'
     widget: combo_box
   states:
     bus_sink: false
@@ -306,7 +306,7 @@ blocks:
     options: '[0, 1, 2]'
     orient: Qt.QVBoxLayout
     type: int
-    value: '1'
+    value: '0'
     widget: combo_box
   states:
     bus_sink: false
@@ -338,8 +338,8 @@ blocks:
     option: device
     section: main
     type: string
-    value: airspy,bias=1,pack=1
-    writeback: Device
+    value: uri=ip:pluto.local
+    writeback: (Device).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -423,13 +423,30 @@ blocks:
     start: '0.'
     step: '.1'
     stop: '10.'
-    value: '5.0'
+    value: nsigmas
     widget: counter
   states:
     bus_sink: false
     bus_source: false
     bus_structure: null
     coordinate: [379, 706]
+    rotation: 0
+    state: enabled
+- name: nsigmas
+  id: variable_config
+  parameters:
+    comment: ''
+    config_file: ConfigFile
+    option: nsigma
+    section: main
+    type: real
+    value: '5.0'
+    writeback: nsigma
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [560, 824]
     rotation: 0
     state: enabled
 - name: numin
@@ -468,7 +485,7 @@ blocks:
     section: main
     type: string
     value: Science Aficionado
-    writeback: observer
+    writeback: (observer).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -485,7 +502,7 @@ blocks:
     section: main
     type: string
     value: Bubble Wrap Horn
-    writeback: Telescope
+    writeback: (Telescope).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -756,7 +773,7 @@ blocks:
     azimuth: Azimuth
     bandwidth: Bandwidth
     comment: ''
-    device: device_save
+    device: Device
     elevation: Elevation
     frequency: Frequency
     gain1: float(Gain1)
@@ -808,6 +825,8 @@ blocks:
     elevation: Elevation
     frequency: Frequency
     gain1: float(Gain1)
+    gain2: float(Gain2)
+    gain3: float(Gain2)
     note: Event Detection
     observer: observer
     record: EventMode
@@ -915,7 +934,7 @@ blocks:
     bandwidth: 5e6
     center_freq: Frequency
     comment: ''
-    dev_args: ''
+    dev_args: Device
     gain: Gain1
     maxoutbuf: '0'
     minoutbuf: '0'

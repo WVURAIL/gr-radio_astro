@@ -8,7 +8,7 @@
 # Title: NSF Airspy 10 MHz - No Gui
 # Author: Glen Langston
 # Description: AIRSPY Dongle at full speed 10 MHz samples
-# GNU Radio version: 3.10.0.0-rc1
+# GNU Radio version: 3.10.1.1
 
 from gnuradio import blocks
 from gnuradio import fft
@@ -133,7 +133,7 @@ class NsfWatch100NoGui(gr.top_block):
         self.rtlsdr_source_0.set_gain_mode(False, 0)
         self.rtlsdr_source_0.set_gain(float(Gain1), 0)
         self.rtlsdr_source_0.set_if_gain(float(Gain2), 0)
-        self.rtlsdr_source_0.set_bb_gain(float(Gain2), 0)
+        self.rtlsdr_source_0.set_bb_gain(float(Gain3), 0)
         self.rtlsdr_source_0.set_antenna('', 0)
         self.rtlsdr_source_0.set_bandwidth(Bandwidth, 0)
         self.rail_vmedian_0_0_1_0 = rail.vmedian(fftsize, 4)
@@ -141,16 +141,15 @@ class NsfWatch100NoGui(gr.top_block):
         self.rail_vmedian_0_0_0 = rail.vmedian(fftsize, 4)
         self.rail_vmedian_0_0 = rail.vmedian(fftsize, 4)
         self.rail_vmedian_0 = rail.vmedian(fftsize, 4)
-        self.rail_event_sink_0 = rail.event_sink(ObsName+"Event.not", 2*fftsize, Frequency, Bandwidth, EventMode, 'Event Detection', observer, Telescope, Device, float(Gain1), Azimuth, Elevation)
+        self.rail_event_sink_0 = rail.event_sink(ObsName+"Event.not", 2*fftsize, Frequency, Bandwidth, EventMode, 'Event Detection', observer, Telescope, Device, float(Gain1), Azimuth, Elevation, float(Gain2), float(Gain3))
         self.rail_event_log_0 = rail.event_log('', 'Event Detection', 2*fftsize, Bandwidth)
-        self.rail_ascii_sink_0 = rail.ascii_sink(ObsName+".not", observer, fftsize, Frequency, Bandwidth, Azimuth, Elevation, Record, 0, 4**5, nAve, Telescope, device_save, float(Gain1), float(Gain2), float(Gain3))
         self.rail_detect_0 = rail.detect(2*fftsize, nsigma, Frequency, Bandwidth, fftsize/Bandwidth, 2)
+        self.rail_ascii_sink_0 = rail.ascii_sink(ObsName+".not", observer, fftsize, Frequency, Bandwidth, Azimuth, Elevation, Record, 0, 4**5, nAve, Telescope, Device, float(Gain1), float(Gain2), float(Gain3))
         self.fft_vxx_0 = fft.fft_vcc(fftsize, True, window.hamming(fftsize), True, 1)
         self.blocks_stream_to_vector_0_0_0 = blocks.stream_to_vector(gr.sizeof_gr_complex*1, 2*fftsize)
         self.blocks_stream_to_vector_0_0 = blocks.stream_to_vector(gr.sizeof_gr_complex*1, fftsize)
         self.blocks_null_sink_0 = blocks.null_sink(gr.sizeof_float*1)
         self.blocks_complex_to_mag_squared_0 = blocks.complex_to_mag_squared(fftsize)
-
 
 
         ##################################################
@@ -160,9 +159,9 @@ class NsfWatch100NoGui(gr.top_block):
         self.connect((self.blocks_stream_to_vector_0_0, 0), (self.fft_vxx_0, 0))
         self.connect((self.blocks_stream_to_vector_0_0_0, 0), (self.rail_detect_0, 0))
         self.connect((self.fft_vxx_0, 0), (self.blocks_complex_to_mag_squared_0, 0))
+        self.connect((self.rail_ascii_sink_0, 0), (self.blocks_null_sink_0, 0))
         self.connect((self.rail_detect_0, 0), (self.rail_event_log_0, 0))
         self.connect((self.rail_detect_0, 0), (self.rail_event_sink_0, 0))
-        self.connect((self.rail_ascii_sink_0, 0), (self.blocks_null_sink_0, 0))
         self.connect((self.rail_vmedian_0, 0), (self.rail_ascii_sink_0, 0))
         self.connect((self.rail_vmedian_0_0, 0), (self.rail_vmedian_0, 0))
         self.connect((self.rail_vmedian_0_0_0, 0), (self.rail_vmedian_0_0, 0))
@@ -232,7 +231,7 @@ class NsfWatch100NoGui(gr.top_block):
         self._device_save_config.read(self.ConfigFile)
         if not self._device_save_config.has_section('main'):
         	self._device_save_config.add_section('main')
-        self._device_save_config.set('main', 'device', str(self.Device))
+        self._device_save_config.set('main', 'device', str((self.Device).replace("%", "%%")))
         self._device_save_config.write(open(self.ConfigFile, 'w'))
         self._fftsize_save_config = configparser.ConfigParser()
         self._fftsize_save_config.read(self.ConfigFile)
@@ -256,13 +255,13 @@ class NsfWatch100NoGui(gr.top_block):
         self._observers_save_config.read(self.ConfigFile)
         if not self._observers_save_config.has_section('main'):
         	self._observers_save_config.add_section('main')
-        self._observers_save_config.set('main', 'observers', str(self.observer))
+        self._observers_save_config.set('main', 'observers', str((self.observer).replace("%", "%%")))
         self._observers_save_config.write(open(self.ConfigFile, 'w'))
         self._telescope_save_config = configparser.ConfigParser()
         self._telescope_save_config.read(self.ConfigFile)
         if not self._telescope_save_config.has_section('main'):
         	self._telescope_save_config.add_section('main')
-        self._telescope_save_config.set('main', 'telescope', str(self.Telescope))
+        self._telescope_save_config.set('main', 'telescope', str((self.Telescope).replace("%", "%%")))
         self._telescope_save_config.write(open(self.ConfigFile, 'w'))
 
     def get_telescope_save(self):
@@ -306,7 +305,6 @@ class NsfWatch100NoGui(gr.top_block):
     def set_device_save(self, device_save):
         self.device_save = device_save
         self.set_Device(self.device_save)
-        self.rail_ascii_sink_0.set_device(self.device_save)
 
     def get_Gain3s(self):
         return self.Gain3s
@@ -366,7 +364,7 @@ class NsfWatch100NoGui(gr.top_block):
         self._observers_save_config.read(self.ConfigFile)
         if not self._observers_save_config.has_section('main'):
         	self._observers_save_config.add_section('main')
-        self._observers_save_config.set('main', 'observers', str(self.observer))
+        self._observers_save_config.set('main', 'observers', str((self.observer).replace("%", "%%")))
         self._observers_save_config.write(open(self.ConfigFile, 'w'))
         self.rail_ascii_sink_0.set_observers(self.observer)
         self.rail_event_sink_0.set_observer(self.observer)
@@ -426,10 +424,10 @@ class NsfWatch100NoGui(gr.top_block):
         self._telescope_save_config.read(self.ConfigFile)
         if not self._telescope_save_config.has_section('main'):
         	self._telescope_save_config.add_section('main')
-        self._telescope_save_config.set('main', 'telescope', str(self.Telescope))
+        self._telescope_save_config.set('main', 'telescope', str((self.Telescope).replace("%", "%%")))
         self._telescope_save_config.write(open(self.ConfigFile, 'w'))
-        self.rail_event_sink_0.set_telescope(self.Telescope)
         self.rail_ascii_sink_0.set_site(self.Telescope)
+        self.rail_event_sink_0.set_telescope(self.Telescope)
 
     def get_Record(self):
         return self.Record
@@ -450,6 +448,8 @@ class NsfWatch100NoGui(gr.top_block):
         self._Gain3s_config.set('main', 'gain3', str(self.Gain3))
         self._Gain3s_config.write(open(self.ConfigFile, 'w'))
         self.rail_ascii_sink_0.set_gain3(float(self.Gain3))
+        self.rail_event_sink_0.set_gain3(float(self.Gain3))
+        self.rtlsdr_source_0.set_bb_gain(float(self.Gain3), 0)
 
     def get_Gain2(self):
         return self.Gain2
@@ -463,8 +463,8 @@ class NsfWatch100NoGui(gr.top_block):
         self._Gain2s_config.set('main', 'gain2', str(self.Gain2))
         self._Gain2s_config.write(open(self.ConfigFile, 'w'))
         self.rail_ascii_sink_0.set_gain2(float(self.Gain2))
+        self.rail_event_sink_0.set_gain2(float(self.Gain2))
         self.rtlsdr_source_0.set_if_gain(float(self.Gain2), 0)
-        self.rtlsdr_source_0.set_bb_gain(float(self.Gain2), 0)
 
     def get_Gain1(self):
         return self.Gain1
@@ -528,8 +528,9 @@ class NsfWatch100NoGui(gr.top_block):
         self._device_save_config.read(self.ConfigFile)
         if not self._device_save_config.has_section('main'):
         	self._device_save_config.add_section('main')
-        self._device_save_config.set('main', 'device', str(self.Device))
+        self._device_save_config.set('main', 'device', str((self.Device).replace("%", "%%")))
         self._device_save_config.write(open(self.ConfigFile, 'w'))
+        self.rail_ascii_sink_0.set_device(self.Device)
         self.rail_event_sink_0.set_device(self.Device)
 
     def get_Bandwidth(self):

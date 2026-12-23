@@ -114,7 +114,7 @@ class NsfIntegrate90(gr.top_block, Qt.QWidget):
         self._device_save_config = configparser.ConfigParser()
         self._device_save_config.read(ConfigFile)
         try: device_save = self._device_save_config.get('main', 'device')
-        except: device_save = 'airspy,bias=1,pack=1'
+        except: device_save = 'SDRPlay RSP1A'
         self.device_save = device_save
         self._IQMode_save_config = configparser.ConfigParser()
         self._IQMode_save_config.read(ConfigFile)
@@ -183,10 +183,9 @@ class NsfIntegrate90(gr.top_block, Qt.QWidget):
         self.nAve = nAve = nAves
         self.Xaxis = Xaxis = xaxis_save
         self.Telescope = Telescope = telescope_save
-        self.Record = Record = 1
+        self.Record = Record = 0
         self.IQMode = IQMode = IQMode_save
         self.IF_attn = IF_attn = IF_attn_save
-        self.Gain2 = Gain2 = 12.
         self.Gain1 = Gain1 = Gain1s
         self.Elevation = Elevation = Elevation_save
         self.Device = Device = device_save
@@ -447,7 +446,7 @@ class NsfIntegrate90(gr.top_block, Qt.QWidget):
         self.rail_vmedian_0 = rail.vmedian(fftsize, 4)
         self.rail_calibrated_integration_1 = rail.calibrated_integration(ObsName+".not", observer, fftsize, Frequency, Bandwidth, Azimuth, Elevation, Record, obstype, int(4**5), units, 295., 10.)
         self.rail_ascii_sink_0 = rail.ascii_sink(ObsName+".not", observer, fftsize, Frequency, Bandwidth, Azimuth, Elevation, Record,
-            obstype, 4**5, nAve, Telescope, device_save, Gain1, float(Gain2), float(Gain2))
+            obstype, 4**5, nAve, Telescope, Device, float(Gain1), float(IF_attn), float(IF_attn))
         self.qtgui_vector_sink_f_0_0 = qtgui.vector_sink_f(
             fftsize,
             xmins[Xaxis],
@@ -645,19 +644,19 @@ class NsfIntegrate90(gr.top_block, Qt.QWidget):
         self._telescope_save_config.read(self.ConfigFile)
         if not self._telescope_save_config.has_section('main'):
         	self._telescope_save_config.add_section('main')
-        self._telescope_save_config.set('main', 'telescope', str(self.Telescope))
+        self._telescope_save_config.set('main', 'telescope', str((self.Telescope).replace("%", "%%")))
         self._telescope_save_config.write(open(self.ConfigFile, 'w'))
         self._observers_save_config = configparser.ConfigParser()
         self._observers_save_config.read(self.ConfigFile)
         if not self._observers_save_config.has_section('main'):
         	self._observers_save_config.add_section('main')
-        self._observers_save_config.set('main', 'observers', str(self.observer))
+        self._observers_save_config.set('main', 'observers', str((self.observer).replace("%", "%%")))
         self._observers_save_config.write(open(self.ConfigFile, 'w'))
         self._device_save_config = configparser.ConfigParser()
         self._device_save_config.read(self.ConfigFile)
         if not self._device_save_config.has_section('main'):
         	self._device_save_config.add_section('main')
-        self._device_save_config.set('main', 'device', str(self.Device))
+        self._device_save_config.set('main', 'device', str((self.Device).replace("%", "%%")))
         self._device_save_config.write(open(self.ConfigFile, 'w'))
         self._Frequencys_config = configparser.ConfigParser()
         self._Frequencys_config.read(self.ConfigFile)
@@ -871,7 +870,6 @@ class NsfIntegrate90(gr.top_block, Qt.QWidget):
 
     def set_device_save(self, device_save):
         self.device_save = device_save
-        self.rail_ascii_sink_0.set_device( self.device_save)
         self.set_Device(self.device_save)
 
     def get_IQMode_save(self):
@@ -1022,7 +1020,7 @@ class NsfIntegrate90(gr.top_block, Qt.QWidget):
         self._observers_save_config.read(self.ConfigFile)
         if not self._observers_save_config.has_section('main'):
         	self._observers_save_config.add_section('main')
-        self._observers_save_config.set('main', 'observers', str(self.observer))
+        self._observers_save_config.set('main', 'observers', str((self.observer).replace("%", "%%")))
         self._observers_save_config.write(open(self.ConfigFile, 'w'))
         Qt.QMetaObject.invokeMethod(self._observer_line_edit, "setText", Qt.Q_ARG("QString", str(self.observer)))
         self.rail_ascii_sink_0.set_observers( self.observer)
@@ -1071,7 +1069,7 @@ class NsfIntegrate90(gr.top_block, Qt.QWidget):
         self._telescope_save_config.read(self.ConfigFile)
         if not self._telescope_save_config.has_section('main'):
         	self._telescope_save_config.add_section('main')
-        self._telescope_save_config.set('main', 'telescope', str(self.Telescope))
+        self._telescope_save_config.set('main', 'telescope', str((self.Telescope).replace("%", "%%")))
         self._telescope_save_config.write(open(self.ConfigFile, 'w'))
         Qt.QMetaObject.invokeMethod(self._Telescope_line_edit, "setText", Qt.Q_ARG("QString", str(self.Telescope)))
         self.rail_ascii_sink_0.set_site( self.Telescope)
@@ -1106,20 +1104,14 @@ class NsfIntegrate90(gr.top_block, Qt.QWidget):
         self.IF_attn = IF_attn
         Qt.QMetaObject.invokeMethod(self._IF_attn_line_edit, "setText", Qt.Q_ARG("QString", eng_notation.num_to_str(self.IF_attn)))
         self.sdrplay3_rsp1a_0.set_gain(-self.IF_attn, 'IF')
+        self.rail_ascii_sink_0.set_gain2( float(self.IF_attn))
+        self.rail_ascii_sink_0.set_gain3( float(self.IF_attn))
         self._IF_attn_save_config = configparser.ConfigParser()
         self._IF_attn_save_config.read(self.ConfigFile)
         if not self._IF_attn_save_config.has_section('main'):
         	self._IF_attn_save_config.add_section('main')
         self._IF_attn_save_config.set('main', 'ifattn', str(self.IF_attn))
         self._IF_attn_save_config.write(open(self.ConfigFile, 'w'))
-
-    def get_Gain2(self):
-        return self.Gain2
-
-    def set_Gain2(self, Gain2):
-        self.Gain2 = Gain2
-        self.rail_ascii_sink_0.set_gain2( float(self.Gain2))
-        self.rail_ascii_sink_0.set_gain3( float(self.Gain2))
 
     def get_Gain1(self):
         return self.Gain1
@@ -1128,7 +1120,7 @@ class NsfIntegrate90(gr.top_block, Qt.QWidget):
         self.Gain1 = Gain1
         Qt.QMetaObject.invokeMethod(self._Gain1_line_edit, "setText", Qt.Q_ARG("QString", eng_notation.num_to_str(self.Gain1)))
         self.sdrplay3_rsp1a_0.set_gain(self.Gain1, 'LNAstate')
-        self.rail_ascii_sink_0.set_gain1( self.Gain1)
+        self.rail_ascii_sink_0.set_gain1( float(self.Gain1))
         self._Gain1s_config = configparser.ConfigParser()
         self._Gain1s_config.read(self.ConfigFile)
         if not self._Gain1s_config.has_section('main'):
@@ -1160,9 +1152,10 @@ class NsfIntegrate90(gr.top_block, Qt.QWidget):
         self._device_save_config.read(self.ConfigFile)
         if not self._device_save_config.has_section('main'):
         	self._device_save_config.add_section('main')
-        self._device_save_config.set('main', 'device', str(self.Device))
+        self._device_save_config.set('main', 'device', str((self.Device).replace("%", "%%")))
         self._device_save_config.write(open(self.ConfigFile, 'w'))
         Qt.QMetaObject.invokeMethod(self._Device_line_edit, "setText", Qt.Q_ARG("QString", str(self.Device)))
+        self.rail_ascii_sink_0.set_device( self.Device)
 
     def get_DebugOn(self):
         return self.DebugOn

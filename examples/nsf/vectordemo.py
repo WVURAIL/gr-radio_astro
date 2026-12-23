@@ -8,7 +8,7 @@
 # Title: Vector averaging and median comparison
 # Author: Glen Langston
 # Description: This GRC demo compares the outputs of average and median with straght vector plotting
-# GNU Radio version: 3.8.1.0
+# GNU Radio version: 3.10.1.1
 
 from packaging.version import Version as StrictVersion
 
@@ -38,12 +38,14 @@ from gnuradio.eng_arg import eng_float, intx
 from gnuradio import eng_notation
 from gnuradio import rail
 
+
+
 from gnuradio import qtgui
 
 class vectordemo(gr.top_block, Qt.QWidget):
 
     def __init__(self):
-        gr.top_block.__init__(self, "Vector averaging and median comparison")
+        gr.top_block.__init__(self, "Vector averaging and median comparison", catch_exceptions=True)
         Qt.QWidget.__init__(self)
         self.setWindowTitle("Vector averaging and median comparison")
         qtgui.util.check_set_qss()
@@ -93,7 +95,8 @@ class vectordemo(gr.top_block, Qt.QWidget):
             "x-Axis",
             "y-Axis",
             "",
-            3 # Number of inputs
+            3, # Number of inputs
+            None # parent
         )
         self.qtgui_vector_sink_f_0.set_update_time(0.10)
         self.qtgui_vector_sink_f_0.set_y_axis(0, 150)
@@ -122,7 +125,7 @@ class vectordemo(gr.top_block, Qt.QWidget):
             self.qtgui_vector_sink_f_0.set_line_alpha(i, alphas[i])
 
         self._qtgui_vector_sink_f_0_win = sip.wrapinstance(self.qtgui_vector_sink_f_0.qwidget(), Qt.QWidget)
-        self.top_grid_layout.addWidget(self._qtgui_vector_sink_f_0_win)
+        self.top_layout.addWidget(self._qtgui_vector_sink_f_0_win)
         self.fft_vxx_0 = fft.fft_vcc(fftsize, True, window.blackmanharris(1024), False, 1)
         self.blocks_throttle_0 = blocks.throttle(gr.sizeof_float*fftsize, samp_rate,True)
         self.blocks_stream_to_vector_0 = blocks.stream_to_vector(gr.sizeof_gr_complex*1, fftsize)
@@ -136,7 +139,6 @@ class vectordemo(gr.top_block, Qt.QWidget):
         self.analog_sig_source_x_0_0 = analog.sig_source_c(samp_rate, analog.GR_COS_WAVE, 2e5, .05, 0, 0)
         self.analog_sig_source_x_0 = analog.sig_source_c(samp_rate, analog.GR_COS_WAVE, 3e5, .1, 0, 0)
         self.analog_noise_source_x_0 = analog.noise_source_c(analog.GR_GAUSSIAN, 1, 0)
-
 
 
         ##################################################
@@ -166,6 +168,9 @@ class vectordemo(gr.top_block, Qt.QWidget):
     def closeEvent(self, event):
         self.settings = Qt.QSettings("GNU Radio", "vectordemo")
         self.settings.setValue("geometry", self.saveGeometry())
+        self.stop()
+        self.wait()
+
         event.accept()
 
     def get_samp_rate(self):
@@ -185,7 +190,8 @@ class vectordemo(gr.top_block, Qt.QWidget):
         self.blocks_add_const_vxx_0.set_k([50.]*self.fftsize)
         self.blocks_add_const_vxx_0_0.set_k([0.]*self.fftsize)
         self.blocks_add_const_vxx_0_1.set_k([100.]*self.fftsize)
-
+        self.rail_vmedian_0.set_vlen(self.fftsize)
+        self.rail_vmedian_0_0.set_vlen(self.fftsize)
 
 
 
@@ -204,6 +210,9 @@ def main(top_block_cls=vectordemo, options=None):
     tb.show()
 
     def sig_handler(sig=None, frame=None):
+        tb.stop()
+        tb.wait()
+
         Qt.QApplication.quit()
 
     signal.signal(signal.SIGINT, sig_handler)
@@ -213,11 +222,6 @@ def main(top_block_cls=vectordemo, options=None):
     timer.start(500)
     timer.timeout.connect(lambda: None)
 
-    def quitting():
-        tb.stop()
-        tb.wait()
-
-    qapp.aboutToQuit.connect(quitting)
     qapp.exec_()
 
 if __name__ == '__main__':

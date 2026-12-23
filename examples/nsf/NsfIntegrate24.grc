@@ -220,23 +220,6 @@ blocks:
     coordinate: [960, 476]
     rotation: 0
     state: enabled
-- name: Gain1s_0
-  id: variable_config
-  parameters:
-    comment: ''
-    config_file: ConfigFile
-    option: gain1
-    section: main
-    type: real
-    value: '49.'
-    writeback: Gain1
-  states:
-    bus_sink: false
-    bus_source: false
-    bus_structure: null
-    coordinate: [984, 736]
-    rotation: 0
-    state: enabled
 - name: Gain2
   id: variable
   parameters:
@@ -340,7 +323,7 @@ blocks:
     options: '[0, 1, 2]'
     orient: Qt.QHBoxLayout
     type: int
-    value: '1'
+    value: '0'
     widget: radio_buttons
   states:
     bus_sink: false
@@ -402,8 +385,8 @@ blocks:
     option: device
     section: main
     type: string
-    value: rtlsdr=1,bias=1
-    writeback: Device
+    value: rtl=0,bias=1
+    writeback: (Device).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -511,7 +494,7 @@ blocks:
     section: main
     type: string
     value: Science Aficionado
-    writeback: observer
+    writeback: (observer).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -558,7 +541,7 @@ blocks:
     section: main
     type: string
     value: Bubble Wrap Horn
-    writeback: Telescope
+    writeback: (Telescope).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -671,6 +654,21 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate: [1200, 680]
+    rotation: 0
+    state: enabled
+- name: Gold_line
+  id: snippet
+  parameters:
+    alias: ''
+    code: self.qtgui_vector_sink_f_0_0.set_line_color(0, "gold")
+    comment: The list of colors has no gold
+    priority: '0'
+    section: main_after_init
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1416, 24]
     rotation: 0
     state: enabled
 - name: blocks_complex_to_float_0
@@ -988,7 +986,7 @@ blocks:
     azimuth: Azimuth
     bandwidth: Bandwidth
     comment: ''
-    device: device_save
+    device: Device
     elevation: Elevation
     frequency: Frequency
     gain1: Gain1
@@ -1162,7 +1160,7 @@ blocks:
     ant8: ''
     ant9: ''
     args: Device
-    bb_gain0: float(Gain2)
+    bb_gain0: float(Gain3)
     bb_gain1: '20'
     bb_gain10: '20'
     bb_gain11: '20'
