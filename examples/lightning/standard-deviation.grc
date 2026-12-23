@@ -986,8 +986,8 @@ blocks:
     coordinate: [1264, 688.0]
     rotation: 0
     state: enabled
-- name: radio_astro_comparator_0
-  id: radio_astro_comparator
+- name: rail_comparator_0
+  id: rail_comparator
   parameters:
     affinity: ''
     alias: ''
@@ -1002,8 +1002,8 @@ blocks:
     coordinate: [1024, 632.0]
     rotation: 0
     state: enabled
-- name: radio_astro_running_norm_std_0
-  id: radio_astro_running_norm_std
+- name: rail_running_norm_std_0
+  id: rail_running_norm_std
   parameters:
     affinity: ''
     alias: ''
@@ -1020,8 +1020,8 @@ blocks:
     coordinate: [856, 512.0]
     rotation: 0
     state: enabled
-- name: radio_astro_triggered_save_csv_0
-  id: radio_astro_triggered_save_csv
+- name: rail_triggered_save_csv_0
+  id: rail_triggered_save_csv
   parameters:
     affinity: ''
     alias: ''
@@ -1035,8 +1035,8 @@ blocks:
     coordinate: [1088, 720.0]
     rotation: 0
     state: enabled
-- name: radio_astro_vector_moving_average_0
-  id: radio_astro_vector_moving_average
+- name: rail_vector_moving_average_0
+  id: rail_vector_moving_average
   parameters:
     affinity: ''
     alias: ''
@@ -1060,22 +1060,22 @@ connections:
 - [blocks_complex_to_real_1, '0', blocks_integrate_xx_0_0_0, '0']
 - [blocks_delay_0, '0', blocks_stream_to_vector_0_0, '0']
 - [blocks_int_to_float_0, '0', qtgui_time_sink_x_0_0, '0']
-- [blocks_integrate_xx_0, '0', radio_astro_running_norm_std_0, '0']
-- [blocks_integrate_xx_0_0_0, '0', radio_astro_vector_moving_average_0, '0']
+- [blocks_integrate_xx_0, '0', rail_running_norm_std_0, '0']
+- [blocks_integrate_xx_0_0_0, '0', rail_vector_moving_average_0, '0']
 - [blocks_multiply_conjugate_cc_0, '0', blocks_complex_to_real_1, '0']
 - [blocks_stream_to_vector_0, '0', fft_vxx_0, '0']
-- [blocks_stream_to_vector_0_0, '0', radio_astro_triggered_save_csv_0, '1']
+- [blocks_stream_to_vector_0_0, '0', rail_triggered_save_csv_0, '1']
 - [blocks_vector_to_stream_0, '0', blocks_integrate_xx_0, '0']
 - [fft_vxx_0, '0', blocks_multiply_conjugate_cc_0, '0']
 - [fft_vxx_0, '0', blocks_multiply_conjugate_cc_0, '1']
 - [osmosdr_source_0, '0', blocks_complex_to_real_0, '0']
 - [osmosdr_source_0, '0', blocks_delay_0, '0']
 - [osmosdr_source_0, '0', blocks_stream_to_vector_0, '0']
-- [radio_astro_comparator_0, '0', blocks_int_to_float_0, '0']
-- [radio_astro_comparator_0, '0', radio_astro_triggered_save_csv_0, '0']
-- [radio_astro_running_norm_std_0, '0', qtgui_time_sink_x_0, '0']
-- [radio_astro_running_norm_std_0, '0', radio_astro_comparator_0, '0']
-- [radio_astro_vector_moving_average_0, '0', blocks_vector_to_stream_0, '0']
+- [rail_comparator_0, '0', blocks_int_to_float_0, '0']
+- [rail_comparator_0, '0', rail_triggered_save_csv_0, '0']
+- [rail_running_norm_std_0, '0', qtgui_time_sink_x_0, '0']
+- [rail_running_norm_std_0, '0', rail_comparator_0, '0']
+- [rail_vector_moving_average_0, '0', blocks_vector_to_stream_0, '0']
 
 metadata:
   file_format: 1

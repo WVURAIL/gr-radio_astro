@@ -21,7 +21,7 @@
 
 from gnuradio import gr, gr_unittest
 # from gnuradio import blocks
-from gnuradio.radio_astro import systemp_calibration
+from gnuradio.rail import systemp_calibration
 
 class qa_systemp_calibration(gr_unittest.TestCase):
 

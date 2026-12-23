@@ -10,7 +10,7 @@
 # Description: Event Detection using RTLSDR
 # GNU Radio version: 3.10.0.0-rc1
 
-from distutils.version import StrictVersion
+from packaging.version import Version as StrictVersion
 
 if __name__ == '__main__':
     import ctypes
@@ -35,7 +35,7 @@ import sys
 import signal
 from argparse import ArgumentParser
 from gnuradio.eng_arg import eng_float, intx
-from gnuradio import radio_astro
+from gnuradio import rail
 from gnuradio.qtgui import Range, RangeWidget
 from PyQt5 import QtCore
 import configparser
@@ -306,7 +306,6 @@ class NsfDetect24(gr.top_block, Qt.QWidget):
         self.rtlsdr_source_0 = osmosdr.source(
             args="numchan=" + str(1) + " " + Device
         )
-        self.rtlsdr_source_0.set_time_unknown_pps(osmosdr.time_spec_t())
         self.rtlsdr_source_0.set_sample_rate(float(Bandwidth))
         self.rtlsdr_source_0.set_center_freq(float(Frequency), 0)
         self.rtlsdr_source_0.set_freq_corr(0, 0)
@@ -317,11 +316,10 @@ class NsfDetect24(gr.top_block, Qt.QWidget):
         self.rtlsdr_source_0.set_if_gain(float(Gain2), 0)
         self.rtlsdr_source_0.set_bb_gain(float(Gain3), 0)
         self.rtlsdr_source_0.set_antenna('', 0)
-        self.rtlsdr_source_0.set_bandwidth(float(Bandwidth*1e6), 0)
-        self.rtlsdr_source_0.set_processor_affinity([3])
-        self.radio_astro_ra_event_sink_0 = radio_astro.ra_event_sink(ObsName+".not", fftsize, Frequency, Bandwidth, EventMode, 'Event Detection', Observer, Telescope, Device, float(Gain1), Azimuth, Elevation)
-        self.radio_astro_ra_event_log_0 = radio_astro.ra_event_log('', 'Event Detection', fftsize, Bandwidth*1.E-6)
-        self.radio_astro_detect_0 = radio_astro.detect(fftsize, nsigma, Frequency, Bandwidth, fftsize/Bandwidth, Mode)
+        self.rtlsdr_source_0.set_bandwidth(float(Bandwidth), 0)
+        self.rail_event_sink_0 = rail.event_sink(ObsName+".not", fftsize, Frequency, Bandwidth, EventMode, 'Event Detection', Observer, Telescope, Device, float(Gain1), Azimuth, Elevation)
+        self.rail_event_log_0 = rail.event_log('', 'Event Detection', fftsize, Bandwidth)
+        self.rail_detect_0 = rail.detect(fftsize, nsigma, Frequency, Bandwidth, fftsize/Bandwidth, Mode)
         self.qtgui_time_sink_x_0_0 = qtgui.time_sink_c(
             fftsize, #size
             Bandwidth, #samp_rate
@@ -435,11 +433,11 @@ class NsfDetect24(gr.top_block, Qt.QWidget):
         ##################################################
         self.connect((self.blocks_complex_to_float_0, 0), (self.qtgui_histogram_sink_x_0, 0))
         self.connect((self.blocks_complex_to_float_0, 1), (self.qtgui_histogram_sink_x_0, 1))
-        self.connect((self.blocks_stream_to_vector_0, 0), (self.radio_astro_detect_0, 0))
+        self.connect((self.blocks_stream_to_vector_0, 0), (self.rail_detect_0, 0))
         self.connect((self.blocks_vector_to_stream_0, 0), (self.qtgui_time_sink_x_0_0, 0))
-        self.connect((self.radio_astro_detect_0, 0), (self.blocks_vector_to_stream_0, 0))
-        self.connect((self.radio_astro_detect_0, 0), (self.radio_astro_ra_event_log_0, 0))
-        self.connect((self.radio_astro_detect_0, 0), (self.radio_astro_ra_event_sink_0, 0))
+        self.connect((self.rail_detect_0, 0), (self.blocks_vector_to_stream_0, 0))
+        self.connect((self.rail_detect_0, 0), (self.rail_event_log_0, 0))
+        self.connect((self.rail_detect_0, 0), (self.rail_event_sink_0, 0))
         self.connect((self.rtlsdr_source_0, 0), (self.blocks_complex_to_float_0, 0))
         self.connect((self.rtlsdr_source_0, 0), (self.blocks_stream_to_vector_0, 0))
 
@@ -458,7 +456,7 @@ class NsfDetect24(gr.top_block, Qt.QWidget):
     def set_ObsName(self, ObsName):
         self.ObsName = ObsName
         self.set_ConfigFile(self.ObsName+".conf")
-        self.radio_astro_ra_event_sink_0.set_setup(self.ObsName+".not")
+        self.rail_event_sink_0.set_setup(self.ObsName+".not")
 
     def get_ConfigFile(self):
         return self.ConfigFile
@@ -614,7 +612,7 @@ class NsfDetect24(gr.top_block, Qt.QWidget):
 
     def set_nsigma(self, nsigma):
         self.nsigma = nsigma
-        self.radio_astro_detect_0.set_dms(self.nsigma)
+        self.rail_detect_0.set_dms(self.nsigma)
 
     def get_fftsize(self):
         return self.fftsize
@@ -628,9 +626,9 @@ class NsfDetect24(gr.top_block, Qt.QWidget):
         	self._fftsize_save_config.add_section('main')
         self._fftsize_save_config.set('main', 'samplesize', str(self.fftsize))
         self._fftsize_save_config.write(open(self.ConfigFile, 'w'))
-        self.radio_astro_detect_0.set_vlen(self.fftsize)
-        self.radio_astro_ra_event_log_0.set_vlen(self.fftsize)
-        self.radio_astro_ra_event_sink_0.set_vlen(self.fftsize)
+        self.rail_detect_0.set_vlen(self.fftsize)
+        self.rail_event_log_0.set_vlen(self.fftsize)
+        self.rail_event_sink_0.set_vlen(self.fftsize)
 
     def get_Telescope(self):
         return self.Telescope
@@ -644,7 +642,7 @@ class NsfDetect24(gr.top_block, Qt.QWidget):
         	self._telescope_save_config.add_section('main')
         self._telescope_save_config.set('main', 'telescope', str(self.Telescope))
         self._telescope_save_config.write(open(self.ConfigFile, 'w'))
-        self.radio_astro_ra_event_sink_0.set_telescope(self.Telescope)
+        self.rail_event_sink_0.set_telescope(self.Telescope)
 
     def get_Observer(self):
         return self.Observer
@@ -658,7 +656,7 @@ class NsfDetect24(gr.top_block, Qt.QWidget):
         	self._observer_save_config.add_section('main')
         self._observer_save_config.set('main', 'observer', str(self.Observer))
         self._observer_save_config.write(open(self.ConfigFile, 'w'))
-        self.radio_astro_ra_event_sink_0.set_observer(self.Observer)
+        self.rail_event_sink_0.set_observer(self.Observer)
 
     def get_Mode(self):
         return self.Mode
@@ -666,7 +664,7 @@ class NsfDetect24(gr.top_block, Qt.QWidget):
     def set_Mode(self, Mode):
         self.Mode = Mode
         self._Mode_callback(self.Mode)
-        self.radio_astro_detect_0.set_mode(self.Mode)
+        self.rail_detect_0.set_mode(self.Mode)
 
     def get_Gain3(self):
         return self.Gain3
@@ -706,7 +704,7 @@ class NsfDetect24(gr.top_block, Qt.QWidget):
         	self._Gain1s_config.add_section('main')
         self._Gain1s_config.set('main', 'gain1', str(self.Gain1))
         self._Gain1s_config.write(open(self.ConfigFile, 'w'))
-        self.radio_astro_ra_event_sink_0.set_gain1(float(self.Gain1))
+        self.rail_event_sink_0.set_gain1(float(self.Gain1))
         self.rtlsdr_source_0.set_gain(float(self.Gain1), 0)
 
     def get_Frequency(self):
@@ -721,9 +719,9 @@ class NsfDetect24(gr.top_block, Qt.QWidget):
         	self._Frequencys_config.add_section('main')
         self._Frequencys_config.set('main', 'frequency', str(self.Frequency))
         self._Frequencys_config.write(open(self.ConfigFile, 'w'))
-        self.radio_astro_detect_0.set_freq(self.Frequency)
-        self.radio_astro_ra_event_sink_0.set_frequency(self.Frequency)
-        self.radio_astro_ra_event_sink_0.set_frequency(self.Frequency)
+        self.rail_detect_0.set_freq(self.Frequency)
+        self.rail_event_sink_0.set_frequency(self.Frequency)
+        self.rail_event_sink_0.set_frequency(self.Frequency)
         self.rtlsdr_source_0.set_center_freq(float(self.Frequency), 0)
 
     def get_EventMode(self):
@@ -732,7 +730,7 @@ class NsfDetect24(gr.top_block, Qt.QWidget):
     def set_EventMode(self, EventMode):
         self.EventMode = EventMode
         self._EventMode_callback(self.EventMode)
-        self.radio_astro_ra_event_sink_0.set_record(self.EventMode)
+        self.rail_event_sink_0.set_record(self.EventMode)
 
     def get_Elevation(self):
         return self.Elevation
@@ -746,7 +744,7 @@ class NsfDetect24(gr.top_block, Qt.QWidget):
         	self._Elevation_save_config.add_section('main')
         self._Elevation_save_config.set('main', 'elevation', str(self.Elevation))
         self._Elevation_save_config.write(open(self.ConfigFile, 'w'))
-        self.radio_astro_ra_event_sink_0.set_telel(self.Elevation)
+        self.rail_event_sink_0.set_telel(self.Elevation)
 
     def get_Device(self):
         return self.Device
@@ -760,7 +758,7 @@ class NsfDetect24(gr.top_block, Qt.QWidget):
         	self._device_save_config.add_section('main')
         self._device_save_config.set('main', 'device', str(self.Device))
         self._device_save_config.write(open(self.ConfigFile, 'w'))
-        self.radio_astro_ra_event_sink_0.set_device(self.Device)
+        self.rail_event_sink_0.set_device(self.Device)
 
     def get_Bandwidth(self):
         return self.Bandwidth
@@ -775,11 +773,11 @@ class NsfDetect24(gr.top_block, Qt.QWidget):
         self._Bandwidths_config.set('main', 'bandwidth', str(self.Bandwidth))
         self._Bandwidths_config.write(open(self.ConfigFile, 'w'))
         self.qtgui_time_sink_x_0_0.set_samp_rate(self.Bandwidth)
-        self.radio_astro_detect_0.set_bw(self.Bandwidth)
-        self.radio_astro_ra_event_log_0.set_sample_rate(self.Bandwidth*1.E-6)
-        self.radio_astro_ra_event_sink_0.set_sample_rate(self.Bandwidth)
+        self.rail_detect_0.set_bw(self.Bandwidth)
+        self.rail_event_log_0.set_sample_rate(self.Bandwidth)
+        self.rail_event_sink_0.set_sample_rate(self.Bandwidth)
         self.rtlsdr_source_0.set_sample_rate(float(self.Bandwidth))
-        self.rtlsdr_source_0.set_bandwidth(float(self.Bandwidth*1e6), 0)
+        self.rtlsdr_source_0.set_bandwidth(float(self.Bandwidth), 0)
 
     def get_Azimuth(self):
         return self.Azimuth
@@ -793,7 +791,7 @@ class NsfDetect24(gr.top_block, Qt.QWidget):
         	self._Azimuth_save_config.add_section('main')
         self._Azimuth_save_config.set('main', 'azimuth', str(self.Azimuth))
         self._Azimuth_save_config.write(open(self.ConfigFile, 'w'))
-        self.radio_astro_ra_event_sink_0.set_telaz(self.Azimuth)
+        self.rail_event_sink_0.set_telaz(self.Azimuth)
 
 
 

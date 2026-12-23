@@ -1,10 +1,10 @@
-id: radio_astro_ra_integrate
-label: ra_integrate
-category: '[radio_astro]'
+id: rail_calibrated_integration
+label: calibrated_integration
+category: '[RAIL]/Calibration'
 
 templates:
-  imports: from gnuradio import radio_astro
-  make: radio_astro.ra_integrate(${setup}, ${observers}, ${vlen}, ${frequency}, ${bandwidth}, ${azimuth}, ${elevation}, ${inttype}, ${obstype}, ${nmedian}, ${units}, ${thot}, ${tcold})
+  imports: from gnuradio import rail
+  make: rail.calibrated_integration(${setup}, ${observers}, ${vlen}, ${frequency}, ${bandwidth}, ${azimuth}, ${elevation}, ${inttype}, ${obstype}, ${nmedian}, ${units}, ${thot}, ${tcold})
   callbacks:
     - set_setup(${setup})
     - set_observers(${observers})
@@ -19,11 +19,6 @@ templates:
     - set_thot(${thot})
     - set_units(${units})
 
-#  Make one 'parameters' list entry for every parameter you want settable from the GUI.
-#     Keys include:
-#     * id (makes the value accessible as \$keyname, e.g. in the make entry)
-#     * label (label shown in the GUI)
-#     * dtype (e.g. int, float, complex, byte, short, xxx_vector, ...)
 parameters:
 - id: setup
   label: Setup File
@@ -78,14 +73,6 @@ parameters:
   dtype: int
   default: 'fftsize'
 
-
-#  Make one 'inputs' list entry per input and one 'outputs' list entry per output.
-#  Keys include:
-#      * label (an identifier for the GUI)
-#      * domain (optional - stream or message. Default is stream)
-#      * dtype (e.g. int, float, complex, byte, short, xxx_vector, ...)
-#      * vlen (optional - data stream vector length. Default is 1)
-#      * optional (optional - set to 1 for optional inputs. Default is 0)
 inputs:
 - label: in
   domain: stream
@@ -113,7 +100,5 @@ outputs:
   domain: stream
   dtype: float
   vlen: ${vlen}
-  
-#  'file_format' specifies the version of the GRC yml format used in the file
-#  and should usually not be changed.
+
 file_format: 1

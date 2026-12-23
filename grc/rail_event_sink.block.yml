@@ -1,10 +1,10 @@
-id: radio_astro_ra_event_sink
-label: ra_event_sink
-category: '[radio_astro]'
+id: rail_event_sink
+label: event_sink
+category: '[RAIL]/Recording'
 
 templates:
-  imports: from gnuradio import radio_astro
-  make: radio_astro.ra_event_sink(${setup}, ${vlen}, ${frequency}, ${bandwidth}, ${record}, ${note}, ${observer}, ${telescope}, ${device}, ${gain1}, ${azimuth}, ${elevation})
+  imports: from gnuradio import rail
+  make: rail.event_sink(${setup}, ${vlen}, ${frequency}, ${bandwidth}, ${record}, ${note}, ${observer}, ${telescope}, ${device}, ${gain1}, ${azimuth}, ${elevation}, ${gain2}, ${gain3})
   callbacks:
     - set_setup(${setup})
     - set_vlen(${vlen})
@@ -17,13 +17,10 @@ templates:
     - set_device(${device})
     - set_frequency(${frequency})
     - set_gain1(${gain1})
+    - set_gain2(${gain2})
+    - set_gain3(${gain3})
     - set_telaz(${azimuth})
     - set_telel(${elevation})
-#  Make one 'parameters' list entry for every parameter you want settable from the GUI.
-#     Keys include:
-#     * id (makes the value accessible as \$keyname, e.g. in the make entry)
-#     * label (label shown in the GUI)
-#     * dtype (e.g. int, float, complex, byte, short, xxx_vector, ...)
 parameters:
 - id: setup
   label: Setup File
@@ -46,9 +43,17 @@ parameters:
   dtype: string
   default: "rtlsdr,bias=1"
 - id: gain1
-  label: Gain (dB)
+  label: Gain1 (dB)
   dtype: float
   default: '14.0'
+- id: gain2
+  label: Gain2 (dB)
+  dtype: float
+  default: '11.0'
+- id: gain3
+  label: Gain3 (dB)
+  dtype: float
+  default: '11.0'
 - id: azimuth
   label: Azimuth (d)
   dtype: float
@@ -74,13 +79,6 @@ parameters:
   dtype: int
   default: 'fftsize'
 
-#  Make one 'inputs' list entry per input and one 'outputs' list entry per output.
-#  Keys include:
-#      * label (an identifier for the GUI)
-#      * domain (optional - stream or message. Default is stream)
-#      * dtype (e.g. int, float, complex, byte, short, xxx_vector, ...)
-#      * vlen (optional - data stream vector length. Default is 1)
-#      * optional (optional - set to 1 for optional inputs. Default is 0)
 inputs:
 - label: in
   domain: stream
@@ -88,7 +86,4 @@ inputs:
   vlen: ${vlen}
   optional: 0
 
-
-#  'file_format' specifies the version of the GRC yml format used in the file
-#  and should usually not be changed.
 file_format: 1

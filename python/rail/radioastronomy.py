@@ -465,10 +465,9 @@ class Spectrum(object):
 #            print("lst: %s %s %7.3f" % (lst, datestr, self.lst))
 #            self.lst = angles.sexa2deci(aparts['sign'], *aparts['vals'])
         ## Must set the date before calculating ra, dec!!!
-        # compute apparent RA,DEC for date of observations
+        # radec_of() gives the position for the year 2000 already
             ra_a, dec_a = location.radec_of(str(self.telaz), str(self.telel))
-            radec = ephem.Equatorial(ra_a, dec_a, epoch=datestr)
-            radec2000 = ephem.Equatorial(radec, epoch=ephem.J2000)
+            radec2000 = ephem.Equatorial(ra_a, dec_a, epoch=ephem.J2000)
         # Hours
             aparts = angles.phmsdms(str(radec2000.ra))
             self.ra = angles.sexa2deci(aparts['sign'], *aparts['vals'], todeg=True)
@@ -827,13 +826,8 @@ class Spectrum(object):
             # exit when reaching end of the header
             if linecount == 0:
                 parts[1] = parts[1].upper()
-                if ((not parts[1] != 'FILE:') and (not parts[1] != "FILE")):
-                    print("")
-                    print("read_spec_ascii input error!")
-                    print("")
-                    print("First Line: %s" % ( parts[1]))
-                    print("Input not an NSF Spectrum file: %s" % (fullname))
-                    exit()
+                if parts[1] not in ('FILE:', 'FILE'):
+                    print("Warning: this may not be an NSF Spectrum file. First line: %s" % (line.strip()))
             linecount = linecount + 1
 # if a very short or blank line
             if len(line) < 3:
@@ -850,6 +844,8 @@ class Spectrum(object):
                 parts[1] = parts[1].upper()
                 if parts[1] == 'UTC':
                     timefmt = "%Y-%m-%d %H:%M:%S.%f"
+                    if '.' not in parts[4]:    # exactly on a second
+                        timefmt = "%Y-%m-%d %H:%M:%S"
                     utc = datetime.datetime.strptime(parts[3] + " " + parts[4], timefmt)
                     self.utc = utc
                 if parts[1] == "SECONDS":
@@ -1312,7 +1308,7 @@ def lines(linelist, lineWidth, x, y):
     """
 
     nline = len(linelist) 
-    nwidth = len(lineWidth)  # use last value if more lines than widths
+    nwidths = len(lineWidth)  # use last value if more lines than widths
 
     nx = len(x)
     nx2 = int(nx/2)
@@ -1329,14 +1325,11 @@ def lines(linelist, lineWidth, x, y):
         
         # find line position
         nu = linelist[jjj]
-        if nwidth == 1:
-            nwidth = lineWidth 
-        else:
-            nwidth = lineWidth[min(jjj, nwidth-1)]
-        nwidth2 = max(1, nwidth/2)
+        nwidth = lineWidth[min(jjj, nwidths-1)]
+        nwidth2 = max(1, nwidth//2)
         iline = 0
 
-        for iii in range(nwidth2, nx-nwidth2+1):
+        for iii in range(nwidth2, nx-nwidth2-1): # stay inside the data
             if increasing: # if x increasing with channel
                 if x[iii] <= nu and nu < x[iii+1]:
                     iline = iii+1

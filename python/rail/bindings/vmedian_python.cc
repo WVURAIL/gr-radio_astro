@@ -14,7 +14,7 @@
 /* BINDTOOL_GEN_AUTOMATIC(0)                                                       */
 /* BINDTOOL_USE_PYGCCXML(0)                                                        */
 /* BINDTOOL_HEADER_FILE(vmedian.h)                                        */
-/* BINDTOOL_HEADER_FILE_HASH(0240881ebd1e4df0b7e03283572029ef)                     */
+/* BINDTOOL_HEADER_FILE_HASH(3b9cd26e6d22113184c1fba0540c3cb0)                     */
 /***********************************************************************************/
 
 #include <pybind11/complex.h>
@@ -23,14 +23,14 @@
 
 namespace py = pybind11;
 
-#include <gnuradio/radio_astro/vmedian.h>
+#include <gnuradio/rail/vmedian.h>
 // pydoc.h is automatically generated in the build directory
 #include <vmedian_pydoc.h>
 
 void bind_vmedian(py::module& m)
 {
 
-    using vmedian    = gr::radio_astro::vmedian;
+    using vmedian    = gr::rail::vmedian;
 
     py::class_<vmedian, gr::block, gr::basic_block,
         std::shared_ptr<vmedian>>(m, "vmedian", D(vmedian))

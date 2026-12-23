@@ -37,7 +37,7 @@ void* init_numpy()
     return NULL;
 }
 
-PYBIND11_MODULE(radio_astro_python, m)
+PYBIND11_MODULE(rail_python, m)
 {
     // Initialize the numpy C API
     // (otherwise we will see segmentation faults)

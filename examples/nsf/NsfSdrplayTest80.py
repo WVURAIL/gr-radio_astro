@@ -10,7 +10,7 @@
 # Description: Astronomy with 8.0 MHz SDRPlay RSP 1A
 # GNU Radio version: 3.10.0.0-rc1
 
-from distutils.version import StrictVersion
+from packaging.version import Version as StrictVersion
 
 if __name__ == '__main__':
     import ctypes
@@ -35,7 +35,7 @@ import sys
 import signal
 from argparse import ArgumentParser
 from gnuradio.eng_arg import eng_float, intx
-from gnuradio import radio_astro
+from gnuradio import rail
 from gnuradio import sdrplay3
 
 
@@ -116,11 +116,11 @@ class NsfSdrplayTest80(gr.top_block, Qt.QWidget):
         self.sdrplay3_rsp1a_0.set_debug_mode(False)
         self.sdrplay3_rsp1a_0.set_sample_sequence_gaps_check(False)
         self.sdrplay3_rsp1a_0.set_show_gain_changes(False)
-        self.radio_astro_vmedian_0_2_0 = radio_astro.vmedian(fftsize, 4)
-        self.radio_astro_vmedian_0_2 = radio_astro.vmedian(fftsize, 4)
-        self.radio_astro_vmedian_0_1 = radio_astro.vmedian(fftsize, 4)
-        self.radio_astro_vmedian_0_0 = radio_astro.vmedian(fftsize, 4)
-        self.radio_astro_vmedian_0 = radio_astro.vmedian(fftsize, 4)
+        self.rail_vmedian_0_2_0 = rail.vmedian(fftsize, 4)
+        self.rail_vmedian_0_2 = rail.vmedian(fftsize, 4)
+        self.rail_vmedian_0_1 = rail.vmedian(fftsize, 4)
+        self.rail_vmedian_0_0 = rail.vmedian(fftsize, 4)
+        self.rail_vmedian_0 = rail.vmedian(fftsize, 4)
         self.qtgui_vector_sink_f_0_0 = qtgui.vector_sink_f(
             fftsize,
             Frequency-(samp_rate/2.),
@@ -218,14 +218,14 @@ class NsfSdrplayTest80(gr.top_block, Qt.QWidget):
         ##################################################
         self.connect((self.blocks_complex_to_float_0, 1), (self.qtgui_histogram_sink_x_0, 1))
         self.connect((self.blocks_complex_to_float_0, 0), (self.qtgui_histogram_sink_x_0, 0))
-        self.connect((self.blocks_complex_to_mag_squared_0, 0), (self.radio_astro_vmedian_0_2, 0))
+        self.connect((self.blocks_complex_to_mag_squared_0, 0), (self.rail_vmedian_0_2, 0))
         self.connect((self.blocks_stream_to_vector_0_0, 0), (self.fft_vxx_0, 0))
         self.connect((self.fft_vxx_0, 0), (self.blocks_complex_to_mag_squared_0, 0))
-        self.connect((self.radio_astro_vmedian_0, 0), (self.radio_astro_vmedian_0_1, 0))
-        self.connect((self.radio_astro_vmedian_0_0, 0), (self.radio_astro_vmedian_0, 0))
-        self.connect((self.radio_astro_vmedian_0_1, 0), (self.qtgui_vector_sink_f_0_0, 0))
-        self.connect((self.radio_astro_vmedian_0_2, 0), (self.radio_astro_vmedian_0_2_0, 0))
-        self.connect((self.radio_astro_vmedian_0_2_0, 0), (self.radio_astro_vmedian_0_0, 0))
+        self.connect((self.rail_vmedian_0, 0), (self.rail_vmedian_0_1, 0))
+        self.connect((self.rail_vmedian_0_0, 0), (self.rail_vmedian_0, 0))
+        self.connect((self.rail_vmedian_0_1, 0), (self.qtgui_vector_sink_f_0_0, 0))
+        self.connect((self.rail_vmedian_0_2, 0), (self.rail_vmedian_0_2_0, 0))
+        self.connect((self.rail_vmedian_0_2_0, 0), (self.rail_vmedian_0_0, 0))
         self.connect((self.sdrplay3_rsp1a_0, 0), (self.blocks_complex_to_float_0, 0))
         self.connect((self.sdrplay3_rsp1a_0, 0), (self.blocks_stream_to_vector_0_0, 0))
 
@@ -252,11 +252,11 @@ class NsfSdrplayTest80(gr.top_block, Qt.QWidget):
     def set_fftsize(self, fftsize):
         self.fftsize = fftsize
         self.qtgui_vector_sink_f_0_0.set_x_axis(self.Frequency-(self.samp_rate/2.), self.samp_rate/self.fftsize)
-        self.radio_astro_vmedian_0.set_vlen(self.fftsize)
-        self.radio_astro_vmedian_0_0.set_vlen(self.fftsize)
-        self.radio_astro_vmedian_0_1.set_vlen(self.fftsize)
-        self.radio_astro_vmedian_0_2.set_vlen(self.fftsize)
-        self.radio_astro_vmedian_0_2_0.set_vlen(self.fftsize)
+        self.rail_vmedian_0.set_vlen(self.fftsize)
+        self.rail_vmedian_0_0.set_vlen(self.fftsize)
+        self.rail_vmedian_0_1.set_vlen(self.fftsize)
+        self.rail_vmedian_0_2.set_vlen(self.fftsize)
+        self.rail_vmedian_0_2_0.set_vlen(self.fftsize)
 
     def get_IF_attn(self):
         return self.IF_attn

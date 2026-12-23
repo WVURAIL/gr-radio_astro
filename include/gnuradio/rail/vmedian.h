@@ -18,14 +18,14 @@
  * Boston, MA 02110-1301, USA.
  */
 
-#ifndef INCLUDED_RADIO_ASTRO_VMEDIAN_H
-#define INCLUDED_RADIO_ASTRO_VMEDIAN_H
+#ifndef INCLUDED_RAIL_VMEDIAN_H
+#define INCLUDED_RAIL_VMEDIAN_H
 
-#include <gnuradio/radio_astro/api.h>
+#include <gnuradio/rail/api.h>
 #include <gnuradio/block.h>
 
 namespace gr {
-  namespace radio_astro {
+  namespace rail {
 
     /*!
     * \brief Vector Median of several vectors.   For 3 or 4 vectors 
@@ -39,20 +39,20 @@ namespace gr {
      * 2. N Number of vectors to median.  This is the decimation rate
      * output:
      * 1: Vector of floating point samples
-     * \ingroup radio_astro
+     * \ingroup rail
      *
      */
-    class RADIO_ASTRO_API vmedian : virtual public gr::block
+    class RAIL_API vmedian : virtual public gr::block
     {
      public:
       typedef std::shared_ptr<vmedian> sptr;
 
       /*!
-       * \brief Return a shared_ptr to a new instance of radio_astro::vmedian.
+       * \brief Return a shared_ptr to a new instance of rail::vmedian.
        *
-       * To avoid accidental use of raw pointers, radio_astro::vmedian's
+       * To avoid accidental use of raw pointers, rail::vmedian's
        * constructor is in a private implementation
-       * class. radio_astro::vmedian::make is the public interface for
+       * class. rail::vmedian::make is the public interface for
        * creating new instances.
        */
 
@@ -62,8 +62,8 @@ namespace gr {
       static sptr make(int vec_length, int n);
     };
 
-  } // namespace radio_astro
+  } // namespace rail
 } // namespace gr
 
-#endif /* INCLUDED_RADIO_ASTRO_VMEDIAN_H */
+#endif /* INCLUDED_RAIL_VMEDIAN_H */
 

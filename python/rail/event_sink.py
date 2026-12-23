@@ -18,6 +18,8 @@ Glen Langston - 2019 September 14
 # GNU General Public License for more details.
 #
 # HISTORY
+# 26Dec22 DJG record all three gains
+# 26Dec22 DJG use one event time for the file name, header and position
 # 21Dec30 GIL shorten name to millisconds, not microseconds time
 # 21Dec27 GIL finish all units in Hz, not MHz
 # 21Dec22 GIL all units in Hz, not MHz
@@ -28,30 +30,29 @@ Glen Langston - 2019 September 14
 # 20JUN26 GIL expect VMJD, VCOUNT, NV tags
 # 20JUN25 GIL try to eliminate duplicates; corrected get_tags call
 # 19OCT11 GIL add test for duplicate events, sensed by same RMS as last event
-# 19SEP14 GIL make gain processing compatible with ra_ascii_sink.py
+# 19SEP14 GIL make gain processing compatible with ascii_sink.py
 # 19APR02 GIL cleanup typos
 # 19MAR26 GIL take observers, telescope, gain1, azimuth, elevation as inputs
 # 19MAR26 GIL record event peak and rms
 # 19FEB14 GIL make tags more compatible with C++ tags
-# 19JAN15 GIL initial version based on ra_ascii_sink
+# 19JAN15 GIL initial version based on ascii_sink
 
 import os
 import datetime
 import numpy as np
 from gnuradio import gr
 import pmt
-from gnuradio.radio_astro import radioastronomy
+from . import radioastronomy
+from .mjd import mjd_to_datetime
 
-try:
-    from . import jdutil
-except:
-    print("jdutil is needed to compute Modified Julian Days")
-    print("try:")
-    print("git clone https://github.com/jiffyclub/jdutil.py")
-    print("")
-    print("Good Luck! -- Glen")
+def file_name(utc):
+    """
+    Return the file name for an event time, for example 26-12-22T120000_000.eve
+    """
+    return utc.strftime("%y-%m-%dT%H%M%S") + "_%03d.eve" % (utc.microsecond // 1000)
 
-class ra_event_sink(gr.sync_block):
+
+class event_sink(gr.sync_block):
     """
     Write Event File.  The input
     1) Time Sequence (vector) of I/Q complex samples
@@ -67,12 +68,12 @@ class ra_event_sink(gr.sync_block):
     This block is intended to reduce the downstream CPU load.
     """
     def __init__(self, noteName, vlen, frequency, bandwidth, record, note, observer, telescope, device,
-                 gain1, azimuth, elevation):
+                 gain1, azimuth, elevation, gain2=None, gain3=None):
         """
         Initialize the event writing setup, recording the observing parameters
         """
         gr.sync_block.__init__(self,
-                               name="ra_event_sink",
+                               name="event_sink",
                                # inputs: time sequence of I,Q values,
                                # peak, rms, Event MJD
                                in_sig=[(np.complex64, int(vlen))],
@@ -92,6 +93,9 @@ class ra_event_sink(gr.sync_block):
         self.bandwidthHz = float(bandwidth)
         self.frequencyHz = float(frequency)
         self.gain1 = float(gain1)
+        # without these two, the gains in the settings file are kept
+        self.gain2 = None if gain2 is None else float(gain2)
+        self.gain3 = None if gain3 is None else float(gain3)
         self.obs = radioastronomy.Spectrum(nChan=0, nSamples=vlen)
         # now transfer parameters to the observations file
         self.setupdir = "./"
@@ -112,6 +116,7 @@ class ra_event_sink(gr.sync_block):
         if self.bandwidthHz > 50.e6:
             print("Invalid Bandwidth: ", self.bandwidthHz)
             self.bandwidthHz = 10.e6
+        self.obs.bandwidthHz = self.bandwidthHz
         print("Setting Bandwidth: %10.6f MHz" % (1.E-6*self.obs.bandwidthHz))
         self.obs.dt = 1./np.fabs(self.obs.bandwidthHz)
         t = -self.obs.dt * self.obs.refSample
@@ -131,10 +136,10 @@ class ra_event_sink(gr.sync_block):
         """
         frequencyHz = float(frequencyHz)
         if frequencyHz < 10000.:
-            print("Invalid Frequency: %12.3f (Hz)" % (self.freqeuncyHz))
-            frequencyHz + 2.5e6
-            
+            print("Invalid Frequency: %12.3f (Hz)" % (frequencyHz))
+
         self.frequencyHz = frequencyHz
+        self.obs.centerFreqHz = self.frequencyHz
         if doSave:
             self.obs.write_ascii_file(self.setupdir, self.noteName)
 
@@ -183,11 +188,31 @@ class ra_event_sink(gr.sync_block):
         if doSave:
             self.obs.write_ascii_file(self.setupdir, self.noteName)
 
+    def set_gain2(self, gain2, doSave=True):
+        """
+        Save the second SDR Gain parameter (dB)
+        """
+        self.gain2 = float(gain2)
+        self.obs.gains[1] = self.gain2
+        print("Gain 2: %7.2f" % (self.gain2))
+        if doSave:
+            self.obs.write_ascii_file(self.setupdir, self.noteName)
+
+    def set_gain3(self, gain3, doSave=True):
+        """
+        Save the third SDR Gain parameter (dB)
+        """
+        self.gain3 = float(gain3)
+        self.obs.gains[2] = self.gain3
+        print("Gain 3: %7.2f" % (self.gain3))
+        if doSave:
+            self.obs.write_ascii_file(self.setupdir, self.noteName)
+
     def set_gain(self, gain1, doSave=True):
         """
         Save SDR Gain parameter (dB) alias
         """
-        self.set_gain1( self, gain1, doSave)
+        self.set_gain1(gain1, doSave)
 
     def set_telaz(self, telaz, doSave=True):
         """
@@ -210,7 +235,7 @@ class ra_event_sink(gr.sync_block):
         self.obs.xdata = np.zeros(self.vlen)
         self.obs.ydataA = np.zeros(self.vlen)
         self.obs.ydataB = np.zeros(self.vlen)
-        self.obs.refsample = self.vlen/2.
+        self.obs.refSample = self.vlen/2
         self.obs.count = 1
         if doSave:
             self.obs.write_ascii_file(self.setupdir, self.noteName)
@@ -247,6 +272,7 @@ class ra_event_sink(gr.sync_block):
                         pformat = "! Create the Note file %s, and try again !" 
                         print(pformat % (self.noteName))
         self.obs.read_spec_ast(self.setupdir + self.noteName)    # read the parameters 
+        self.obs.observer = self.observer        # the name in the window, not the one in the file
         self.obs.datadir = "../events/"          # writing events not spectra
         self.obs.nSpec = 0             # not working with spectra
         self.obs.nChan = 0
@@ -282,7 +308,9 @@ class ra_event_sink(gr.sync_block):
         self.obs.telaz = self.telaz
         self.obs.telel = self.telel
         self.obs.centerFreqHz = self.frequencyHz
-        self.obs.gains[0] = self.gain1
+        for i, gain in enumerate((self.gain1, self.gain2, self.gain3)):
+            if gain is not None:
+                self.obs.gains[i] = gain
 
         self.obs.datadir = "../events/"          # writing events not spectra
         self.obs.noteB = "Event Detection"
@@ -333,18 +361,18 @@ class ra_event_sink(gr.sync_block):
 
     def work(self, input_items, output_items):
         """
-        Work averages all input vectors and outputs one vector for each N inputs
+        Handle each vector with its own tags, also when several arrive together
         """
-        inn = input_items[0]    # vectors of I/Q (complex) samples
-        
-        # get the number of input vectors
-        nv = len(inn)           # number of events in this port
+        vectors = input_items[0]    # vectors of I/Q (complex) samples
+        for i, samples in enumerate(vectors):
+            self.write_event(samples, self.get_tags_in_window(0, i, i + 1))
+        return len(vectors)
 
-        # Get tags from ra_vevent block
-#        print 'preparing to get tags: ', nv
-#        tags = self.get_tags_in_window(0, 0, +self.vlen, pmt.to_pmt('event'))
-#
-        tags = self.get_tags_in_window(0, 0, +nv)
+    def write_event(self, samples, tags):
+        """
+        Write one vector to a file, if its tags say that it is a new event
+        """
+        new_event = False
         if len(tags) > 0:
             for tag in tags:
                 # print 'Event Tags detected in sink: ', len(tags)
@@ -352,6 +380,7 @@ class ra_event_sink(gr.sync_block):
                 value = pmt.to_python(tag.value)
                 if key == 'MJD':
                     self.emjd = value
+                    new_event = True
                     # print 'Tag MJD : %15.9f' % (self.emjd)
                 elif key == 'UTC':
                     self.eutc = value;
@@ -388,76 +417,38 @@ class ra_event_sink(gr.sync_block):
             #    (self.vmjd, self.vcount, self.nv))
             self.lastvmjd = self.vmjd
             
-        nout = 0
-        # assume events are not too rapid, only process last in block
-        if nv > 0:
-            i = nv - 1
-            # get the length of one input
-            samples = inn[i]
-            # if new mjd 
-            if self.emjd > self.lastmjd:
-                self.lastmjd = self.emjd
-                self.obs.ydataA = samples.real
-                self.obs.ydataB = samples.imag
-                utc = jdutil.mjd_to_datetime(self.emjd)
-                self.obs.utc = utc
-                # recompute LST, RA, Dec from event time
-                self.obs.azel2radec()
-                self.obs.emjd = self.emjd
-                self.obs.epeak = self.epeak
-                self.obs.erms = self.erms
-                # create file name from event time
-                strnow = utc.isoformat()
-                datestr = strnow.split('.')
-                daypart = datestr[0]
-                if len(datestr) > 1:
-                    milliseconds = datestr[1]            # need to add milliseconds to file name
-                else:
-                    milliseconds = "000"                 # rare case of no milliseconds
-                milliseconds = milliseconds[0:3]     # millisconds to 100 micro
-                microseconds = "%04d00" % int(milliseconds)
-                yymmdd = daypart[2:19]
-                # try to remove duplicate tags following
-                tags = self.get_tags_in_window(0, 0, +2*self.vlen)
-                if self.record == radioastronomy.INTRECORD:
-#                    if self.erms == self.lastRms:
-#                        #print("Duplicate Event, not writing!")
-#                        print("RMS == last RMS: %7.3f" % (self.erms))
-#                        continue;
-                    #remove : from time
-                    # if new version of code with sepearate UTC part of time
-                    # eutc is in untis of fractions of a day
-                    if self.eutc != 0.:
-                        hour,minute,sec,micro = jdutil.days_to_hmsm( self.eutc)
-                        emjd = int(self.emjd)
-                        hhmmss = "%02d%02d%02d" % (hour,minute,sec)
-                        jd = jdutil.mjd_to_jd( self.emjd)
-                        yy,mm,dd = jdutil.jd_to_date(jd)
-                        yy = yy % 100   # only need the last 2 digits
-                        dd = int(dd)
-                        yymmdd = "%02d-%02d-%02d" % (yy,mm, dd)
-                        microseconds = "%06d" % micro
-                        if self.ecount < 2:
-                            print("MJD: %.0f %0.9f" % ( emjd, self.eutc))
-                            print("MJD: %0.9f" % ( self.emjd))
-                        self.emjd = float(emjd) + float(self.eutc)
-                        self.eutc = float(0.0)
-                        milliseconds = microseconds[0:3]
-                    else:
-                        yymmdd = yymmdd.replace(":", "")
-                    yymmdd = yymmdd + "T" + hhmmss + "_" + milliseconds
-                    outname = yymmdd + '.eve'   # tag as an event
-                    self.obs.writecount = self.obs.writecount + 1
-                    # need to keep track of total number of spectra averaged
-                    self.obs.write_ascii_file(self.obs.datadir, outname)
-                    print('\a')  # ring the terminal bell
-                self.ecount = self.ecount + 1
-                self.lastRms = self.erms
-            nout = nout+1
-            # try to prevent duplicate 
-            # output latest event count
-        # report all vectors processed
-        return nv
+        if new_event:
+            self.lastmjd = self.emjd
+            self.obs.ydataA = samples.real
+            self.obs.ydataB = samples.imag
+            self.obs.nSamples = len(samples)
+            self.obs.refSample = len(samples)/2    # event is in middle of time sequence
+            if self.eutc != 0.:
+                # the fraction of the day comes separately, to keep the microseconds
+                day = int(self.emjd)
+                if self.ecount < 2:
+                    print("MJD: %d + %0.9f" % (day, self.eutc))
+                self.emjd = float(day) + self.eutc
+                utc = mjd_to_datetime(day, self.eutc)
+                self.eutc = 0.
+            else:
+                utc = mjd_to_datetime(self.emjd)
+            self.obs.utc = utc
+            # recompute LST, RA, Dec from event time
+            self.obs.azel2radec()
+            self.obs.emjd = self.emjd
+            self.obs.epeak = self.epeak
+            self.obs.erms = self.erms
+            if self.record == radioastronomy.INTRECORD:
+                name = utc
+                while os.path.exists(self.obs.datadir + file_name(name)):    # another event in this millisecond
+                    name += datetime.timedelta(milliseconds=1)
+                self.obs.writecount = self.obs.writecount + 1
+                # need to keep track of total number of spectra averaged
+                self.obs.write_ascii_file(self.obs.datadir, file_name(name))
+                print('\a')  # ring the terminal bell
+            self.ecount = self.ecount + 1
+            self.lastRms = self.erms
     # end event_sink()
 
 

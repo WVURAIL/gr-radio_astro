@@ -1,0 +1,54 @@
+id: radio_astro_hdf5_sink
+label: hdf5_sink (old name)
+category: '[RAIL]/Deprecated'
+flags: [ python, deprecated ]
+
+templates:
+  imports: from gnuradio import rail
+  make: rail.hdf5_sink(${intype}, ${n_inputs}, ${vec_length}, ${save_toggle}, ${fname}, ${pointing}, ${freq_start}, ${freq_step}, ${notes})
+  callbacks:
+    - set_save_toggle(${save_toggle})
+parameters:
+- id: intype
+  label: IO Type
+  dtype: enum
+  default: 'complex'
+  options: ['complex', 'float', 'int']
+  option_labels: ['Complex', 'Float', 'Int']
+  option_attributes:
+    type: [complex, float, int]
+- id: n_inputs
+  label: n_inputs
+  dtype: int
+  default: '1'
+- id: vec_length
+  label: vec_length
+  dtype: int
+- id: save_toggle
+  label: save_toggle
+  dtype: string
+- id: fname
+  label: filename
+  dtype: string
+- id: pointing
+  label: pointing
+  dtype: string
+- id: freq_start
+  label: freq_start
+  dtype: float
+- id: freq_step
+  label: freq_step
+  dtype: float
+- id: notes
+  label: notes
+  dtype: string
+
+inputs:
+- label: in
+  domain: stream
+  dtype: ${intype}
+  multiplicity: ${n_inputs}
+  vlen: ${vec_length}
+  optional: ...
+
+file_format: 1

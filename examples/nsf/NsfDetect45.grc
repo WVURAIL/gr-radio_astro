@@ -629,8 +629,8 @@ blocks:
     coordinate: [1000, 8]
     rotation: 0
     state: enabled
-- name: radio_astro_detect_0
-  id: radio_astro_detect
+- name: rail_detect_0
+  id: rail_detect
   parameters:
     affinity: ''
     alias: ''
@@ -650,8 +650,8 @@ blocks:
     coordinate: [560, 92.0]
     rotation: 0
     state: enabled
-- name: radio_astro_ra_event_log_0
-  id: radio_astro_ra_event_log
+- name: rail_event_log_0
+  id: rail_event_log
   parameters:
     affinity: ''
     alias: ''
@@ -667,8 +667,8 @@ blocks:
     coordinate: [832, 332.0]
     rotation: 0
     state: true
-- name: radio_astro_ra_event_sink_0
-  id: radio_astro_ra_event_sink
+- name: rail_event_sink_0
+  id: rail_event_sink
   parameters:
     affinity: ''
     alias: ''
@@ -718,11 +718,11 @@ blocks:
 connections:
 - [blocks_complex_to_float_0, '0', qtgui_histogram_sink_x_0, '0']
 - [blocks_complex_to_float_0, '1', qtgui_histogram_sink_x_0, '1']
-- [blocks_stream_to_vector_0, '0', radio_astro_detect_0, '0']
+- [blocks_stream_to_vector_0, '0', rail_detect_0, '0']
 - [blocks_vector_to_stream_0, '0', qtgui_time_sink_x_0_0, '0']
-- [radio_astro_detect_0, '0', blocks_vector_to_stream_0, '0']
-- [radio_astro_detect_0, '0', radio_astro_ra_event_log_0, '0']
-- [radio_astro_detect_0, '0', radio_astro_ra_event_sink_0, '0']
+- [rail_detect_0, '0', blocks_vector_to_stream_0, '0']
+- [rail_detect_0, '0', rail_event_log_0, '0']
+- [rail_detect_0, '0', rail_event_sink_0, '0']
 - [soapy_plutosdr_source_0_0, '0', blocks_complex_to_float_0, '0']
 - [soapy_plutosdr_source_0_0, '0', blocks_stream_to_vector_0, '0']
 

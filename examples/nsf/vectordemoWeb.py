@@ -21,7 +21,7 @@ import signal
 from argparse import ArgumentParser
 from gnuradio.eng_arg import eng_float, intx
 from gnuradio import eng_notation
-from gnuradio import radio_astro
+from gnuradio import rail
 import bokehgui
 
 
@@ -42,10 +42,10 @@ class vectordemoWeb(gr.top_block):
         ##################################################
         # Blocks
         ##################################################
-        self.radio_astro_ra_vmedian_0_0 = radio_astro.ra_vmedian(fftsize, 4)
-        self.radio_astro_ra_vmedian_0 = radio_astro.ra_vmedian(fftsize, 4)
-        self.radio_astro_ra_vave_0_0 = radio_astro.ra_vave(fftsize, 4)
-        self.radio_astro_ra_vave_0 = radio_astro.ra_vave(fftsize, 4)
+        self.rail_vmedian_0_0 = rail.vmedian(fftsize, 4)
+        self.rail_vmedian_0 = rail.vmedian(fftsize, 4)
+        self.rail_integration_0_0 = rail.integration(fftsize, 4)
+        self.rail_integration_0 = rail.integration(fftsize, 4)
         self.fft_vxx_0 = fft.fft_vcc(fftsize, True, window.blackmanharris(1024), False, 1)
         self.bokehgui_vector_sink_x_0 = bokehgui.vec_sink_f_proc(fftsize,
                              "",                     3                    )
@@ -66,7 +66,7 @@ class vectordemoWeb(gr.top_block):
         self.bokehgui_vector_sink_x_0_plot.set_y_label('Intensity' + '(' +'Counts'+')')
         self.bokehgui_vector_sink_x_0_plot.set_x_label('Samples' + '(' +""+')')
 
-        self.bokehgui_vector_sink_x_0_plot.set_x_values([1,fftsize])
+        self.bokehgui_vector_sink_x_0_plot.set_x_values(list(range(fftsize)))
         self.bokehgui_vector_sink_x_0_plot.enable_grid(False)
         self.bokehgui_vector_sink_x_0_plot.enable_axis_labels(True)
         self.bokehgui_vector_sink_x_0_plot.enable_legend(True)
@@ -113,13 +113,13 @@ class vectordemoWeb(gr.top_block):
         self.connect((self.blocks_keep_one_in_n_0_0, 0), (self.blocks_add_const_vxx_0_1, 0))
         self.connect((self.blocks_stream_to_vector_0, 0), (self.fft_vxx_0, 0))
         self.connect((self.blocks_throttle_0, 0), (self.blocks_keep_one_in_n_0, 0))
-        self.connect((self.blocks_throttle_0, 0), (self.radio_astro_ra_vave_0, 0))
-        self.connect((self.blocks_throttle_0, 0), (self.radio_astro_ra_vmedian_0, 0))
+        self.connect((self.blocks_throttle_0, 0), (self.rail_integration_0, 0))
+        self.connect((self.blocks_throttle_0, 0), (self.rail_vmedian_0, 0))
         self.connect((self.fft_vxx_0, 0), (self.blocks_complex_to_mag_0, 0))
-        self.connect((self.radio_astro_ra_vave_0, 0), (self.radio_astro_ra_vave_0_0, 0))
-        self.connect((self.radio_astro_ra_vave_0_0, 0), (self.blocks_add_const_vxx_0, 0))
-        self.connect((self.radio_astro_ra_vmedian_0, 0), (self.radio_astro_ra_vmedian_0_0, 0))
-        self.connect((self.radio_astro_ra_vmedian_0_0, 0), (self.blocks_add_const_vxx_0_0, 0))
+        self.connect((self.rail_integration_0, 0), (self.rail_integration_0_0, 0))
+        self.connect((self.rail_integration_0_0, 0), (self.blocks_add_const_vxx_0, 0))
+        self.connect((self.rail_vmedian_0, 0), (self.rail_vmedian_0_0, 0))
+        self.connect((self.rail_vmedian_0_0, 0), (self.blocks_add_const_vxx_0_0, 0))
 
 
     def get_samp_rate(self):

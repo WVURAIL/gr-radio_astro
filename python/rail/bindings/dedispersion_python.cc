@@ -14,7 +14,7 @@
 /* BINDTOOL_GEN_AUTOMATIC(0)                                                       */
 /* BINDTOOL_USE_PYGCCXML(0)                                                        */
 /* BINDTOOL_HEADER_FILE(dedispersion.h)                                        */
-/* BINDTOOL_HEADER_FILE_HASH(a3198c10dad4ca3b239ab167a2fd9e7d)                     */
+/* BINDTOOL_HEADER_FILE_HASH(2b00369c3e9c39d2a59643a00d2cdb54)                     */
 /***********************************************************************************/
 
 #include <pybind11/complex.h>
@@ -23,14 +23,14 @@
 
 namespace py = pybind11;
 
-#include <gnuradio/radio_astro/dedispersion.h>
+#include <gnuradio/rail/dedispersion.h>
 // pydoc.h is automatically generated in the build directory
 #include <dedispersion_pydoc.h>
 
 void bind_dedispersion(py::module& m)
 {
 
-    using dedispersion    = gr::radio_astro::dedispersion;
+    using dedispersion    = gr::rail::dedispersion;
 
 
     py::class_<dedispersion, gr::block, gr::basic_block,
