@@ -19,6 +19,8 @@
  */
 
 /* HISTORY 
+ * 26Dec22 DJG do not round the RMS, weak signals got 0 and strong ones a negative number;
+ *             do not replace a small bandwidth by 2.5 MHz
  * 26Dec22 DJG when monitoring pass on all input vectors, not one from each call;
  *             put the tags of an event on that event, not on the next one;
  *             start with the first nonzero sample, however weak;
@@ -75,6 +77,8 @@ namespace gr {
         d_nt(nt)
     { if (vec_length < 32 || vec_length > MAX_VLEN)
         throw std::invalid_argument("detect: vec_length must be 32 to 16384 samples");
+      if (!(bw >= MIN_BW))
+        throw std::invalid_argument("detect: the bandwidth must be in Hz, 1000 or more");
       set_vlen( vec_length);  /* initialize all imput values */
       set_mode( nt);
       set_dms( dms);
@@ -283,9 +287,9 @@ namespace gr {
     void 
     detect_impl::set_bw ( float bw)
     {
-      if (bw < 1000.)
+      if (!(bw >= MIN_BW))
 	{printf("Input Bandwidth too small: %12.3f (Hz)\n", bw);
-	 bw = 2.5e6;
+	 return;              // go on with the bandwidth of before
 	}
       d_bw = bw;
       
@@ -476,9 +480,6 @@ namespace gr {
 		  (circular[inext2].imag() > nsigma_rms) ||
 		  (circular[inext2].imag() < -nsigma_rms))
 		{ // an event was found
-		  // truncate RMS for RMS matching
-		  rms = int( rms * 100000.); 
-		  rms = rms / 100000.;   
 		  imax2 = inext2;
 		  peak = sqrt(circular2[inext2]);
 		  // utc is the time of the first sample of this batch.
