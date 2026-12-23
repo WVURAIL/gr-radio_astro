@@ -63,7 +63,6 @@ namespace gr {
     void
     dedispersion_impl::forecast (int noutput_items, gr_vector_int &ninput_items_required)
     {
-      /* <+forecast+> e.g. ninput_items_required[0] = noutput_items */
       unsigned ninputs = ninput_items_required.size();
       for(unsigned int i = 0; i < ninputs; i++)
        	    ninput_items_required[i] = noutput_items;
@@ -89,26 +88,22 @@ namespace gr {
     int
     dedispersion_impl::dedisperse(const float *input, float *output)
     {
-      //outbuf = (float *) //create fresh one if necessary
+      // The delay in ms is 4148808 * DM / f^2, with f in MHz.
       float dmk = 4148808/d_t_int;
       int shift;
       float f_low = d_f_obs - d_bw/2;
       float inv_f_low_sq = 1/(f_low*f_low);
-      //std::cout << input[10*d_vec_length + 20] << " " << input[31*d_vec_length + 0] <<"\n";
-      //for(unsigned int i=0; i < d_dms; i++){
-          //need to zero outbuf
-          for (unsigned int k=0; k < d_nt; k++){
-            output[k] = 0;
-          }
-          for(unsigned int j=0; j < d_vec_length; j++){
-            shift = round( dmk * d_dms * (inv_f_low_sq - 1/((d_bw*j/d_vec_length + f_low)*(d_bw*j/d_vec_length + f_low) )));
-            for(unsigned int k=0; k < d_nt; k++){
-              const int64_t offset = int64_t(k) - shift;
-              const int y = int((offset % d_nt + d_nt) % d_nt);
-              output[k] += input[y*d_vec_length+j];
-            }
-          }
-      //}
+      for (unsigned int k=0; k < d_nt; k++){
+        output[k] = 0;
+      }
+      for(unsigned int j=0; j < d_vec_length; j++){
+        shift = round( dmk * d_dms * (inv_f_low_sq - 1/((d_bw*j/d_vec_length + f_low)*(d_bw*j/d_vec_length + f_low) )));
+        for(unsigned int k=0; k < d_nt; k++){
+          const int64_t offset = int64_t(k) - shift;
+          const int y = int((offset % d_nt + d_nt) % d_nt);
+          output[k] += input[y*d_vec_length+j];
+        }
+      }
       return 0;
     }
 
