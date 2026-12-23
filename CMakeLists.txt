@@ -7,6 +7,8 @@ endif()
 
 find_package(Gnuradio "3.10" REQUIRED COMPONENTS runtime)
 include(GrPython)
+# GNU Radio's own pybind11, not one from an active Python environment such as conda
+find_package(pybind11 REQUIRED NO_SYSTEM_ENVIRONMENT_PATH)
 include(GrPybind)
 
 set(DSPIRA_BLOCKS

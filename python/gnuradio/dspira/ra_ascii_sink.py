@@ -222,6 +222,8 @@ class ra_ascii_sink(gr.sync_block):
     def set_nave(self, nave, dosave=True):
         self.nave = int(nave)
         self.obs.nave = self.nave
+        self.avecount = 0       # start a new average with the new length
+        self.startutc = datetime.datetime.utcnow()
         print('Average N Spectra: %d' % (self.nave))
         self.dt = self.obs.nmedian * self.vlen / self.obs.bandwidthHz
         self.average_sec = self.dt * self.nave
