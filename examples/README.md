@@ -8,3 +8,4 @@
 | [transient](transient/) | Andrew Dyck's search for pulsars and fast radio bursts, with simulated data |
 
 [Install gr-rail](../docs/installation.md) first. Then open a `.grc` file in GNU Radio Companion and press Run.
+For the programs in `nsf`, make a copy of the folder first, as [its guide](nsf/README.md#run-a-program) says.

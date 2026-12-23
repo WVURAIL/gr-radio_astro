@@ -1,10 +1,8 @@
 /*! \mainpage
 
-Welcome to the GNU Radio RAIL Block
+gr-rail holds GNU Radio blocks for radio astronomy, from the WVU Radio Astronomy
+Instrumentation Laboratory. They average, calibrate, record and search radio signals.
 
-This is the intro page for the Doxygen manual generated for the RAIL
-block (docs/doxygen/other/main_page.dox). Edit it to add more detailed
-documentation about the new GNU Radio modules contained in this
-project.
+The list of blocks is at https://github.com/WVURAIL/gr-rail/blob/main/docs/blocks.md
 
 */

@@ -7,7 +7,7 @@ sudo apt-get update
 sudo apt-get install gnuradio-dev gr-osmosdr airspy cmake build-essential git python3-ephem python3-h5py python3-matplotlib python3-yaml
 ```
 
-LimeSDR, PlutoSDR and SDRplay receivers need [their own drivers](receivers.md) as well.
+LimeSDR and SDRplay receivers need [their own drivers](receivers.md) as well, and so do Glen Langston's programs for the PlutoSDR.
 Then download, build, test and install:
 
 ```sh
@@ -29,14 +29,20 @@ For GNU Radio 3.8 or 3.7, use the `gr38` or `gr37-maint` branch of [gr-radio_ast
 
 ## Update
 
-Save copies of flowgraphs you changed. In the `gr-rail` folder, run `git pull --ff-only`.
+If you changed files in the `gr-rail` folder or ran Glen Langston's programs there, save copies of your files. The first command undoes all changes:
+
+```sh
+git restore .
+git pull --ff-only
+```
+
 Then repeat the `apt-get install`, build, test and install commands above; a new version can need more packages.
 If you run Glen Langston's programs, [update your copy of them](../examples/nsf/README.md#update-your-copy) as well.
 
 ## Older packages
 
 - **gr-radio_astro** can stay installed. Its programs and flowgraphs keep using its own blocks.
-- **dspira-software** and **lightwork-software** are now part of gr-rail. Uninstall them first: in the folder of each, run `sudo cmake --build build --target uninstall`.
+- **dspira-software** and **lightwork-software** are now part of gr-rail. Uninstall them first: in the folder of each, run `sudo xargs rm -f < build/install_manifest.txt`. The same command in the `gr-rail` folder removes gr-rail.
 
 If Companion still shows blocks of a package you removed, close it, delete its cache and start it again.
 The cache is `~/.cache/grc_gnuradio`, or `~/.cache/gnuradio/grc` on Ubuntu 26.04.
