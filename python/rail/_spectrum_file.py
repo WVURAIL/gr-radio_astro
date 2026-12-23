@@ -1,3 +1,10 @@
+#!/usr/bin/env python
+# -*- coding: utf-8 -*-
+#
+# Copyright 2026 WVU Radio Astronomy Instrumentation Laboratory.
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
 """Write recordings without replacing an earlier one."""
 
 from datetime import datetime, timedelta

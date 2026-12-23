@@ -42,6 +42,8 @@ If a receiver starts with zeros, it takes their duration as the receiver's delay
 
 **Dedispersion Search** and the detection blocks after it work on frames: 750 spectra of 400 channels, unless you change it. The flowgraphs in [examples/transient](../examples/transient/) show how to connect them.
 
+Keep each flowgraph that records in a folder of its own. **ASCII Spectrum Sink**, **Event Sink** and **Event Log** save in `../data`, `../events` and `../eventlog`, next to that folder.
+
 **CSV File Sink** and **HDF5 Sink** record only while their Save setting is True, and new ones start with False.
 
 The helper modules `radioastronomy`, `angles`, `mjd` and `filters` are installed with the blocks. They read and write Glen Langston's files.
