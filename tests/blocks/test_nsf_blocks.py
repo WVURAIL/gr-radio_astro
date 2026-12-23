@@ -66,10 +66,14 @@ class AveragingBlocks(unittest.TestCase):
             for n in (3, 4, 6):
                 with self.subTest(block=block.__name__, n=n):
                     output, _ = run_vectors(block(VLEN, n), self.data)
-                    expected = trimmed_mean(self.data, n)
-                    # the C++ block needs a few more spectra to finish the last average
-                    self.assertGreaterEqual(len(output), len(expected) - 1)
-                    np.testing.assert_allclose(output, expected[:len(output)], rtol=1e-5)
+                    np.testing.assert_allclose(output, trimmed_mean(self.data, n), rtol=1e-5)
+
+    def test_median_of_long_vectors(self):
+        for length in (4096, 16384):
+            with self.subTest(length=length):
+                data = np.random.default_rng(4).normal(10., 1., (8, length)).astype(np.float32)
+                output, _ = run_vectors(dspira.vmedian(length, 4), data)
+                np.testing.assert_allclose(output, trimmed_mean(data, 4), rtol=1e-5)
 
     def test_unsupported_lengths_are_refused(self):
         for length in (16, 32768):
