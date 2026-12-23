@@ -33,7 +33,6 @@ GR_PYTHON_INSTALL(
     __init__.py
     spectrometer_output.py
     spectrometer_display.py
-    horn_calibration.py
     systemp_calibration.py DESTINATION ${GR_PYTHON_DIR}/spectrometer_output
 )
 

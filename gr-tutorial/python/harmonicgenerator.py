@@ -48,7 +48,7 @@ class harmonicgenerator(gr.sync_block):
             # out[1] = output_items[1]
             # out[0] = numpy.sin(2*numpy.pi*self.f0*self.i/self.samprate)
             # out[1] = numpy.sin(2*numpy.pi*self.n*self.f0*self.i/self.samprate)
-        return len(output_items[:])
+        return 1
 
     def set_amplitude(self, amplitude):
         self.ampl = amplitude

@@ -68,7 +68,7 @@ class systemp_calibration(gr.sync_block):
             out0[:] = in0/(self.gain) - self.tsys
         elif self.collect == "hot":
             out0[:] = in0
-            self.hot[:] = in0
+            self.hot[:] = in0[-1]
             self.y = self.hot/self.cold
             self.y[self.y == 1] = 2
             self.tsys = (self.thot - self.y*self.tcold)/(self.y-1)
@@ -77,7 +77,7 @@ class systemp_calibration(gr.sync_block):
             
         elif self.collect == "cold":
             out0[:] = in0
-            self.cold[:] = in0
+            self.cold[:] = in0[-1]
             self.y = self.hot/self.cold
             self.y[self.y == 1] = 2
             self.tsys = (self.thot - self.y*self.tcold)/(self.y-1)
