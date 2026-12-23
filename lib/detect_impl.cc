@@ -19,7 +19,8 @@
  */
 
 /* HISTORY 
- * 26Dec22 DJG put the tags of an event on that event, not on the next one
+ * 26Dec22 DJG put the tags of an event on that event, not on the next one;
+ *             refuse vectors that do not fit in the buffer
  * 21Dec27 GIL complete conversion of inputs from MHz to Hz.
  * 21Dec21 GIL patch C++ errors
  * 21Dec10 GIL separate mjd and UTC calculations
@@ -41,6 +42,7 @@
 #include "detect_impl.h"
 #include <iostream>
 #include <chrono>
+#include <stdexcept>
 
 #define EPSILON 0.03    // define small value for waiting for data 
 
@@ -67,7 +69,9 @@ namespace gr {
         d_bw(bw),
         d_t_int(t_int),
         d_nt(nt)
-    { set_vlen( vec_length);  /* initialize all imput values */
+    { if (vec_length < 32 || vec_length > MAX_VLEN)
+        throw std::invalid_argument("detect: vec_length must be 32 to 2048 samples");
+      set_vlen( vec_length);  /* initialize all imput values */
       set_mode( nt);
       set_dms( dms);
       set_bw( bw);

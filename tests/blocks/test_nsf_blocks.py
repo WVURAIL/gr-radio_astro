@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Checks of the blocks that Glen Langston's NSF programs use."""
 import ast
+import configparser
 import datetime
 import glob
 import inspect
@@ -68,6 +69,14 @@ class AveragingBlocks(unittest.TestCase):
                     # the C++ block needs a few more spectra to finish the last average
                     self.assertGreaterEqual(len(output), len(expected) - 1)
                     np.testing.assert_allclose(output, expected[:len(output)], rtol=1e-5)
+
+    def test_unsupported_lengths_are_refused(self):
+        for length in (16, 4096):
+            with self.assertRaises(ValueError):
+                dspira.detect(length, 6., FREQUENCY, BANDWIDTH, 0., 2)
+        for length in (16, 32768):
+            with self.assertRaises(ValueError):
+                dspira.vmedian(length, 4)
 
     def test_median_removes_a_spike(self):
         self.data[1, 5] = 1.e4
@@ -230,6 +239,22 @@ class Programs(unittest.TestCase):
                     block = getattr(dspira, function.attr)
                     count = self.ARGUMENTS.get(function.attr) or len(inspect.signature(block.__init__).parameters) - 1
                     self.assertEqual(len(call.args), count, f"{path.name} line {call.lineno}: {function.attr}")
+
+    def test_detector_gets_vectors_it_can_hold(self):
+        count = 0
+        for path in sorted(NSF.glob("*.py")):
+            tree = ast.parse(path.read_text())
+            settings = configparser.ConfigParser()
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Assign) and getattr(node.targets[-1], "id", "") == "ObsName":
+                    settings.read(NSF / (node.value.value + ".conf"))
+            fftsize = settings.getint("main", "fftsize", fallback=1024)
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "detect":
+                    length = eval(ast.unparse(node.args[0]), {"fftsize": fftsize, "min": min})
+                    self.assertIn(length, (1024, 2048), path.name)
+                    count += 1
+        self.assertEqual(count, 25)
 
     def test_settings_files_exist(self):
         for path in sorted(NSF.glob("*.py")):

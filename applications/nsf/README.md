@@ -70,4 +70,5 @@ These differences change the recorded data:
 
 - Each event file has the time, peak and noise level of its own event. In versions since 2021 it has those of the event before.
 - Saved spectra count each input spectrum once, also when several arrive together.
+- `NsfWatch90`, `NsfWatch90NoGui` and `NsfWatch100NoGui` record events of 2048 samples, the most the detector can hold. They asked for 4096, so half of the samples were lost.
 - `NsfIntegrate60` and `NsfWatch60` do not turn on automatic IQ balance. With a LimeSDR Mini it nearly removed the I channel within 40 seconds.
