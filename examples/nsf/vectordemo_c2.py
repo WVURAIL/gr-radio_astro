@@ -8,7 +8,7 @@
 # Title: Vector median comparison
 # Author: Glen Langston
 # Description: This GRC demo compares the outputs of average and median with straght vector plotting
-# GNU Radio version: 3.10.0.0-rc1
+# GNU Radio version: 3.10.1.1
 
 from packaging.version import Version as StrictVersion
 
@@ -148,7 +148,6 @@ class vectordemo_c2(gr.top_block, Qt.QWidget):
         self.analog_sig_source_x_0_0 = analog.sig_source_c(samp_rate, analog.GR_COS_WAVE, 2e5, .05, 0, 0)
         self.analog_sig_source_x_0 = analog.sig_source_c(samp_rate, analog.GR_COS_WAVE, 3e5, .1, 0, 0)
         self.analog_noise_source_x_0 = analog.noise_source_c(analog.GR_GAUSSIAN, 1, 0)
-
 
 
         ##################################################

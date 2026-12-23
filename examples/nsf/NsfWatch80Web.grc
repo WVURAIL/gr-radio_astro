@@ -539,8 +539,8 @@ blocks:
     option: device
     section: main
     type: string
-    value: airspy,bias=1,pack=1
-    writeback: Device
+    value: SDRPlay RSP1A
+    writeback: (Device).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -658,7 +658,7 @@ blocks:
     section: main
     type: string
     value: Science Aficionado
-    writeback: observer
+    writeback: (observer).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -687,7 +687,7 @@ blocks:
     section: main
     type: string
     value: Bubble Wrap Horn
-    writeback: Telescope
+    writeback: (Telescope).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -900,12 +900,12 @@ blocks:
     azimuth: Azimuth
     bandwidth: Bandwidth
     comment: ''
-    device: device_save
+    device: Device
     elevation: Elevation
     frequency: Frequency
-    gain1: float(IF_attn)
-    gain2: float(Gain2)
-    gain3: float(Gain1)
+    gain1: float(Gain1)
+    gain2: float(IF_attn)
+    gain3: float(IF_attn)
     maxoutbuf: '0'
     minoutbuf: '0'
     nave: nAve
@@ -914,7 +914,7 @@ blocks:
     obstype: '0'
     record: Record
     setup: ObsName+".not"
-    site: telescope_save
+    site: Telescope
     vlen: fftsize
   states:
     bus_sink: false
@@ -934,7 +934,9 @@ blocks:
     device: Device
     elevation: Elevation
     frequency: Frequency
-    gain1: float(IF_attn)
+    gain1: float(Gain1)
+    gain2: float(IF_attn)
+    gain3: float(IF_attn)
     note: Event Detection
     observer: Observer
     record: 'True'

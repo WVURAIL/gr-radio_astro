@@ -28,7 +28,6 @@ from gnuradio import eng_notation
 from gnuradio import qtgui
 import sip
 from gnuradio import blocks
-from gnuradio import rail
 from gnuradio import gr
 from gnuradio.filter import firdes
 from gnuradio.fft import window
@@ -36,6 +35,7 @@ import sys
 import signal
 from argparse import ArgumentParser
 from gnuradio.eng_arg import eng_float, intx
+from gnuradio import rail
 from gnuradio.qtgui import Range, RangeWidget
 from PyQt5 import QtCore
 import configparser
@@ -94,6 +94,11 @@ class NsfDetectHist60(gr.top_block, Qt.QWidget):
         try: observer_save = self._observer_save_config.get('main', 'observer')
         except: observer_save = 'Science Aficionado'
         self.observer_save = observer_save
+        self._nsigmas_config = configparser.ConfigParser()
+        self._nsigmas_config.read(ConfigFile)
+        try: nsigmas = self._nsigmas_config.getfloat('main', 'nsimga')
+        except: nsigmas = 5.0
+        self.nsigmas = nsigmas
         self._fftsize_save_config = configparser.ConfigParser()
         self._fftsize_save_config.read(ConfigFile)
         try: fftsize_save = self._fftsize_save_config.getint('main', 'samplesize')
@@ -129,7 +134,7 @@ class NsfDetectHist60(gr.top_block, Qt.QWidget):
         try: Azimuth_save = self._Azimuth_save_config.getfloat('main', 'azimuth')
         except: Azimuth_save = 180.
         self.Azimuth_save = Azimuth_save
-        self.nsigma = nsigma = 5.0
+        self.nsigma = nsigma = nsigmas
         self.fftsize = fftsize = fftsize_save
         self.Telescope = Telescope = telescope_save
         self.Observer = Observer = observer_save
@@ -146,7 +151,7 @@ class NsfDetectHist60(gr.top_block, Qt.QWidget):
         ##################################################
         # Blocks
         ##################################################
-        self._nsigma_range = Range(0., 10., .1, 5.0, 100)
+        self._nsigma_range = Range(0., 10., .1, nsigmas, 100)
         self._nsigma_win = RangeWidget(self._nsigma_range, self.set_nsigma, "N Sigma", "counter", float, QtCore.Qt.Horizontal)
         self.top_grid_layout.addWidget(self._nsigma_win, 7, 0, 1, 2)
         for r in range(7, 8):
@@ -306,7 +311,7 @@ class NsfDetectHist60(gr.top_block, Qt.QWidget):
         self.rtlsdr_source_0.set_bb_gain(float(Gain2), 0)
         self.rtlsdr_source_0.set_antenna('', 0)
         self.rtlsdr_source_0.set_bandwidth(Bandwidth, 0)
-        self.rail_event_sink_0 = rail.event_sink(ObsName+".not", fftsize, Frequency, Bandwidth, EventMode, 'Event Detection', Observer, Telescope, Device, Gain1, Azimuth, Elevation)
+        self.rail_event_sink_0 = rail.event_sink(ObsName+".not", fftsize, Frequency, Bandwidth, EventMode, 'Event Detection', Observer, Telescope, Device, float(Gain1), Azimuth, Elevation, float(Gain2), float(Gain2))
         self.rail_detect_0 = rail.detect(fftsize, nsigma, Frequency, Bandwidth, fftsize/Bandwidth, Mode)
         self.qtgui_histogram_sink_x_0 = qtgui.histogram_sink_f(
             fftsize,
@@ -362,8 +367,8 @@ class NsfDetectHist60(gr.top_block, Qt.QWidget):
         ##################################################
         # Connections
         ##################################################
-        self.connect((self.blocks_complex_to_float_0, 1), (self.qtgui_histogram_sink_x_0, 1))
         self.connect((self.blocks_complex_to_float_0, 0), (self.qtgui_histogram_sink_x_0, 0))
+        self.connect((self.blocks_complex_to_float_0, 1), (self.qtgui_histogram_sink_x_0, 1))
         self.connect((self.blocks_stream_to_vector_0, 0), (self.rail_detect_0, 0))
         self.connect((self.rail_detect_0, 0), (self.rail_event_sink_0, 0))
         self.connect((self.rtlsdr_source_0, 0), (self.blocks_complex_to_float_0, 0))
@@ -425,7 +430,7 @@ class NsfDetectHist60(gr.top_block, Qt.QWidget):
         self._device_save_config.read(self.ConfigFile)
         if not self._device_save_config.has_section('main'):
         	self._device_save_config.add_section('main')
-        self._device_save_config.set('main', 'device', str(self.Device))
+        self._device_save_config.set('main', 'device', str((self.Device).replace("%", "%%")))
         self._device_save_config.write(open(self.ConfigFile, 'w'))
         self._fftsize_save_config = configparser.ConfigParser()
         self._fftsize_save_config.read(self.ConfigFile)
@@ -433,17 +438,23 @@ class NsfDetectHist60(gr.top_block, Qt.QWidget):
         	self._fftsize_save_config.add_section('main')
         self._fftsize_save_config.set('main', 'samplesize', str(self.fftsize))
         self._fftsize_save_config.write(open(self.ConfigFile, 'w'))
+        self._nsigmas_config = configparser.ConfigParser()
+        self._nsigmas_config.read(self.ConfigFile)
+        if not self._nsigmas_config.has_section('main'):
+        	self._nsigmas_config.add_section('main')
+        self._nsigmas_config.set('main', 'nsimga', str(self.nsigma))
+        self._nsigmas_config.write(open(self.ConfigFile, 'w'))
         self._observer_save_config = configparser.ConfigParser()
         self._observer_save_config.read(self.ConfigFile)
         if not self._observer_save_config.has_section('main'):
         	self._observer_save_config.add_section('main')
-        self._observer_save_config.set('main', 'observer', str(self.Observer))
+        self._observer_save_config.set('main', 'observer', str((self.Observer).replace("%", "%%")))
         self._observer_save_config.write(open(self.ConfigFile, 'w'))
         self._telescope_save_config = configparser.ConfigParser()
         self._telescope_save_config.read(self.ConfigFile)
         if not self._telescope_save_config.has_section('main'):
         	self._telescope_save_config.add_section('main')
-        self._telescope_save_config.set('main', 'telescope', str(self.Telescope))
+        self._telescope_save_config.set('main', 'telescope', str((self.Telescope).replace("%", "%%")))
         self._telescope_save_config.write(open(self.ConfigFile, 'w'))
 
     def get_telescope_save(self):
@@ -459,6 +470,13 @@ class NsfDetectHist60(gr.top_block, Qt.QWidget):
     def set_observer_save(self, observer_save):
         self.observer_save = observer_save
         self.set_Observer(self.observer_save)
+
+    def get_nsigmas(self):
+        return self.nsigmas
+
+    def set_nsigmas(self, nsigmas):
+        self.nsigmas = nsigmas
+        self.set_nsigma(self.nsigmas)
 
     def get_fftsize_save(self):
         return self.fftsize_save
@@ -514,6 +532,12 @@ class NsfDetectHist60(gr.top_block, Qt.QWidget):
 
     def set_nsigma(self, nsigma):
         self.nsigma = nsigma
+        self._nsigmas_config = configparser.ConfigParser()
+        self._nsigmas_config.read(self.ConfigFile)
+        if not self._nsigmas_config.has_section('main'):
+        	self._nsigmas_config.add_section('main')
+        self._nsigmas_config.set('main', 'nsimga', str(self.nsigma))
+        self._nsigmas_config.write(open(self.ConfigFile, 'w'))
         self.rail_detect_0.set_dms(self.nsigma)
 
     def get_fftsize(self):
@@ -541,7 +565,7 @@ class NsfDetectHist60(gr.top_block, Qt.QWidget):
         self._telescope_save_config.read(self.ConfigFile)
         if not self._telescope_save_config.has_section('main'):
         	self._telescope_save_config.add_section('main')
-        self._telescope_save_config.set('main', 'telescope', str(self.Telescope))
+        self._telescope_save_config.set('main', 'telescope', str((self.Telescope).replace("%", "%%")))
         self._telescope_save_config.write(open(self.ConfigFile, 'w'))
         self.rail_event_sink_0.set_telescope(self.Telescope)
 
@@ -555,7 +579,7 @@ class NsfDetectHist60(gr.top_block, Qt.QWidget):
         self._observer_save_config.read(self.ConfigFile)
         if not self._observer_save_config.has_section('main'):
         	self._observer_save_config.add_section('main')
-        self._observer_save_config.set('main', 'observer', str(self.Observer))
+        self._observer_save_config.set('main', 'observer', str((self.Observer).replace("%", "%%")))
         self._observer_save_config.write(open(self.ConfigFile, 'w'))
         self.rail_event_sink_0.set_observer(self.Observer)
 
@@ -572,6 +596,8 @@ class NsfDetectHist60(gr.top_block, Qt.QWidget):
 
     def set_Gain2(self, Gain2):
         self.Gain2 = Gain2
+        self.rail_event_sink_0.set_gain2(float(self.Gain2))
+        self.rail_event_sink_0.set_gain3(float(self.Gain2))
         self.rtlsdr_source_0.set_if_gain(float(self.Gain2), 0)
         self.rtlsdr_source_0.set_bb_gain(float(self.Gain2), 0)
 
@@ -587,7 +613,7 @@ class NsfDetectHist60(gr.top_block, Qt.QWidget):
         	self._Gain1s_config.add_section('main')
         self._Gain1s_config.set('main', 'gain1', str(self.Gain1))
         self._Gain1s_config.write(open(self.ConfigFile, 'w'))
-        self.rail_event_sink_0.set_gain1(self.Gain1)
+        self.rail_event_sink_0.set_gain1(float(self.Gain1))
         self.rtlsdr_source_0.set_gain(self.Gain1, 0)
 
     def get_Frequency(self):
@@ -639,7 +665,7 @@ class NsfDetectHist60(gr.top_block, Qt.QWidget):
         self._device_save_config.read(self.ConfigFile)
         if not self._device_save_config.has_section('main'):
         	self._device_save_config.add_section('main')
-        self._device_save_config.set('main', 'device', str(self.Device))
+        self._device_save_config.set('main', 'device', str((self.Device).replace("%", "%%")))
         self._device_save_config.write(open(self.ConfigFile, 'w'))
         self.rail_event_sink_0.set_device(self.Device)
 

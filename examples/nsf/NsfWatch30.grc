@@ -87,7 +87,7 @@ blocks:
     option: Bandwidth
     section: main
     type: real
-    value: 10.e6
+    value: 3.e6
     writeback: Bandwidth
   states:
     bus_sink: false
@@ -379,7 +379,7 @@ blocks:
     section: main
     type: string
     value: airspy,bias=1,pack=1
-    writeback: Device
+    writeback: (Device).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -513,7 +513,7 @@ blocks:
     section: main
     type: string
     value: Science Aficionado
-    writeback: observer
+    writeback: (observer).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -530,7 +530,7 @@ blocks:
     section: main
     type: string
     value: Bubble Wrap Horn
-    writeback: Telescope
+    writeback: (Telescope).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -1210,6 +1210,8 @@ blocks:
     elevation: Elevation
     frequency: Frequency
     gain1: float(Gain1)
+    gain2: float(Gain2)
+    gain3: float(Gain3)
     note: Event Detection
     observer: observer
     record: EventMode

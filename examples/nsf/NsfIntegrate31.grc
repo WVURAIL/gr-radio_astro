@@ -87,7 +87,7 @@ blocks:
     option: Bandwidth
     section: main
     type: real
-    value: 6.e6
+    value: 3.1e6
     writeback: Bandwidth
   states:
     bus_sink: false
@@ -112,7 +112,7 @@ blocks:
   id: variable
   parameters:
     comment: ''
-    value: '"ip:pluto.local"'
+    value: device_save
   states:
     bus_sink: false
     bus_source: false
@@ -273,7 +273,7 @@ blocks:
     options: '[0, 1, 2]'
     orient: Qt.QHBoxLayout
     type: int
-    value: '1'
+    value: '0'
     widget: radio_buttons
   states:
     bus_sink: false
@@ -335,8 +335,8 @@ blocks:
     option: device
     section: main
     type: string
-    value: airspy,bias=1,pack=1
-    writeback: Device
+    value: uri=ip:pluto.local
+    writeback: (Device).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -444,7 +444,7 @@ blocks:
     section: main
     type: string
     value: Science Aficionado
-    writeback: observer
+    writeback: (observer).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -503,7 +503,7 @@ blocks:
     section: main
     type: string
     value: Bubble Wrap Horn
-    writeback: Telescope
+    writeback: (Telescope).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -556,23 +556,6 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate: [984, 684]
-    rotation: 0
-    state: enabled
-- name: xaxis_save_0
-  id: variable_config
-  parameters:
-    comment: ''
-    config_file: ConfigFile
-    option: Xaxis
-    section: main
-    type: int
-    value: '0'
-    writeback: Xaxis
-  states:
-    bus_sink: false
-    bus_source: false
-    bus_structure: null
-    coordinate: [993, 491]
     rotation: 0
     state: enabled
 - name: xmins
@@ -950,7 +933,7 @@ blocks:
     azimuth: Azimuth
     bandwidth: Bandwidth
     comment: ''
-    device: device_save
+    device: Device
     elevation: Elevation
     frequency: Frequency
     gain1: float(Gain1)

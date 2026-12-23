@@ -8,7 +8,7 @@
 # Title: NsfIntegrate: Average Astronomical Obs.
 # Author: Glen Langston -- NSF 25 Jan 24
 # Description: Astronomy with AIRSPY-mini  Dongle - Speed up Plot
-# GNU Radio version: 3.10.5.1
+# GNU Radio version: 3.10.1.1
 
 from packaging.version import Version as StrictVersion
 
@@ -117,7 +117,7 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
         try: telescope_save = self._telescope_save_config.get('main', 'telescope')
         except: telescope_save = 'Bubble Wrap Horn'
         self.telescope_save = telescope_save
-        self.tAve = tAve = (int( nAves * fftsize * 256 / Bandwidth))
+        self.tAve = tAve = int( nAves * fftsize * 256 / Bandwidth)
         self._observers_save_config = configparser.ConfigParser()
         self._observers_save_config.read(ConfigFile)
         try: observers_save = self._observers_save_config.get('main', 'observers')
@@ -170,14 +170,13 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
         self.Gain3 = Gain3 = Gain3s
         self.Gain2 = Gain2 = Gain2s
         self.Gain1 = Gain1 = Gain1s
-        self.Elevation = Elevation = (int(int(Elevation_save/10.)*10.))
+        self.Elevation = Elevation = int(int(Elevation_save/10.)*10.)
         self.Device = Device = device_save
-        self.Azimuth = Azimuth = (int(int(Azimuth_save/5)*5))
+        self.Azimuth = Azimuth = int(int(Azimuth_save/5)*5)
 
         ##################################################
         # Blocks
         ##################################################
-
         # Create the options list
         self._units_options = [0, 1, 2, 3]
         # Create the labels list
@@ -484,8 +483,8 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
         self.rail_vmedian_0_0_0_0 = rail.vmedian(fftsize, 4)
         self.rail_vmedian_0_0_0 = rail.vmedian(fftsize, 4)
         self.rail_vmedian_0_0 = rail.vmedian(fftsize, 4)
-        self.rail_calibrated_integration_1 = rail.calibrated_integration(ObsName+".not", observer, fftsize, Frequency, Bandwidth, Azimuth, Elevation, Record, obstype, (4**4), units, 295., 10.)
-        self.rail_ascii_sink_0 = rail.ascii_sink(ObsName+".not", observer, fftsize, Frequency, Bandwidth, Azimuth, Elevation, Record, obstype, (4**4), nAve, Telescope, Device, float(Gain1), float(Gain2), float(Gain3))
+        self.rail_calibrated_integration_1 = rail.calibrated_integration(ObsName+".not", observer, fftsize, Frequency, Bandwidth, Azimuth, Elevation, Record, obstype, 4**4, units, 295., 10.)
+        self.rail_ascii_sink_0 = rail.ascii_sink(ObsName+".not", observer, fftsize, Frequency, Bandwidth, Azimuth, Elevation, Record, obstype, 4**4, nAve, Telescope, Device, float(Gain1), float(Gain2), float(Gain3))
         self.qtgui_vector_sink_f_0_0 = qtgui.vector_sink_f(
             fftsize,
             xmins[Xaxis],
@@ -502,8 +501,7 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
         self.qtgui_vector_sink_f_0_0.enable_grid(False)
         self.qtgui_vector_sink_f_0_0.set_x_axis_units("")
         self.qtgui_vector_sink_f_0_0.set_y_axis_units("")
-        self.qtgui_vector_sink_f_0_0.set_ref_level((0.5*(ymins[units] + ymaxs[units])))
-
+        self.qtgui_vector_sink_f_0_0.set_ref_level(0.5*(ymins[units] + ymaxs[units]))
 
         labels = ['Latest', 'Median', 'Hot', 'Cold', 'Ref',
             '', '', '', '', '']
@@ -532,7 +530,7 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
         self.qtgui_histogram_sink_x_0 = qtgui.histogram_sink_f(
             fftsize,
             100,
-            (-.5),
+            -.5,
             .5,
             "",
             2,
@@ -636,8 +634,8 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
         ##################################################
         # Connections
         ##################################################
-        self.connect((self.blocks_complex_to_float_0, 0), (self.qtgui_histogram_sink_x_0, 0))
         self.connect((self.blocks_complex_to_float_0, 1), (self.qtgui_histogram_sink_x_0, 1))
+        self.connect((self.blocks_complex_to_float_0, 0), (self.qtgui_histogram_sink_x_0, 0))
         self.connect((self.blocks_complex_to_mag_squared_0, 0), (self.rail_vmedian_0_0_0, 0))
         self.connect((self.blocks_stream_to_vector_0_0, 0), (self.fft_vxx_0, 0))
         self.connect((self.fft_vxx_0, 0), (self.blocks_complex_to_mag_squared_0, 0))
@@ -645,10 +643,10 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
         self.connect((self.osmosdr_source_0, 0), (self.blocks_stream_to_vector_0_0, 0))
         self.connect((self.rail_ascii_sink_0, 0), (self.Tremain, 0))
         self.connect((self.rail_calibrated_integration_1, 2), (self.qtgui_vector_sink_f_0_0, 2))
-        self.connect((self.rail_calibrated_integration_1, 1), (self.qtgui_vector_sink_f_0_0, 1))
-        self.connect((self.rail_calibrated_integration_1, 0), (self.qtgui_vector_sink_f_0_0, 0))
         self.connect((self.rail_calibrated_integration_1, 4), (self.qtgui_vector_sink_f_0_0, 4))
+        self.connect((self.rail_calibrated_integration_1, 0), (self.qtgui_vector_sink_f_0_0, 0))
         self.connect((self.rail_calibrated_integration_1, 3), (self.qtgui_vector_sink_f_0_0, 3))
+        self.connect((self.rail_calibrated_integration_1, 1), (self.qtgui_vector_sink_f_0_0, 1))
         self.connect((self.rail_vmedian_0_0, 0), (self.rail_vmedian_0_1, 0))
         self.connect((self.rail_vmedian_0_0_0, 0), (self.rail_vmedian_0_0_0_0, 0))
         self.connect((self.rail_vmedian_0_0_0_0, 0), (self.rail_vmedian_0_0, 0))
@@ -734,7 +732,7 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
         self._device_save_config.read(self.ConfigFile)
         if not self._device_save_config.has_section('main'):
         	self._device_save_config.add_section('main')
-        self._device_save_config.set('main', 'device', str(self.Device))
+        self._device_save_config.set('main', 'device', str((self.Device).replace("%", "%%")))
         self._device_save_config.write(open(self.ConfigFile, 'w'))
         self._fftsize_save_config = configparser.ConfigParser()
         self._fftsize_save_config.read(self.ConfigFile)
@@ -752,13 +750,13 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
         self._observers_save_config.read(self.ConfigFile)
         if not self._observers_save_config.has_section('main'):
         	self._observers_save_config.add_section('main')
-        self._observers_save_config.set('main', 'observers', str(self.observer))
+        self._observers_save_config.set('main', 'observers', str((self.observer).replace("%", "%%")))
         self._observers_save_config.write(open(self.ConfigFile, 'w'))
         self._telescope_save_config = configparser.ConfigParser()
         self._telescope_save_config.read(self.ConfigFile)
         if not self._telescope_save_config.has_section('main'):
         	self._telescope_save_config.add_section('main')
-        self._telescope_save_config.set('main', 'telescope', str(self.Telescope))
+        self._telescope_save_config.set('main', 'telescope', str((self.Telescope).replace("%", "%%")))
         self._telescope_save_config.write(open(self.ConfigFile, 'w'))
         self._xaxis_save_config = configparser.ConfigParser()
         self._xaxis_save_config.read(self.ConfigFile)
@@ -793,7 +791,7 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
 
     def set_nAves(self, nAves):
         self.nAves = nAves
-        self.set_tAve((int( self.nAves * self.fftsize * 256 / self.Bandwidth)))
+        self.set_tAve(int( self.nAves * self.fftsize * 256 / self.Bandwidth))
 
     def get_fftsize(self):
         return self.fftsize
@@ -808,7 +806,7 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
         self._fftsize_save_config.set('main', 'fftsize', str(self.fftsize))
         self._fftsize_save_config.write(open(self.ConfigFile, 'w'))
         self.set_nAve(int( self.tAve*self.Bandwidth/(self.fftsize*(4**4))) + 1)
-        self.set_tAve((int( self.nAves * self.fftsize * 256 / self.Bandwidth)))
+        self.set_tAve(int( self.nAves * self.fftsize * 256 / self.Bandwidth))
         self.set_xsteps([self.Bandwidth*1.E-6/self.fftsize, -self.Bandwidth*3.E5/(self.H1*self.fftsize), 1])
         self.rail_vmedian_0_0.set_vlen(self.fftsize)
         self.rail_vmedian_0_0_0.set_vlen(self.fftsize)
@@ -846,7 +844,7 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
         self._Bandwidths_config.write(open(self.ConfigFile, 'w'))
         self.set_nAve(int( self.tAve*self.Bandwidth/(self.fftsize*(4**4))) + 1)
         self.set_numin((self.Frequency - (self.Bandwidth/2.)))
-        self.set_tAve((int( self.nAves * self.fftsize * 256 / self.Bandwidth)))
+        self.set_tAve(int( self.nAves * self.fftsize * 256 / self.Bandwidth))
         self.set_xsteps([self.Bandwidth*1.E-6/self.fftsize, -self.Bandwidth*3.E5/(self.H1*self.fftsize), 1])
         self.osmosdr_source_0.set_sample_rate(self.Bandwidth)
         self.osmosdr_source_0.set_bandwidth(self.Bandwidth, 0)
@@ -930,14 +928,14 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
 
     def set_Elevation_save(self, Elevation_save):
         self.Elevation_save = Elevation_save
-        self.set_Elevation((int(int(self.Elevation_save/10.)*10.)))
+        self.set_Elevation(int(int(self.Elevation_save/10.)*10.))
 
     def get_Azimuth_save(self):
         return self.Azimuth_save
 
     def set_Azimuth_save(self, Azimuth_save):
         self.Azimuth_save = Azimuth_save
-        self.set_Azimuth((int(int(self.Azimuth_save/5)*5)))
+        self.set_Azimuth(int(int(self.Azimuth_save/5)*5))
 
     def get_yunits(self):
         return self.yunits
@@ -951,7 +949,7 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
     def set_ymins(self, ymins):
         self.ymins = ymins
         self.qtgui_vector_sink_f_0_0.set_y_axis(self.ymins[self.units], self.ymaxs[self.units])
-        self.qtgui_vector_sink_f_0_0.set_ref_level((0.5*(self.ymins[self.units] + self.ymaxs[self.units])))
+        self.qtgui_vector_sink_f_0_0.set_ref_level(0.5*(self.ymins[self.units] + self.ymaxs[self.units]))
 
     def get_ymaxs(self):
         return self.ymaxs
@@ -959,7 +957,7 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
     def set_ymaxs(self, ymaxs):
         self.ymaxs = ymaxs
         self.qtgui_vector_sink_f_0_0.set_y_axis(self.ymins[self.units], self.ymaxs[self.units])
-        self.qtgui_vector_sink_f_0_0.set_ref_level((0.5*(self.ymins[self.units] + self.ymaxs[self.units])))
+        self.qtgui_vector_sink_f_0_0.set_ref_level(0.5*(self.ymins[self.units] + self.ymaxs[self.units]))
 
     def get_xsteps(self):
         return self.xsteps
@@ -982,7 +980,7 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
         self.units = units
         self._units_callback(self.units)
         self.qtgui_vector_sink_f_0_0.set_y_axis(self.ymins[self.units], self.ymaxs[self.units])
-        self.qtgui_vector_sink_f_0_0.set_ref_level((0.5*(self.ymins[self.units] + self.ymaxs[self.units])))
+        self.qtgui_vector_sink_f_0_0.set_ref_level(0.5*(self.ymins[self.units] + self.ymaxs[self.units]))
         self.rail_calibrated_integration_1.set_units(self.units)
 
     def get_obstype(self):
@@ -1004,7 +1002,7 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
         self._observers_save_config.read(self.ConfigFile)
         if not self._observers_save_config.has_section('main'):
         	self._observers_save_config.add_section('main')
-        self._observers_save_config.set('main', 'observers', str(self.observer))
+        self._observers_save_config.set('main', 'observers', str((self.observer).replace("%", "%%")))
         self._observers_save_config.write(open(self.ConfigFile, 'w'))
         self.rail_ascii_sink_0.set_observers(self.observer)
         self.rail_calibrated_integration_1.set_observers(self.observer)
@@ -1046,7 +1044,7 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
         self._telescope_save_config.read(self.ConfigFile)
         if not self._telescope_save_config.has_section('main'):
         	self._telescope_save_config.add_section('main')
-        self._telescope_save_config.set('main', 'telescope', str(self.Telescope))
+        self._telescope_save_config.set('main', 'telescope', str((self.Telescope).replace("%", "%%")))
         self._telescope_save_config.write(open(self.ConfigFile, 'w'))
         self.rail_ascii_sink_0.set_site(self.Telescope)
 
@@ -1129,7 +1127,7 @@ class NsfIntegrate60(gr.top_block, Qt.QWidget):
         self._device_save_config.read(self.ConfigFile)
         if not self._device_save_config.has_section('main'):
         	self._device_save_config.add_section('main')
-        self._device_save_config.set('main', 'device', str(self.Device))
+        self._device_save_config.set('main', 'device', str((self.Device).replace("%", "%%")))
         self._device_save_config.write(open(self.ConfigFile, 'w'))
         self.rail_ascii_sink_0.set_device(self.Device)
 

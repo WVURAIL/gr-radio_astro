@@ -2,7 +2,7 @@
 # NOTEA     = Noise source + PlutoSdr
 # NOTEB     = Event Detection
 # OBSERVER  = Science Aficionado
-# DEVICE    = ip:pluto.local
+# DEVICE    = uri=ip:pluto.local
 # DATADIR   = ../data/
 # SITE      = Noise source + PlutoSdr
 # CITY      = Green Bank
