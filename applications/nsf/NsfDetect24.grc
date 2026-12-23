@@ -772,7 +772,7 @@ blocks:
 - name: rtlsdr_source_0
   id: rtlsdr_source
   parameters:
-    affinity: '3'
+    affinity: ''
     alias: ''
     ant0: ''
     ant1: ''

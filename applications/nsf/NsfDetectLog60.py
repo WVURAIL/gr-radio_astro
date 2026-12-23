@@ -344,7 +344,6 @@ class NsfDetectLog60(gr.top_block, Qt.QWidget):
         self.rtlsdr_source_0.set_bb_gain(float(Gain3), 0)
         self.rtlsdr_source_0.set_antenna('', 0)
         self.rtlsdr_source_0.set_bandwidth(Bandwidth, 0)
-        self.rtlsdr_source_0.set_processor_affinity([3])
         self.radio_astro_ra_event_sink_0 = dspira.ra_event_sink(ObsName+".not", fftsize, Frequency, Bandwidth, EventMode, 'Event Detection', Observer, Telescope, Device, float(Gain1), Azimuth, Elevation)
         self.radio_astro_ra_event_log_0 = dspira.ra_event_log('', 'Event Detection', fftsize, Bandwidth)
         self.radio_astro_detect_0 = dspira.detect(fftsize, nsigma, Frequency, Bandwidth, fftsize/Bandwidth, Mode)

@@ -44,3 +44,4 @@ Experimental lightning detectors save triggered files in their working directory
 
 To update, first save copies of flowgraphs you changed. Then run `git pull --ff-only` in the `dspira-software` folder,
 and repeat the `apt-get install`, build, test, and install commands above. A new version can need more packages.
+If you use the NSF programs, [update your copy](../applications/nsf/README.md#update-your-copy) as well.

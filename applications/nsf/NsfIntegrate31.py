@@ -381,8 +381,8 @@ class NsfIntegrate31(gr.top_block, Qt.QWidget):
         self.radio_astro_ra_vmedian_0_1 = dspira.ra_vmedian(fftsize, 4)
         self.radio_astro_ra_vmedian_0_0 = dspira.ra_vmedian(fftsize, 4)
         self.radio_astro_ra_vmedian_0 = dspira.ra_vmedian(fftsize, 4)
-        self.radio_astro_ra_integrate_1 = dspira.ra_integrate(ObsName+".not", observers_save, fftsize, Frequencys, Bandwidths, Azimuth, Elevation, Record, obstype, 4**4, units, 295., 10.)
-        self.radio_astro_ra_ascii_sink_0 = dspira.ra_ascii_sink(ObsName+".not", observer, fftsize, Frequencys, Bandwidths, Azimuth, Elevation, Record, obstype, 4**4, nAve, telescope_save, device_save, float(Gain1), float(Gain2), float(Gain2))
+        self.radio_astro_ra_integrate_1 = dspira.ra_integrate(ObsName+".not", observer, fftsize, Frequency, Bandwidth, Azimuth, Elevation, Record, obstype, 4**4, units, 295., 10.)
+        self.radio_astro_ra_ascii_sink_0 = dspira.ra_ascii_sink(ObsName+".not", observer, fftsize, Frequency, Bandwidth, Azimuth, Elevation, Record, obstype, 4**4, nAve, Telescope, device_save, float(Gain1), float(Gain2), float(Gain2))
         self.qtgui_vector_sink_f_0_0 = qtgui.vector_sink_f(
             fftsize,
             xmins[Xaxis],
@@ -651,8 +651,6 @@ class NsfIntegrate31(gr.top_block, Qt.QWidget):
     def set_Frequencys(self, Frequencys):
         self.Frequencys = Frequencys
         self.set_Frequency(self.Frequencys)
-        self.radio_astro_ra_ascii_sink_0.set_frequency(self.Frequencys)
-        self.radio_astro_ra_integrate_1.set_frequency(self.Frequencys)
 
     def get_Bandwidths(self):
         return self.Bandwidths
@@ -660,8 +658,6 @@ class NsfIntegrate31(gr.top_block, Qt.QWidget):
     def set_Bandwidths(self, Bandwidths):
         self.Bandwidths = Bandwidths
         self.set_Bandwidth(self.Bandwidths)
-        self.radio_astro_ra_ascii_sink_0.set_bandwidth(self.Bandwidths)
-        self.radio_astro_ra_integrate_1.set_bandwidth(self.Bandwidths)
 
     def get_fftsize_save(self):
         return self.fftsize_save
@@ -683,6 +679,8 @@ class NsfIntegrate31(gr.top_block, Qt.QWidget):
         self._Frequencys_config.set('main', 'Frequency', str(self.Frequency))
         self._Frequencys_config.write(open(self.ConfigFile, 'w'))
         self.set_numin((self.Frequency - (self.Bandwidth/2.)))
+        self.radio_astro_ra_ascii_sink_0.set_frequency(self.Frequency)
+        self.radio_astro_ra_integrate_1.set_frequency(self.Frequency)
         self.soapy_plutosdr_source_0.set_frequency(0, self.Frequency)
 
     def get_Bandwidth(self):
@@ -700,6 +698,8 @@ class NsfIntegrate31(gr.top_block, Qt.QWidget):
         self.set_numin((self.Frequency - (self.Bandwidth/2.)))
         self.set_samp_rate(int(self.Bandwidth))
         self.set_xsteps([self.Bandwidth*1.E-6/self.fftsize, -self.Bandwidth*3.E5/(self.H1*self.fftsize), 1])
+        self.radio_astro_ra_ascii_sink_0.set_bandwidth(self.Bandwidth)
+        self.radio_astro_ra_integrate_1.set_bandwidth(self.Bandwidth)
         self.soapy_plutosdr_source_0.set_sample_rate(0, self.Bandwidth)
 
     def get_xaxis_save(self):
@@ -715,7 +715,6 @@ class NsfIntegrate31(gr.top_block, Qt.QWidget):
     def set_telescope_save(self, telescope_save):
         self.telescope_save = telescope_save
         self.set_Telescope(self.telescope_save)
-        self.radio_astro_ra_ascii_sink_0.set_site(self.telescope_save)
 
     def get_observers_save(self):
         return self.observers_save
@@ -723,7 +722,6 @@ class NsfIntegrate31(gr.top_block, Qt.QWidget):
     def set_observers_save(self, observers_save):
         self.observers_save = observers_save
         self.set_observer(self.observers_save)
-        self.radio_astro_ra_integrate_1.set_observers(self.observers_save)
 
     def get_numin(self):
         return self.numin
@@ -862,6 +860,7 @@ class NsfIntegrate31(gr.top_block, Qt.QWidget):
         self._observers_save_config.set('main', 'observers', str(self.observer))
         self._observers_save_config.write(open(self.ConfigFile, 'w'))
         self.radio_astro_ra_ascii_sink_0.set_observers(self.observer)
+        self.radio_astro_ra_integrate_1.set_observers(self.observer)
 
     def get_nAve(self):
         return self.nAve
@@ -916,6 +915,7 @@ class NsfIntegrate31(gr.top_block, Qt.QWidget):
         	self._telescope_save_config.add_section('main')
         self._telescope_save_config.set('main', 'telescope', str(self.Telescope))
         self._telescope_save_config.write(open(self.ConfigFile, 'w'))
+        self.radio_astro_ra_ascii_sink_0.set_site(self.Telescope)
 
     def get_Record(self):
         return self.Record

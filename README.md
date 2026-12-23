@@ -12,9 +12,9 @@ Watch demonstrations on [DSPIRA's YouTube channel](https://www.youtube.com/@dspi
 | [applications/nsf](applications/nsf/) | Glen Langston's NSF programs for hydrogen spectra and event detection |
 | [examples](examples/) | 29 teaching flowgraphs, grouped by DSP topic |
 | [data-processing](data-processing/) | Calibration, sky maps, coordinate conversion, CSV export, and power plots |
-| [python/gnuradio/dspira](python/gnuradio/dspira/) | Python code of the 20 GNU Radio blocks |
-| [lib](lib/) | C++ code of two of those blocks |
-| [grc](grc/) | GNU Radio Companion definitions for those blocks |
+| [python/gnuradio/dspira](python/gnuradio/dspira/) | Python code of 18 GNU Radio blocks |
+| [lib](lib/) | C++ code of two more blocks |
+| [grc](grc/) | GNU Radio Companion definitions for all 20 blocks |
 | [docs](docs/) | Installation, receivers, compatibility, block reference, and file locations |
 | [tests](tests/) | Processing-block and observation-data checks |
 | [scripts](scripts/) | Catalog and flowgraph validation tools |

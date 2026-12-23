@@ -1,6 +1,7 @@
 # Drivers for other receivers
 
 The [installation steps](installation.md) cover Airspy and RTL-SDR receivers. Some programs need more software.
+An RTL-SDR Blog V4 needs Ubuntu 24.04 or 26.04, because the driver in 22.04 is too old for it.
 
 ## LimeSDR
 

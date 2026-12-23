@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Checks of the blocks that Glen Langston's NSF programs use."""
 import ast
+import configparser
 import datetime
 import glob
 import inspect
@@ -13,7 +14,7 @@ import unittest
 import numpy as np
 import pmt
 from gnuradio import blocks, dspira, gr
-from gnuradio.dspira import radioastronomy
+from gnuradio.dspira import angles, radioastronomy
 from gnuradio.dspira.mjd import datetime_to_mjd, mjd_to_datetime
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -202,6 +203,7 @@ class EventDetection(RunInScratchFolder):
             name = datetime.datetime.strptime(os.path.basename(path), "%y-%m-%dT%H%M%S_%f.eve")
             self.assertLess(abs(when - name), datetime.timedelta(milliseconds=2))
             self.assertEqual((event.bandwidthHz, event.centerFreqHz, event.nSamples), (BANDWIDTH, FREQUENCY, length))
+            self.assertEqual(event.observer, "observer")
 
 
 class SpectrumBlocks(RunInScratchFolder):
@@ -276,6 +278,13 @@ class SpectrumBlocks(RunInScratchFolder):
             self.assertGreater(np.min(spectrum.ydataA[:1024]), 0.)
 
 
+class Angles(unittest.TestCase):
+    def test_small_negative_angles_keep_their_sign(self):
+        for text, degrees in (("-00:30:00", -.5), ("00:30:00", .5), ("-79:30:00", -79.5), ("-118.25", -118.25)):
+            self.assertAlmostEqual(angles.str2deci(text), degrees)
+            self.assertAlmostEqual(angles.str2deci(angles.fmt_angle(degrees, s1=":", s2=":")), degrees)
+
+
 class Programs(unittest.TestCase):
     ARGUMENTS = {"detect": 6, "vmedian": 2}    # C++ blocks have no Python signature
 
@@ -291,6 +300,37 @@ class Programs(unittest.TestCase):
                     block = getattr(dspira, function.attr)
                     count = self.ARGUMENTS.get(function.attr) or len(inspect.signature(block.__init__).parameters) - 1
                     self.assertEqual(len(call.args), count, f"{path.name} line {call.lineno}: {function.attr}")
+
+    def test_typed_settings_reach_the_files(self):
+        setters = {"ra_ascii_sink": {"Frequency": "set_frequency", "Bandwidth": "set_bandwidth", "observer": "set_observers"},
+                   "ra_integrate": {"Frequency": "set_frequency", "Bandwidth": "set_bandwidth", "observer": "set_observers"},
+                   "ra_event_sink": {"Frequency": "set_frequency", "Bandwidth": "set_sample_rate", "observer": "set_observer"}}
+        for path in sorted(NSF.glob("Nsf*.py")):
+            if path.stem in ("NsfPing", "NsfSdrplayTest80"):    # tests with fixed settings
+                continue
+            tree = ast.parse(path.read_text())
+            functions = {}    # some programs have both set_observer and set_Observer
+            for node in ast.walk(tree):
+                if isinstance(node, ast.FunctionDef):
+                    functions[node.name.lower()] = functions.get(node.name.lower(), "") + ast.unparse(node).lower()
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Assign) and isinstance(node.value, ast.Call) \
+                        and getattr(node.value.func, "attr", "") in setters:
+                    block = ast.unparse(node.targets[0])
+                    for variable, setter in setters[node.value.func.attr].items():
+                        self.assertIn(f"{block}.{setter}(self.{variable})".lower(), functions["set_" + variable.lower()],
+                                      f"{path.name}: {node.value.func.attr} keeps the old {variable}")
+
+    def test_programs_run_on_any_number_of_cores(self):
+        for path in sorted(NSF.glob("*.py")):
+            self.assertNotIn("set_processor_affinity", path.read_text(), path.name)
+
+    def test_noise_does_not_trigger_events(self):
+        for path in sorted(NSF.glob("*.conf")):
+            settings = configparser.ConfigParser()
+            settings.read(path)
+            for name in ("nsigma", "nsimga"):    # some programs use the second spelling
+                self.assertGreaterEqual(settings.getfloat("main", name, fallback=5.), 5., path.name)
 
     def test_settings_files_exist(self):
         for path in sorted(NSF.glob("*.py")):

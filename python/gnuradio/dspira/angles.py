@@ -753,9 +753,10 @@ def str2deci( hmsdms, todeg=False):
     """
     # Convert the string into a dictionary of parts
     angleparts = phmsdms(hmsdms)
-    sign = angleparts['sign']
+    # the sign of -00:30:00 is lost when -00 is read as a number
+    sign = -1 if str(hmsdms).strip().startswith('-') else angleparts['sign']
     values = angleparts['vals']
-    hd = values[0]
+    hd = abs(values[0])
     mm = values[1]
     ss = values[2]
     units = angleparts['units']

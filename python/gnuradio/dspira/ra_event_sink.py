@@ -241,6 +241,7 @@ class ra_event_sink(gr.sync_block):
                         pformat = "! Create the Note file %s, and try again !" 
                         print(pformat % (self.noteName))
         self.obs.read_spec_ast(self.setupdir + self.noteName)    # read the parameters 
+        self.obs.observer = self.observer        # the name in the window, not the one in the file
         self.obs.datadir = "../events/"          # writing events not spectra
         self.obs.nSpec = 0             # not working with spectra
         self.obs.nChan = 0

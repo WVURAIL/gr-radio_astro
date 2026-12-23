@@ -44,6 +44,10 @@ def main():
                         prefs=gr.prefs())
     platform.build_library()
     root = Path(__file__).resolve().parents[1]
+    for definition in sorted((root / "grc").glob("*.block.yml")):    # check these, not an installed copy
+        data = yaml.safe_load(definition.read_text())
+        platform.blocks.pop(data["id"], None)
+        platform.load_block_description(data, str(definition))
     needs = {root / entry["path"]: entry["needs"] for folder in ("applications", "examples")
              for entry in json.loads((root / folder / "catalog.json").read_text()) if "needs" in entry}
     paths = args.paths or sorted((root / "applications").rglob("*.grc"))

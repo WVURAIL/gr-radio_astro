@@ -5,7 +5,7 @@ The [LightWork memos](https://rail.wvu.edu/lightwork/) and the [observing notes]
 
 ![NsfIntegrate60 with the hydrogen line of the Milky Way at 1420.5 MHz](images/integrate60-hydrogen-line.png)
 
-*NsfIntegrate60 with an Airspy and a horn. The peak near 1420.5 MHz is hydrogen in the Milky Way.*
+*An earlier version of NsfIntegrate60 with an Airspy and a horn. The peak near 1420.5 MHz is hydrogen in the Milky Way.*
 
 ## Run a program
 
@@ -26,11 +26,35 @@ python3 NsfIntegrate24.py
 
 To change a program, open its flowgraph from the same folder, for example `gnuradio-companion NsfIntegrate24.grc`.
 
-Spectra are saved in `~/telescope/data`, events in `~/telescope/events`, and the event log in `~/telescope/eventlog`.
+Spectra are saved in `~/telescope/data` and events in `~/telescope/events`. Most programs that detect events also keep a log in `~/telescope/eventlog`.
 The supplied settings and calibration files (`Hot.hot`, `Cold.ast`, `Ref.ast`) come from earlier telescopes.
 Before you keep data, enter your own settings and make your own calibration.
 The longitude and latitude have no box in the windows: change the `TELLON` and `TELLAT` lines in the program's `.not` files, for example `Integrate24.not` and `Integrate24Event.not`.
-Some memos call this file `Watch.not`.
+West is negative, and decimal degrees such as `-79.84` also work. Some memos call this file `Watch.not`.
+
+## Use the window
+
+- Press Enter after you type a value. Until then the program uses the old one.
+- Set the elevation before you record. Above 0 means the sky, saved as `.ast` files; 0 or below means the ground, saved as `.hot` files.
+- Choose **AVERAGE** to record spectra and **Write** to record events, or tick the boxes with these names. Many programs start without recording.
+- Restart the program after you change the FFT size, the sample size or the device.
+- `bias=1` in the **Dev** box sends power for an amplifier up the antenna cable. Change it to `bias=0` if yours has its own power.
+
+To calibrate, follow the steps on pages 7 and 8 of [LightWork Memo 28](https://rail.wvu.edu/lightwork/memos/memo-028-r7.pdf).
+
+To look at saved spectra and events, use Glen Langston's [analysis programs](https://github.com/glangsto/analyze).
+The [data-processing](../../data-processing/) scripts in this repository read only HDF5 files.
+
+## Update your copy
+
+After you [update DSPIRA software](../../docs/installation.md), copy the new programs too.
+This replaces flowgraphs you changed, so save those under another name first. From the `dspira-software` folder:
+
+```sh
+cp applications/nsf/*.py applications/nsf/*.grc ~/telescope/nsf/
+```
+
+Do not repeat the first copy. It would replace your settings and calibration.
 
 ## Choose a program
 
@@ -81,6 +105,10 @@ These differences change the recorded data:
 
 - Each event file has the time, peak and noise level of its own event. In gr-radio_astro since 2021 it has those of the event before, and the times are 1 to 3 ms late.
 - Saved spectra count each input spectrum once, also when several arrive together.
+- A frequency, bandwidth, observer or telescope name typed in the window reaches the saved files at once. In gr-radio_astro several programs go on writing the values they started with.
 - Events can have up to 16,384 samples. In gr-radio_astro only 2048 are kept. Longer events lose the rest and their noise level is too low, so `NsfWatch90`, `NsfWatch90NoGui` and `NsfWatch100NoGui` react to weaker signals there.
-- An FFT size of 4096 works. In gr-radio_astro the `NsfIntegrate` and `NsfWatch` programs then save nothing.
+- An FFT size of 4096 works. In gr-radio_astro the `NsfIntegrate` and `NsfWatch` programs, except those for the PlutoSDR, then save nothing.
 - `NsfIntegrate60` and `NsfWatch60` do not turn on automatic IQ balance. It nearly removes the I channel within seconds. A spectral line then looks too weak, with a false copy on the other side of the center.
+- `NsfDetect30` no longer records plain noise as events.
+
+The programs also open on computers with fewer than four processor cores.

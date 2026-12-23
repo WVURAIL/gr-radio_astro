@@ -1,7 +1,7 @@
 # NSF observing notes
 
 Glen Langston wrote these notes in 2020 for the `gr-radio_astro` wiki.
-Since then `NsfIntegrate30` has changed to the Airspy Mini and `NsfIntegrate70` has been removed. The [table in the README](README.md#choose-a-program) is current.
+Since then `NsfIntegrate30` has changed to the Airspy Mini and `NsfIntegrate70` has been removed. The [table in the README](README.md#choose-a-program) is current. The data folder mentioned below is [example-spectra](example-spectra/) here.
 
 ##  This repository contains Radio Astronomy designs for observations of Neutral Hydrogen.   
 

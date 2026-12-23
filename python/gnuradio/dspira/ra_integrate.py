@@ -378,10 +378,10 @@ class ra_integrate(gr.sync_block):
         """
         observers = str(observers)
         self.obs.observer = observers
-        self.ave.observers = observers
+        self.ave.observer = observers
         self.ref.observer = observers
-        self.cold.observers = observers
-        self.hot.observers = observers
+        self.cold.observer = observers
+        self.hot.observer = observers
         print("Observers : %s " % ( self.obs.observer))
 
     def set_units(self, units):
