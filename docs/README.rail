@@ -1,11 +1,10 @@
-This is the rail-write-a-block package meant as a guide to building
-out-of-tree packages. To use the rail blocks, the Python namespaces
-is in 'rail', which is imported as:
+gr-rail: GNU Radio blocks for radio astronomy, from the WVU Radio Astronomy
+Instrumentation Laboratory. To use the blocks in Python:
 
-    import rail
+    from gnuradio import rail
 
-See the Doxygen documentation for details about the blocks available
-in this package. A quick listing of the details can be found in Python
-after importing by using:
+For a list of the blocks and their documentation:
 
     help(rail)
+
+The same text appears in GNU Radio Companion, under RAIL.

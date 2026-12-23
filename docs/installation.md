@@ -1,0 +1,42 @@
+# Install gr-rail
+
+These steps are for GNU Radio 3.10 on Ubuntu 22.04, 24.04 or 26.04. Install the packages it needs:
+
+```sh
+sudo apt-get update
+sudo apt-get install gnuradio-dev gr-osmosdr airspy cmake build-essential git python3-ephem python3-h5py python3-matplotlib python3-yaml
+```
+
+LimeSDR, PlutoSDR and SDRplay receivers need [their own drivers](receivers.md) as well.
+Then download, build, test and install:
+
+```sh
+git clone https://github.com/WVURAIL/gr-rail.git
+cd gr-rail
+cmake -S . -B build -DPYTHON_EXECUTABLE=/usr/bin/python3
+cmake --build build
+ctest --test-dir build --output-on-failure
+sudo cmake --install build
+sudo ldconfig
+python3 -c "from gnuradio import rail; print(rail.__file__)"
+```
+
+If GNU Radio Companion is open, restart it. The blocks are under **RAIL**.
+
+Next, run [one of Glen Langston's programs](../examples/nsf/README.md#run-a-program) or open a [classroom flowgraph](../examples/dspira/README.md).
+
+For GNU Radio 3.8 or 3.7, use the `gr38` or `gr37-maint` branch of [gr-radio_astro](https://github.com/WVURAIL/gr-radio_astro) instead.
+
+## Update
+
+Save copies of flowgraphs you changed. In the `gr-rail` folder, run `git pull --ff-only`.
+Then repeat the `apt-get install`, build, test and install commands above; a new version can need more packages.
+If you run Glen Langston's programs, [update your copy of them](../examples/nsf/README.md#update-your-copy) as well.
+
+## Older packages
+
+- **gr-radio_astro** can stay installed. Its programs and flowgraphs keep using its own blocks.
+- **dspira-software** and **lightwork-software** are now part of gr-rail. Uninstall them first: in the folder of each, run `sudo cmake --build build --target uninstall`.
+
+If Companion still shows blocks of a package you removed, close it, delete its cache and start it again.
+The cache is `~/.cache/grc_gnuradio`, or `~/.cache/gnuradio/grc` on Ubuntu 26.04.
