@@ -19,22 +19,36 @@
 # Boston, MA 02110-1301, USA.
 #
 
-from gnuradio import gr, gr_unittest
-# from gnuradio import blocks
+import numpy as np
+from gnuradio import blocks, gr, gr_unittest
 from gnuradio.rail import vector_moving_average
+
 
 class qa_vector_moving_average(gr_unittest.TestCase):
 
-    def setUp(self):
-        self.tb = gr.top_block()
+    def test_average_handles_a_batch_and_resets(self):
+        block = vector_moving_average(float, 2, 2, False)
+        data = np.array([[2, 4], [4, 8], [8, 16]], dtype=np.float32)
+        output = np.zeros_like(data)
+        self.assertEqual(block.work([data], [output]), 3)
+        np.testing.assert_allclose(output, [[2, 4], [3, 6], [6, 12]])
+        block.set_reset_integration(True)
+        block.work([data[:1]], [output[:1]])
+        np.testing.assert_allclose(output[0], data[0])
 
-    def tearDown(self):
-        self.tb = None
+    def test_types_in_flowgraph(self):
+        for intype, letter in ((complex, "c"), (float, "f"), (int, "i")):
+            data = 6 * np.arange(1, 11)
+            block = vector_moving_average(intype, 1, 3, 0)
+            sink = getattr(blocks, "vector_sink_" + letter)(1)
+            tb = gr.top_block()
+            tb.connect(getattr(blocks, "vector_source_" + letter)(data.tolist()), block, sink)
+            tb.run()
+            np.testing.assert_allclose(sink.data(), [data[max(0, i - 2):i + 1].mean() for i in range(10)])
 
-    def test_001_t(self):
-        # set up fg
-        self.tb.run()
-        # check data
+    def test_unknown_type(self):
+        with self.assertRaisesRegex(ValueError, "complex, float or int"):
+            vector_moving_average(str, 2, 2, 0)
 
 
 if __name__ == '__main__':

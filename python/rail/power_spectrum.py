@@ -25,20 +25,23 @@ from gnuradio import gr
 
 class power_spectrum(gr.sync_block):
     """
-    First try at a new block.  Computes power_spectrum of a timestream vector
+    Power spectrum of each vector of samples: |FFT(x)|^2.
+
+    Channel 0 is the center frequency, as the FFT gives it. The output is
+    complex with an imaginary part of zero.
+
+    Args:
+        vec_length: number of samples in a vector and of channels in a spectrum
     """
     def __init__(self, vec_length):
         gr.sync_block.__init__(self,
             name="power_spectrum",
             in_sig=[(np.complex64, vec_length)],
             out_sig=[(np.complex64, vec_length)])
-
-
+        self.vec_length = vec_length
 
     def work(self, input_items, output_items):
-        in0 = input_items[0]
         out = output_items[0]
-        ft_in = np.fft.fft(in0)
-        out[:] = ft_in*ft_in.conj()
-        return len(output_items[0])
-
+        ft_in = np.fft.fft(input_items[0].reshape(-1, self.vec_length))
+        out[:] = (ft_in*ft_in.conj()).reshape(out.shape)
+        return len(out)
