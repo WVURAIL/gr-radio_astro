@@ -1,5 +1,5 @@
 id: rail_ascii_sink
-label: ascii_sink
+label: ASCII Spectrum Sink
 category: '[RAIL]/Recording'
 
 templates:
@@ -21,71 +21,76 @@ templates:
     - set_gain1(${gain1})
     - set_gain2(${gain2})
     - set_gain3(${gain3})
+
 parameters:
 - id: setup
-  label: Setup File
+  label: Notes File
   dtype: string
   default: 'Watch.not'
 - id: observers
   label: Observers
   dtype: string
-  default: "Science Aficionados"
+  default: 'Science Aficionados'
 - id: site
   label: Telescope
   dtype: string
-  default: "Moumau House"
+  default: 'My Horn'
 - id: device
   label: Device
   dtype: string
-  default: "trlsdr,bias=1"
+  default: 'rtlsdr,bias=1'
 - id: frequency
-  label: Frequency (Hz)
+  label: Center Frequency (Hz)
   dtype: float
-  default: '1420.4E6'
+  default: '1420.4e6'
 - id: bandwidth
   label: Bandwidth (Hz)
   dtype: float
-  default: '3.0E6'
+  default: '2.0e6'
 - id: azimuth
-  label: Azimuth (d)
+  label: Azimuth (deg)
   dtype: float
   default: '180.0'
 - id: elevation
-  label: Elevation (d)
+  label: Elevation (deg)
   dtype: float
   default: '90.0'
 - id: record
   label: Record
   dtype: int
-  default: '1'
+  default: '0'
+  options: ['0', '1']
+  option_labels: ['0: Wait', '1: Write']
 - id: obstype
   label: Obstype
   dtype: int
-  default: '1'
+  default: '0'
+  options: ['0', '1', '2', '3']
+  option_labels: ['0: Survey', '1: Hot', '2: Cold', '3: Reference']
 - id: nmedian
-  label: nmedian
+  label: N Median
   dtype: int
-  default: '4096'
+  default: '1024'
 - id: nave
-  label: nave
+  label: N Average
   dtype: int
   default: '10'
 - id: gain1
-  label: Gain1
+  label: Gain 1 (dB)
   dtype: float
   default: '14.0'
 - id: gain2
-  label: Gain2
+  label: Gain 2 (dB)
   dtype: float
-  default: '11'
+  default: '11.0'
 - id: gain3
-  label: Gain3
+  label: Gain 3 (dB)
   dtype: float
-  default: '11'
+  default: '11.0'
 - id: vlen
-  label: Vec Length
+  label: Vector Length
   dtype: int
-  default: 'fftsize'
+  default: '1024'
 
 inputs:
 - label: in
@@ -98,5 +103,22 @@ outputs:
   domain: stream
   dtype: float
   vlen: 1
+
+documentation: |-
+  Averages spectra and saves each average as a text file, with the observer, telescope and pointing.
+
+  Input: spectra, for example from Vector Median.
+  Output: seconds left until the average is complete.
+
+  Files go to the data folder named in the notes file, usually ../data. Their names are the UTC date and time.
+  They end in .ast, or in .hot when the elevation is 0 or less, with the horn pointed at the ground.
+
+  Notes File: text file with the location of the telescope. The block keeps the other settings in it up to date. A new one starts as a copy of Watch.not.
+  Record: 0 = wait, 1 = write files.
+  Obstype: 0 = survey, 1 = hot load, 2 = cold sky, 3 = reference. It does not change the files.
+  N Median: how many spectra were combined into each input spectrum. It is used for the times.
+  N Average: how many input spectra go into one file.
+
+  A new frequency, bandwidth, azimuth, elevation or gain starts a new average. The first two spectra after it are left out, because they can still have older data.
 
 file_format: 1
