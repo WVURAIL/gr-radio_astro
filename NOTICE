@@ -17,7 +17,7 @@ Dylan Gormley brought the parts together in 2026, corrected and tested them.
 
 License
 -------
-The package is free software under the GNU General Public License, version 3 (LICENSE).
+The package is free software under the GNU General Public License, version 3 (LICENSE.txt).
 Most files allow version 3 or any later version, and some only version 3. The notices in
 the files stay valid. The build files were made with GNU Radio's gr_modtool.
 
