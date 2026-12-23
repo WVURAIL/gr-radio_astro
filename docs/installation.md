@@ -17,6 +17,7 @@ cmake -S . -B build -DPYTHON_EXECUTABLE=/usr/bin/python3
 cmake --build build
 ctest --test-dir build --output-on-failure
 sudo cmake --install build
+sudo ldconfig
 python3 -c "from gnuradio import dspira; print(dspira.__file__)"
 ```
 

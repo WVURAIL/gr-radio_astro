@@ -11,6 +11,7 @@ Send physical designs to [dspira-hardware](https://github.com/WVURAIL/dspira-har
 - Update the matching `catalog.json` when adding or moving a flowgraph.
 - Keep author and license notices with imported material.
 - Use lowercase, descriptive names: hyphens for flowgraphs and folders, underscores for Python files.
+- Keep the IDs of the existing blocks, which start with `radio_astro_`. Saved flowgraphs look for them.
 - Add old-to-new entries in `docs/file-map.json` when moving existing files.
 - Update affected lesson links in `dspira-site` before publishing a move.
 
@@ -19,6 +20,18 @@ Generate folder indexes after changing a catalog:
 ```sh
 python3 scripts/render_catalogs.py
 ```
+
+## Add a block
+
+The blocks have GNU Radio's standard package layout. The package is `gr-dspira`, and Python loads it with `from gnuradio import dspira`.
+GNU Radio's own tool makes the files, puts them in the right folders and adds them to the build. For example:
+
+```sh
+gr_modtool add square_ff
+```
+
+Name a block after what it does, in lowercase with underscores, and end with its input and output types: `ff` is float in and out, `cc` is complex in and out, and a `v` means vectors, as in `vff`.
+The tool then uses that name for the code, its test `qa_square_ff.py`, and the ID `dspira_square_ff` in Companion.
 
 ## Validate
 
