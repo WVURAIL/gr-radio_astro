@@ -37,9 +37,17 @@ These need no telescope. The FM receivers need an Airspy. The fundamental-freque
 | [signal-basics](signal-basics/) | Signal sources, noise, and time and frequency displays |
 | [fourier-analysis](fourier-analysis/) | Fourier series and transforms, convolution, and a wave explorer |
 | [filters](filters/) | Finding a fundamental frequency, and a moving average |
-| [modulation](modulation/) | Mixing, and frequency and amplitude modulation |
+| [modulation](modulation/) | Mixing, frequency and amplitude modulation, and [QPSK through a simulated channel](modulation/qpsk-channel.grc) |
 | [receivers](receivers/) | FM radio |
 | [sampling](sampling/) | Sampling and aliasing |
+
+Open `qpsk-channel.grc` in GNU Radio Companion and press Run. It generates
+random bytes, modulates them at 100,000 symbols per second and plots ten samples
+per symbol. It needs no radio and saves no capture. Change `cfo` from 50000
+to 0 and run it again. The spectrum should move left by 50 kHz. The channel
+model still adds its own small frequency offset, noise and clock error.
+The constellation shows every sample, including transitions between symbols.
+Stop the flowgraph when finished.
 
 `moving-average-comparison.grc` uses the block in `moving-average-block.grc`. Make this block once, from the `gr-radio_astro` folder:
 
