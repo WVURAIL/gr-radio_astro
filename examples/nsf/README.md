@@ -1,7 +1,7 @@
 # Glen Langston's programs
 
 Programs for horn radio telescopes. They measure hydrogen spectra and detect events such as cosmic rays.
-The [LightWork memos](https://rail.wvu.edu/lightwork/) and the [observing notes](../../docs/observing-notes.md) describe how to use them, and the programs keep the names used there.
+[LightWork Memos](https://rail.wvu.edu/lightwork/) 20, 23, 28 and 32 and the [observing notes](../../docs/observing-notes.md) use them, and the programs keep the names used there.
 
 ## Choose a program
 

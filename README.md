@@ -1,11 +1,13 @@
 # gr-rail
 
 GNU Radio blocks and programs for radio astronomy, from the [WVU Radio Astronomy Instrumentation Laboratory](https://rail.wvu.edu/).
-gr-rail is the current version of gr-radio_astro. It is on this branch, `new-site`, and opens the flowgraphs made with the original package on `main`.
+gr-rail is the new version of the gr-radio_astro package. It is on this branch, `new-site`; the original package is on `main`. gr-rail also opens the flowgraphs made with the original.
 
 **Who it is for:** people who observe with a software-defined radio, and programmers who want these blocks in their own flowgraphs.
 
 **New to this?** The [installation lesson](https://rail.wvu.edu/dspira/install-software/) goes step by step, and the [telescope lessons](https://rail.wvu.edu/dspira/start/#observe) show how to observe.
+
+**Related:** [dspira-lessons](https://github.com/WVURAIL/dspira-lessons/tree/new-site) shows how to use the classroom programs. Some memos in [lightwork](https://github.com/WVURAIL/lightwork/tree/new-site) use Glen Langston's programs.
 
 ![NsfIntegrate60 with the hydrogen line of the Milky Way at 1420.5 MHz](docs/images/integrate60-hydrogen-line.png)
 
@@ -15,7 +17,7 @@ gr-rail is the current version of gr-radio_astro. It is on this branch, `new-sit
 
 | Folder | What it holds |
 | --- | --- |
-| [examples/nsf](examples/nsf/) | Glen Langston's programs for horn telescopes. They measure hydrogen spectra and detect events such as cosmic rays. The [LightWork memos](https://rail.wvu.edu/lightwork/) describe them. |
+| [examples/nsf](examples/nsf/) | Glen Langston's programs for horn telescopes. They measure hydrogen spectra and detect events such as cosmic rays. |
 | [examples/dspira](examples/dspira/) | Flowgraphs for the classroom: a calibrated hydrogen spectrometer and an introduction to signal processing. They belong to the [DSPIRA lessons](https://rail.wvu.edu/dspira/), which teachers wrote in an NSF-funded summer course at WVU. |
 | [examples/lightning](examples/lightning/) | Kevin Bandura's experimental lightning detectors |
 | [examples/transient](examples/transient/) | Andrew Dyck's search for pulsars and fast radio bursts, with simulated data. It needs no receiver. |
@@ -47,20 +49,20 @@ You can keep it. Both packages can be on one computer. The original stays on the
 
 ## Which repository do you need?
 
-The lab's telescope projects are in eight repositories, one for each purpose:
+Each part of the lab's telescope projects has a page on the website and a repository:
 
-| You want to | Repository |
-| --- | --- |
-| Teach a class with ready activities and worksheets | [cra](https://github.com/WVURAIL/cra/tree/new-site) |
-| Take the whole course, from signals to observations | [dspira](https://github.com/WVURAIL/dspira/tree/new-site) |
-| Build a horn telescope and observe with it | [dspira-lessons](https://github.com/WVURAIL/dspira-lessons/tree/new-site) |
-| Run the telescope software, or use its GNU Radio blocks | **This one** |
-| Make the telescope's amplifier | [os_radio_astro_hw](https://github.com/WVURAIL/os_radio_astro_hw/tree/new-site) |
-| Read what other telescope builders made and measured | [lightwork](https://github.com/WVURAIL/lightwork/tree/new-site) |
-| See how a search for pulsars works | [gr-transient](https://github.com/WVURAIL/gr-transient/tree/new-site) |
-| Change the website itself | [rail.wvu.github.io](https://github.com/WVURAIL/rail.wvu.github.io) |
+| You want to | On the website | Repository |
+| --- | --- | --- |
+| Teach a class with ready activities and worksheets | [For teachers](https://rail.wvu.edu/dspira/teach/) | [cra](https://github.com/WVURAIL/cra/tree/new-site) |
+| Learn the subject, from signals to observations | [Course](https://rail.wvu.edu/dspira/course/) | [dspira](https://github.com/WVURAIL/dspira/tree/new-site) |
+| Build a horn telescope and observe with it | [Build a telescope](https://rail.wvu.edu/dspira/start/) | [dspira-lessons](https://github.com/WVURAIL/dspira-lessons/tree/new-site) |
+| Run the telescope software, or use its GNU Radio blocks | [Telescope software](https://rail.wvu.edu/dspira/software/) | **This one** |
+| Make the telescope's amplifier | [Amplifier](https://rail.wvu.edu/dspira/hardware/) | [os_radio_astro_hw](https://github.com/WVURAIL/os_radio_astro_hw/tree/new-site) |
+| Read what other telescope builders made and measured | [LightWork memos](https://rail.wvu.edu/lightwork/) | [lightwork](https://github.com/WVURAIL/lightwork/tree/new-site) |
+| See how a search for pulsars works | [Pulsar search](https://rail.wvu.edu/dspira/research-examples/) | [gr-transient](https://github.com/WVURAIL/gr-transient/tree/new-site) |
+| Change the website itself | [rail.wvu.edu](https://rail.wvu.edu/) | [rail.wvu.github.io](https://github.com/WVURAIL/rail.wvu.github.io) |
 
-[This chart](https://github.com/WVURAIL/rail.wvu.github.io/blob/main/.github/REPOSITORIES.md) shows how they are related.
+[This picture](https://github.com/WVURAIL/rail.wvu.github.io/blob/main/.github/REPOSITORIES.md) shows how they fit together.
 
 ## More
 

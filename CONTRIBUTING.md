@@ -54,7 +54,9 @@ GNU Radio 3.10.1 makes files that every later 3.10 version can run.
 
 1. In `examples/nsf`, open the flowgraph of the closest program and save it under a new name, for example `NsfIntegrate50.grc`. The [first part says what it does and the number is the bandwidth](examples/nsf/README.md#choose-a-program).
 2. In the **Options** block, change the ID to the same name.
-3. In the variable `ObsName`, put the name without `Nsf`, for example `Integrate50`. The program looks for its settings in `Integrate50.conf` and for its notes in `Integrate50.not`. Start with copies of the closest program's files.
+3. In the variable `ObsName`, put a name for the settings. `NsfIntegrate50` and `NsfWatch50` both use `Integrate50`, and `NsfDetect50` uses `Detect50`.
+   The program reads its settings from `Integrate50.conf` and its notes from `Integrate50.not`. The `NsfWatch` programs, and a few of the `NsfDetect` programs, read the notes for events from `Integrate50Event.not`.
+   Copy the files of the closest program. The [table of notes files](examples/nsf/README.md#run-a-program) shows which ones it has.
 4. Set the receiver, frequency and bandwidth, and try the program.
 5. Make the Python file with `grcc NsfIntegrate50.grc`.
 6. Add the program to the table in [examples/nsf/README.md](examples/nsf/README.md).
@@ -79,3 +81,16 @@ ctest --test-dir build --output-on-failure
 
 The last command generates every flowgraph and compares the saved programs with them. It skips flowgraphs whose receiver driver is not installed.
 None of these checks use a receiver, so say which one you tested with.
+
+## Fix an old version
+
+Only this branch, `new-site`, gets improvements. The older branches get fixes, because lessons and papers link to them. Keep their file names, block names and settings as they are.
+Test a fix with the GNU Radio version of its branch:
+
+| Branch | GNU Radio | Ubuntu that has it |
+| --- | --- | --- |
+| `main`, `gr310`, `lightning_dev` | 3.10 | 22.04 and later |
+| `gr38` | 3.8 | 20.04 |
+| `gr37-maint`, `master` | 3.7 | 18.04 |
+
+With Docker you don't have to install an old Ubuntu: `docker run -it --rm ubuntu:20.04` opens one. For 18.04, add `--ulimit nofile=1024:1024`, which GNU Radio 3.7 needs in a container.
