@@ -82,6 +82,8 @@ ctest --test-dir build --output-on-failure
 The last command generates every flowgraph and compares the saved programs with them. It skips flowgraphs whose receiver driver is not installed.
 None of these checks use a receiver, so say which one you tested with.
 
+If you changed a block or a telescope program, also [run the programs with a simulated receiver](.github/radio-check/README.md).
+
 ## Fix an old version
 
 Only this branch, `new-site`, gets improvements. The older branches get fixes, because lessons and papers link to them. Keep their file names, block names and settings as they are.
