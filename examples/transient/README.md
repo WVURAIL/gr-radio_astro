@@ -36,7 +36,7 @@ The files in [data](data/) have no headers. A frame is 150 ms: 750 spectra of 40
 
 The pulses are strongest near DM 600, although the first name of the signal file said 60.
 
-The notebooks that made the data, with notes and figures, are in [transient-search](https://github.com/WVURAIL/gr-transient/tree/transient-search).
+The notebooks that made the data, with notes and figures, are in [gr-transient](https://github.com/WVURAIL/gr-transient/tree/new-site).
 
 ## Differences from 2019
 

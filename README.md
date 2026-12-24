@@ -3,7 +3,7 @@
 GNU Radio blocks and programs for radio astronomy, from the [WVU Radio Astronomy Instrumentation Laboratory](https://rail.wvu.edu/).
 It is the successor to [gr-radio_astro](https://github.com/WVURAIL/gr-radio_astro) and opens the flowgraphs made with it.
 
-These files are on the `gr-rail` branch of the gr-radio_astro repository. Its `main` branch has the older package.
+These files are on the `new-site` branch of the gr-radio_astro repository. Its `main` branch has the older package.
 
 ![NsfIntegrate60 with the hydrogen line of the Milky Way at 1420.5 MHz](docs/images/integrate60-hydrogen-line.png)
 
@@ -46,5 +46,5 @@ You can keep it. Both packages can be on one computer, and gr-radio_astro stays 
 
 - [Drivers for LimeSDR, PlutoSDR and SDRplay](docs/receivers.md)
 - [How to contribute](CONTRIBUTING.md), and [who wrote what](NOTICE)
-- Telescope hardware is in [dspira-hardware](https://github.com/WVURAIL/os_radio_astro_hw/tree/dspira-hardware), the notebooks and notes for finding pulsars in [transient-search](https://github.com/WVURAIL/gr-transient/tree/transient-search)
+- Telescope hardware is in [os_radio_astro_hw](https://github.com/WVURAIL/os_radio_astro_hw/tree/new-site), the notebooks and notes for finding pulsars in [gr-transient](https://github.com/WVURAIL/gr-transient/tree/new-site)
 - Questions: [rail@wvu.edu](mailto:rail@wvu.edu) or an [issue](https://github.com/WVURAIL/gr-radio_astro/issues)

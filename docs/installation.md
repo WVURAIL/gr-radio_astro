@@ -11,7 +11,7 @@ LimeSDR and SDRplay receivers need [their own drivers](receivers.md) as well, an
 Then download, build, test and install:
 
 ```sh
-git clone --branch gr-rail --single-branch https://github.com/WVURAIL/gr-radio_astro.git gr-rail
+git clone --branch new-site --single-branch https://github.com/WVURAIL/gr-radio_astro.git gr-rail
 cd gr-rail
 cmake -S . -B build -DPYTHON_EXECUTABLE=/usr/bin/python3
 cmake --build build
@@ -38,12 +38,13 @@ git restore .
 git pull --ff-only
 ```
 
-If Git asks for a username, your copy came from an address that no longer exists. Move it to the new one:
+If Git asks for a username or says that it `couldn't find remote ref`, your copy came from an address that no longer exists. Move it to the new one:
 
 ```sh
 git remote set-url origin https://github.com/WVURAIL/gr-radio_astro.git
-git fetch origin gr-rail
-git switch -c gr-rail --track origin/gr-rail
+git remote set-branches origin new-site
+git fetch origin
+git switch -c new-site --track origin/new-site
 ```
 
 Then repeat the `apt-get install`, build, test and install commands above; a new version can need more packages.
