@@ -9,7 +9,7 @@ Everything here is GNU Radio: blocks, flowgraphs, and programs made from flowgra
 
 | Work | Where |
 | --- | --- |
-| Lessons, worksheets, and scripts for lessons | [dspira-site](https://github.com/WVURAIL/dspira-site) |
+| Lessons, worksheets, and scripts for lessons | The [DSPIRA website](https://rail.wvu.edu/dspira/). Its [guide](https://github.com/WVURAIL/rail.wvu.github.io/blob/main/dspira/CONTRIBUTING.md) says which branch |
 | Telescope and amplifier designs | [dspira-hardware](https://github.com/WVURAIL/os_radio_astro_hw/tree/dspira-hardware) |
 | Notebooks and notes for finding pulsars and FRBs | [transient-search](https://github.com/WVURAIL/gr-transient/tree/transient-search) |
 | LightWork memos | [lightwork-memos](https://github.com/WVURAIL/lightwork/tree/lightwork-memos) |
