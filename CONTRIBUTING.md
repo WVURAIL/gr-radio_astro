@@ -96,3 +96,10 @@ Test a fix with the GNU Radio version of its branch:
 | `gr37-maint`, `master` | 3.7 | 18.04 |
 
 With Docker you don't have to install an old Ubuntu: `docker run -it --rm ubuntu:20.04` opens one. For 18.04, add `--ulimit nofile=1024:1024`, which GNU Radio 3.7 needs in a container.
+Then install that Ubuntu's GNU Radio:
+
+```bash
+apt-get update && apt-get install -y gnuradio gr-osmosdr xvfb xauth
+```
+
+The container has no screen, so start a program with `xvfb-run -a python3 program.py` (`python2` on 18.04).
