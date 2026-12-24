@@ -50,6 +50,17 @@ The Python files in `examples/nsf` are made from the flowgraphs beside them.
 Change the flowgraph, then make the program again, for example with `grcc NsfIntegrate24.grc` in that folder.
 GNU Radio 3.10.1 makes files that every later 3.10 version can run.
 
+## Add a program
+
+1. In `examples/nsf`, open the flowgraph of the closest program and save it under a new name, for example `NsfIntegrate50.grc`. The [first part says what it does and the number is the bandwidth](examples/nsf/README.md#choose-a-program).
+2. In the **Options** block, change the ID to the same name.
+3. In the variable `ObsName`, put the name without `Nsf`, for example `Integrate50`. The program looks for its settings in `Integrate50.conf` and for its notes in `Integrate50.not`. Start with copies of the closest program's files.
+4. Set the receiver, frequency and bandwidth, and try the program.
+5. Make the Python file with `grcc NsfIntegrate50.grc`.
+6. Add the program to the table in [examples/nsf/README.md](examples/nsf/README.md).
+
+A program for the classroom goes in `examples/dspira`.
+
 ## Keep the existing names
 
 Saved flowgraphs, lessons and memos depend on the block IDs and their settings, on the program names, and on the file formats.

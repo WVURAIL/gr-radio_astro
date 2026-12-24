@@ -125,11 +125,12 @@ If you already have a folder from gr-radio_astro, copy the new `.py` and `.grc` 
 
 These programs started as copies of the ones in [gr-radio_astro](https://github.com/WVURAIL/gr-radio_astro), which stays available for existing set-ups.
 Here all of them use GNU Radio 3.10.
-These differences change the recorded data:
 
-- Programs wait until you start the recording, except the `NoGui` programs and `NsfWatch80Web`. In gr-radio_astro many of them record at once.
+### Check your earlier recordings
+
+These corrections change the recorded data. If you recorded with gr-radio_astro, check your files for them:
+
 - Each event file has the time, peak and noise level of its own event. In gr-radio_astro since 2021 it has those of the event before, and about 1 event in 400 gets a time one second early.
-- Events that arrive together are saved, if they are at least one sample window apart. Weak signals are searched from the start.
 - Saved sky positions are right. In gr-radio_astro they are up to 0.4 degrees off, and a declination or Galactic latitude between 0 and -1 degree is saved without its minus sign.
 - Averages count each spectrum once. In gr-radio_astro the `NsfIntegrate` programs also count spectra that never arrived, so calibration files made there, and the temperatures calculated from them, can be wrong. This includes the supplied `Hot.hot`, `Cold.ast` and `Ref.ast`. Make them again.
 - `Count` in a spectrum file is the number of spectra in the average. In gr-radio_astro it is the square of `NAVE`. For those files, use `NAVE` times `NMEDIAN`.
@@ -137,13 +138,18 @@ These differences change the recorded data:
 - A new averaging time, frequency, bandwidth, gain or pointing starts a new average. In gr-radio_astro the first spectrum after a change can mix both, and so can a calibration file if you change the gain while you save it.
 - All three gains are saved with events, each under its own number. The third gain of `NsfIntegrate24`, `NsfWatch25`, `NsfWatch100` and `NsfWatch100NoGui` reaches the receiver. In gr-radio_astro they use the second gain for it, so check `gain3` in your settings.
 - `NsfIntegrate60` uses the azimuth and elevation that you type. In gr-radio_astro it has lists, and changes an elevation of 45 to 40.
+- Events can have up to 16,384 samples. In gr-radio_astro only 2048 are kept. Longer events lose the rest and their noise level is too low, so `NsfWatch90`, `NsfWatch90NoGui` and `NsfWatch100NoGui` react to weaker signals there.
+- `NsfIntegrate60` and `NsfWatch60` do not turn on automatic IQ balance. It nearly removes the I channel within seconds. A spectral line then looks too weak, with a false copy on the other side of the center.
+
+### What works differently
+
+- Programs wait until you start the recording, except the `NoGui` programs and `NsfWatch80Web`. In gr-radio_astro many of them record at once.
+- Events that arrive together are saved, if they are at least one sample window apart. Weak signals are searched from the start.
 - `NsfIntegrate60` and `NsfWatch60` keep the averaging time when you change the bandwidth or the FFT size. In gr-radio_astro they go back to the one they started with.
 - `NsfDetect25` uses the gains that you type. In gr-radio_astro it turns on automatic gain.
 - The trigger level is kept when a program restarts. In gr-radio_astro six programs forget it.
 - The PlutoSDR programs open the address in their settings. It needs `uri=` in front: if you bring a `.conf` file with `ip:pluto.local`, change it to `uri=ip:pluto.local`. The driver ignores the old form.
-- Events can have up to 16,384 samples. In gr-radio_astro only 2048 are kept. Longer events lose the rest and their noise level is too low, so `NsfWatch90`, `NsfWatch90NoGui` and `NsfWatch100NoGui` react to weaker signals there.
 - An FFT size of 4096 works. In gr-radio_astro the `NsfIntegrate` and `NsfWatch` programs, except those for the PlutoSDR, then save nothing.
-- `NsfIntegrate60` and `NsfWatch60` do not turn on automatic IQ balance. It nearly removes the I channel within seconds. A spectral line then looks too weak, with a false copy on the other side of the center.
 - `NsfDetect30` no longer records plain noise as events.
 
 The programs also open on computers with fewer than four processor cores.

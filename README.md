@@ -1,13 +1,11 @@
 # gr-rail
 
 GNU Radio blocks and programs for radio astronomy, from the [WVU Radio Astronomy Instrumentation Laboratory](https://rail.wvu.edu/).
-It is the successor to [gr-radio_astro](https://github.com/WVURAIL/gr-radio_astro) and opens the flowgraphs made with it.
+gr-rail is the current version of gr-radio_astro. It is on this branch, `new-site`, and opens the flowgraphs made with the original package on `main`.
 
 **Who it is for:** people who observe with a software-defined radio, and programmers who want these blocks in their own flowgraphs.
 
 **New to this?** The [installation lesson](https://rail.wvu.edu/dspira/install-software/) goes step by step, and the [telescope lessons](https://rail.wvu.edu/dspira/start/#observe) show how to observe.
-
-This is the `new-site` branch of the gr-radio_astro repository, with the current version. Its `main` branch has the original package, which gets fixes only.
 
 ![NsfIntegrate60 with the hydrogen line of the Milky Way at 1420.5 MHz](docs/images/integrate60-hydrogen-line.png)
 
@@ -40,11 +38,12 @@ from gnuradio import rail
 
 ## If you use gr-radio_astro
 
-You can keep it. Both packages can be on one computer, and gr-radio_astro stays available for existing set-ups.
+You can keep it. Both packages can be on one computer. The original stays on the [`main` branch](https://github.com/WVURAIL/gr-radio_astro) for existing set-ups, and gets fixes only.
 
+- `git pull` in your old folder does not bring this version. The [installation guide](docs/installation.md) makes a new folder, `gr-rail`.
 - Flowgraphs saved with gr-radio_astro open here. Companion marks their blocks as old names, and they work like the new ones.
 - In your own Python programs, change `radio_astro` to `rail` and check the [list of new names](docs/blocks.md#names-in-gr-radio_astro).
-- Glen Langston's programs have [corrections that change the recorded data](examples/nsf/README.md#differences-from-gr-radio_astro).
+- Did you record data with Glen Langston's programs? [Read what to check](examples/nsf/README.md#check-your-earlier-recordings) in those files.
 
 ## Which repository do you need?
 
