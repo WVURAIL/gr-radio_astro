@@ -92,8 +92,11 @@ Test a fix with the GNU Radio version of its branch:
 | Branch | GNU Radio | Ubuntu that has it |
 | --- | --- | --- |
 | `main`, `gr310`, `lightning_dev` | 3.10 | 22.04 and later |
-| `gr38` | 3.8 | 20.04 |
+| `gr38`, `gr38-maint`, `gr38_dev` | 3.8 | 20.04 |
 | `gr37-maint`, `master` | 3.7 | 18.04 |
+
+Don't delete these branches. Lessons, the wiki and other websites send people to several of them.
+Keep `dedisperse`, `gr310-old`, `new_examples` and `systemp_calibration` too. They are old experiments whose work is not on `main`.
 
 With Docker you don't have to install an old Ubuntu: `docker run -it --rm ubuntu:20.04` opens one. For 18.04, add `--ulimit nofile=1024:1024`, which GNU Radio 3.7 needs in a container.
 Then install that Ubuntu's GNU Radio:
