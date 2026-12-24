@@ -1,0 +1,110 @@
+[
+ {
+  "number": 9,
+  "title": "Use GNU Radio's standard package layout",
+  "state": "merged",
+  "author": "djgormley",
+  "created": "2026-12-23T03:32:59Z",
+  "closed": "2026-12-23T03:37:08Z",
+  "head": "caa01b378a1c6116b96806ab255b6fd4b53bc0dd",
+  "branch": "standard-layout",
+  "merge_commit": "a1c1a67bb7540a39e9ee4dc8799699ad3e7039fe",
+  "text": "The package now has GNU Radio's standard layout, made with `gr_modtool` from GNU Radio 3.10.1, so its tool can add new blocks.\n\nProgram names, block IDs and `from gnuradio import dspira` stay the same. The install guide has one more line, `sudo ldconfig`. `CONTRIBUTING.md` explains the naming scheme for new blocks, and the file map covers the moved files.\n"
+ },
+ {
+  "number": 8,
+  "title": "Follow the install guide on three Ubuntus, and point to the related packages",
+  "state": "merged",
+  "author": "djgormley",
+  "created": "2026-12-23T03:15:59Z",
+  "closed": "2026-12-23T03:31:48Z",
+  "head": "acfc1ec2ec36348eb7d4c1818012a11c9ff825e1",
+  "branch": "install-checks",
+  "merge_commit": "5d80678b7bfc63f97d2ee34b4d0068fb6075b418",
+  "text": "- The install guide names Ubuntu 22.04, 24.04 and 26.04, and the checks now follow it word for word on all three.\n- The generation check uses this repository's block definitions, not an installed copy, and works with GNU Radio 3.10.12.\n- Flowgraphs that need a LimeSDR are skipped, not failed, when its plugin is missing.\n- Links point to lightwork-software for Glen Langston's programs and to transient-search for the pulsar search.\n\nThis replaces #7. Glen's programs now have their own repository, lightwork-software, so this one stays Python only.\n"
+ },
+ {
+  "number": 7,
+  "title": "Copy Glen Langston's NSF programs into DSPIRA software",
+  "state": "closed",
+  "author": "djgormley",
+  "created": "2026-12-23T00:53:35Z",
+  "closed": "2026-12-23T03:31:51Z",
+  "head": "a44d96ac6171bb22d4db5cfb1485f550701af919",
+  "branch": "nsf-programs",
+  "merge_commit": "abdce66360086f65c8fd634b62d484f3db70f677",
+  "text": "This copies Glen Langston's NSF programs (`NsfIntegrate24.py` and the others) from `gr-radio_astro`, with their history, so that one install gives a classroom everything. They are in `applications/nsf` under their original names.\n\n- The eight blocks they use are now DSPIRA blocks. Two are C++ and take a few seconds to compile; the install steps stay the same otherwise.\n- `gr-radio_astro` is unchanged and can stay installed beside this package.\n\nFour things differ from the original, because they changed the recorded data:\n\n- Each event file now has the time and peak of its own event. Since 2021 it had those of the event before.\n- Saved spectra count each input spectrum once.\n- `NsfWatch90`, `NsfWatch90NoGui` and `NsfWatch100NoGui` no longer lose half of the samples of an event.\n- `NsfIntegrate60` and `NsfWatch60` do not turn on automatic IQ balance.\n\nTested on Ubuntu 22.04, 24.04 and 26.04 with a simulated receiver. Not yet run with a real one.\n\nPlease merge with a merge commit, to keep the history.\n"
+ },
+ {
+  "number": 6,
+  "title": "Use PyYAML 6.0.5 in the flowgraph check",
+  "state": "merged",
+  "author": "djgormley",
+  "created": "2026-12-22T03:41:41Z",
+  "closed": "2026-12-22T04:00:45Z",
+  "head": "cdd1975f12b1f40d777dd66eb795a2f38938dcfc",
+  "branch": "pyyaml-6-0-5",
+  "merge_commit": "31c6f5696de8155e8403c2f0f0882906eea36e1c",
+  "text": "The check pinned PyYAML 6.0.2; 6.0.5 is current."
+ },
+ {
+  "number": 5,
+  "title": "Stop the window variable depending on itself",
+  "state": "merged",
+  "author": "djgormley",
+  "created": "2026-12-21T19:12:25Z",
+  "closed": "2026-12-21T19:16:29Z",
+  "head": "733acb0ba1e858e17ffb5b3fa2dfffbbbc467735",
+  "branch": "rename-sinc-variable",
+  "merge_commit": "d0e9b60319d356ffb7888bea64aaba3fd8a57a42",
+  "text": "These flowgraphs call a variable `sinc` and compute it with `np.sinc`. GNU Radio took that as a variable that depends on itself, so setting it again never ended. It is now `sinc_window`.\n\nThe vector length still has to be set before starting, because GNU Radio fixes its block sizes then. A note on the variable says so.\n\nNothing else changes in the generated programs ([before and after](https://github.com/WVURAIL/dspira-software/actions/runs/50877315209))."
+ },
+ {
+  "number": 4,
+  "title": "Restore the Pluto spectrometer flowgraph",
+  "state": "merged",
+  "author": "djgormley",
+  "created": "2026-12-21T18:54:52Z",
+  "closed": "2026-12-21T18:57:37Z",
+  "head": "e1e8632262bea793b4513a1790aa56725d046de2",
+  "branch": "restore-pluto-example",
+  "merge_commit": "4e0416d2d230b015c59ca7e0c93bb720b817b294",
+  "text": "My last change to this file was a mistake. The flowgraph already had its fixed 64 dB gain under the current setting names, and the change only repeated them. This puts the original back."
+ },
+ {
+  "number": 3,
+  "title": "Use any LimeSDR in the spectrometer demonstration",
+  "state": "merged",
+  "author": "djgormley",
+  "created": "2026-12-21T18:51:51Z",
+  "closed": "2026-12-21T18:53:36Z",
+  "head": "b4cebd66f8107bbd99efcfec500023350f981249",
+  "branch": "fix-pluto-gain-limesdr-serial",
+  "merge_commit": "a59226e56e271cc6070772963f0ea585332b1e14",
+  "text": "- **Pluto spectrometer:** no change was needed. The file already had its fixed 64 dB gain, and a follow-up puts the original back.\n- **LimeSDR demonstration:** it named one radio's serial number. It now uses the first LimeSDR found.\n\nGenerated and run on GNU Radio 3.10 with stand-in radios ([run](https://github.com/WVURAIL/dspira-software/actions/runs/50873461410)). Not tested with a real radio."
+ },
+ {
+  "number": 2,
+  "title": "Plain wording in notes and comments",
+  "state": "merged",
+  "author": "djgormley",
+  "created": "2026-12-20T22:27:43Z",
+  "closed": "2026-12-20T22:34:10Z",
+  "head": "ca491184df1fec58d28ae9a38b3561e538b5f667",
+  "branch": "plain-wording",
+  "merge_commit": "cd0a73d51bef178644d8b4677362722011f98e2d",
+  "text": "Rewords the observation-processing guide, the comments and printed messages added to the data-processing scripts, and the compatibility notes. The pipeline test's expected message text is updated to match one reworded message. No code paths, outputs, file names or links change."
+ },
+ {
+  "number": 1,
+  "title": "Bump actions/setup-python from 7.0.0 to 7.1.0 in the actions-minor-and-patch group",
+  "state": "merged",
+  "author": "dependabot[bot]",
+  "created": "2026-10-26T05:58:48Z",
+  "closed": "2026-11-07T01:42:28Z",
+  "head": "68ff62af8c090aaef16d36207f659e27d46bbec8",
+  "branch": "dependabot/github_actions/actions-minor-and-patch-d87422eef0",
+  "merge_commit": "5f1716d8cbff76f4cca2fe94baa4fd32a61b8f5b",
+  "text": "Bumps the actions-minor-and-patch group with 1 update: [actions/setup-python](https://github.com/actions/setup-python).\n\nUpdates `actions/setup-python` from 7.0.0 to 7.1.0\n<details>\n<summary>Release notes</summary>\n<p><em>Sourced from <a href=\"https://github.com/actions/setup-python/releases\">actions/setup-python's releases</a>.</em></p>\n<blockquote>\n<h2>v7.1.0</h2>\n<h2>What's Changed</h2>\n<h3>Enhancements</h3>\n<ul>\n<li>Add <code>mirror</code> and <code>mirror-token</code> inputs for custom Python distribution sources by <a href=\"https://github.com/luhenry\"><code>@​luhenry</code></a> in <a href=\"https://redirect.github.com/actions/setup-python/pull/1302\">actions/setup-python#1302</a></li>\n<li>Improve error message clarity by <a href=\"https://github.com/v-lmvysakh\"><code>@​v-lmvysakh</code></a> in <a href=\"https://redirect.github.com/actions/setup-python/pull/1351\">actions/setup-python#1351</a></li>\n</ul>\n<h3>Dependency Upgrade</h3>\n<ul>\n<li>Upgrade browserslist from 4.28.2 to 4.28.9 by <a href=\"https://github.com/dependabot\"><code>@​dependabot</code></a> in <a href=\"https://redirect.github.com/actions/setup-python/pull/1353\">actions/setup-python#1353</a></li>\n<li>Upgrade <code>@​typescript-eslint/parser</code> from 8.62.0 to 8.70.0 by <a href=\"https://github.com/dependabot\"><code>@​dependabot</code></a> in <a href=\"https://redirect.github.com/actions/setup-python/pull/1343\">actions/setup-python#1343</a></li>\n<li>Upgrade eslint-plugin-jest from 29.15.2 to 29.16.6 by <a href=\"https://github.com/dependabot\"><code>@​dependabot</code></a> in <a href=\"https://redirect.github.com/actions/setup-python/pull/1342\">actions/setup-python#1342</a></li>\n<li>Upgrade <code>@​vercel/ncc</code> from 0.44.0 to 0.45.0 by <a href=\"https://github.com/dependabot\"><code>@​dependabot</code></a> in <a href=\"https://redirect.github.com/actions/setup-python/pull/1357\">actions/setup-python#1357</a></li>\n<li>Upgrade <code>@​types/semver</code> from 7.7.1 to 7.8.0 by <a href=\"https://github.com/dependabot\"><code>@​dependabot</code></a> in <a href=\"https://redirect.github.com/actions/setup-python/pull/1359\">actions/setup-python#1359</a></li>\n<li>Upgrade undici from 6.28.0 to 6.29.0 by <a href=\"https://github.com/dependabot\"><code>@​dependabot</code></a> in <a href=\"https://redirect.github.com/actions/setup-python/pull/1364\">actions/setup-python#1364</a></li>\n<li>Upgrade ts-jest from 29.4.11 to 29.4.14 by <a href=\"https://github.com/dependabot\"><code>@​dependabot</code></a> in <a href=\"https://redirect.github.com/actions/setup-python/pull/1361\">actions/setup-python#1361</a></li>\n<li>Upgrade brace-expansion from 5.0.9 to 5.0.12 by <a href=\"https://github.com/dependabot\"><code>@​dependabot</code></a> in <a href=\"https://redirect.github.com/actions/setup-python/pull/1365\">actions/setup-python#1365</a></li>\n<li>Upgrade prettier from 3.8.4 to 3.9.9 and package.json from 7.0.0 to 7.1.0 by <a href=\"https://github.com/dependabot\"><code>@​dependabot</code></a> in <a href=\"https://redirect.github.com/actions/setup-python/pull/1363\">actions/setup-python#1363</a></li>\n<li>Upgrade <code>@​typescript-eslint/eslint-plugin</code> from 8.62.0 to 8.71.1 by <a href=\"https://github.com/dependabot\"><code>@​dependabot</code></a> in <a href=\"https://redirect.github.com/actions/setup-python/pull/1369\">actions/setup-python#1369</a></li>\n<li>Upgrade actions/checkout from 7.0.0 to 7.0.1 by <a href=\"https://github.com/dependabot\"><code>@​dependabot</code></a> in <a href=\"https://redirect.github.com/actions/setup-python/pull/1345\">actions/setup-python#1345</a></li>\n<li>Upgrade cache to 6.3.0 by <a href=\"https://github.com/v-HarithaVattikuti\"><code>@​v-HarithaVattikuti</code></a> in <a href=\"https://redirect.github.com/actions/setup-python/pull/1370\">actions/setup-python#1370</a></li>\n<li>Resolve Basic Validation audit failures by <a href=\"https://github.com/v-HarithaVattikuti\"><code>@​v-HarithaVattikuti</code></a> in <a href=\"https://redirect.github.com/actions/setup-python/pull/1347\">actions/setup-python#1347</a></li>\n<li>Resolve npm audit failures by <a href=\"https://github.com/v-HarithaVattikuti\"><code>@​v-HarithaVattikuti</code></a> in <a href=\"https://redirect.github.com/actions/setup-python/pull/1350\">actions/setup-python#1350</a></li>\n</ul>\n<h2>New Contributors</h2>\n<ul>\n<li><a href=\"https://github.com/luhenry\"><code>@​luhenry</code></a> made their first contribution in <a href=\"https://redirect.github.com/actions/setup-python/pull/1302\">actions/setup-python#1302</a></li>\n</ul>\n<p><strong>Full Changelog</strong>: <a href=\"https://github.com/actions/setup-python/compare/v7.0.0...v7.1.0\">https://github.com/actions/setup-python/compare/v7.0.0...v7.1.0</a></p>\n</blockquote>\n</details>\n<details>\n<summary>Commits</summary>\n<ul>\n<li><a href=\"https://github.com/actions/setup-python/commit/6d4fd22b20465ccc0f7354476588e8df7c9ca0e0\"><code>6d4fd22</code></a> Cache upgrade to 6.3.0 (<a href=\"https://redirect.github.com/actions/setup-python/issues/1370\">#1370</a>)</li>\n<li><a href=\"https://github.com/actions/setup-python/commit/ec52d0af729a7c50ced4261d17a07916f43f5b8e\"><code>ec52d0a</code></a> Bump <code>@​typescript-eslint/eslint-plugin</code> from 8.62.0 to 8.71.1 (<a href=\"https://redirect.github.com/actions/setup-python/issues/1369\">#1369</a>)</li>\n<li><a href=\"https://github.com/actions/setup-python/commit/ff73b2463e2f3baa703f830da214b8dfeeaeccf8\"><code>ff73b24</code></a> Bump prettier from 3.8.4 to 3.9.9 and package.json from 7.0.0 to 7.1.0 (<a href=\"https://redirect.github.com/actions/setup-python/issues/1363\">#1363</a>)</li>\n<li><a href=\"https://github.com/actions/setup-python/commit/0e40890053525508c059c61932a6b8614f9e95db\"><code>0e40890</code></a> Bump brace-expansion from 5.0.9 to 5.0.12 (<a href=\"https://redirect.github.com/actions/setup-python/issues/1365\">#1365</a>)</li>\n<li><a href=\"https://github.com/actions/setup-python/commit/3892123fbe74688ccc83ec7c465dc688359e5199\"><code>3892123</code></a> Bump ts-jest from 29.4.11 to 29.4.14 (<a href=\"https://redirect.github.com/actions/setup-python/issues/1361\">#1361</a>)</li>\n<li><a href=\"https://github.com/actions/setup-python/commit/660965736c4aecc62797ea07d351a3c259f14660\"><code>6609657</code></a> Bump undici from 6.28.0 to 6.29.0 (<a href=\"https://redirect.github.com/actions/setup-python/issues/1364\">#1364</a>)</li>\n<li><a href=\"https://github.com/actions/setup-python/commit/e1be392b26fb1917a7b2c455817e4b4dad6544ce\"><code>e1be392</code></a> Bump <code>@​types/semver</code> from 7.7.1 to 7.8.0 (<a href=\"https://redirect.github.com/actions/setup-python/issues/1359\">#1359</a>)</li>\n<li><a href=\"https://github.com/actions/setup-python/commit/06da6279cdbca41027908073e81a4544dc79c06b\"><code>06da627</code></a> Bump <code>@​vercel/ncc</code> from 0.44.0 to 0.45.0 (<a href=\"https://redirect.github.com/actions/setup-python/issues/1357\">#1357</a>)</li>\n<li><a href=\"https://github.com/actions/setup-python/commit/af9bcc7548695e66d75709de6f29e337624b8de8\"><code>af9bcc7</code></a> Bump eslint-plugin-jest from 29.15.2 to 29.16.6 (<a href=\"https://redirect.github.com/actions/setup-python/issues/1342\">#1342</a>)</li>\n<li><a href=\"https://github.com/actions/setup-python/commit/7aeabeba5501120d873c50398519dbfd0657031c\"><code>7aeabeb</code></a> Bump <code>@​typescript-eslint/parser</code> from 8.62.0 to 8.70.0 (<a href=\"https://redirect.github.com/actions/setup-python/issues/1343\">#1343</a>)</li>\n<li>Additional commits viewable in <a href=\"https://github.com/actions/setup-python/compare/5fda3b95a4ea91299a34e894583c3862153e4b97...6d4fd22b20465ccc0f7354476588e8df7c9ca0e0\">compare view</a></li>\n</ul>\n</details>\n<br />\n\n\n[![Dependabot compatibility score](https://dependabot-badges.githubapp.com/badges/compatibility_score?dependency-name=actions/setup-python&package-manager=github_actions&previous-version=7.0.0&new-version=7.1.0)](https://docs.github.com/en/github/managing-security-vulnerabilities/about-dependabot-security-updates#about-compatibility-scores)\n\nDependabot will resolve any conflicts with this PR as long as you don't alter it yourself. You can also trigger a rebase manually by commenting `@dependabot rebase`.\n\n[//]: # (dependabot-automerge-start)\n[//]: # (dependabot-automerge-end)\n\n---\n\n<details>\n<summary>Dependabot commands and options</summary>\n<br />\n\nYou can trigger Dependabot actions by commenting on this PR:\n- `@dependabot rebase` will rebase this PR\n- `@dependabot recreate` will recreate this PR, overwriting any edits that have been made to it\n- `@dependabot show <dependency name> ignore conditions` will show all of the ignore conditions of the specified dependency\n- `@dependabot ignore <dependency name> major version` will close this group update PR and stop Dependabot creating any more for the specific dependency's major version (unless you unignore this specific dependency's major version or upgrade to it yourself)\n- `@dependabot ignore <dependency name> minor version` will close this group update PR and stop Dependabot creating any more for the specific dependency's minor version (unless you unignore this specific dependency's minor version or upgrade to it yourself)\n- `@dependabot ignore <dependency name>` will close this group update PR and stop Dependabot creating any more for the specific dependency (unless you unignore this specific dependency or upgrade to it yourself)\n- `@dependabot unignore <dependency name>` will remove all of the ignore conditions of the specified dependency\n- `@dependabot unignore <dependency name> <ignore condition>` will remove the ignore condition of the specified dependency and ignore conditions\n\n\n</details>"
+ }
+]
