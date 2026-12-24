@@ -20,20 +20,20 @@
 /* HISTORY */
 /* 21MAR24 GIL reduce maximum buffer size */
 
-#ifndef INCLUDED_RADIO_ASTRO_DETECT_IMPL_H
-#define INCLUDED_RADIO_ASTRO_DETECT_IMPL_H
+#ifndef INCLUDED_RAIL_DETECT_IMPL_H
+#define INCLUDED_RAIL_DETECT_IMPL_H
 
-#include <gnuradio/radio_astro/detect.h>
+#include <gnuradio/rail/detect.h>
+#include <algorithm>
+#include <vector>
 
 #ifndef TIME_UTC                   // must define utc time flag
 #define TIME_UTC    1
 #endif
 
-// #define MAX_VLEN 16384
-//#define MAX_VLEN 8192
-//#define MAX_VLEN 4096
-#define MAX_VLEN 2048
-#define MAX_BUFF (2L*MAX_VLEN)
+#define MAX_VLEN 16384    // longest vector, in samples
+#define MIN_BUFF 4096L    // the circular buffer is never shorter than this
+#define MIN_BW 1000.      // smallest bandwidth, in Hz.  A smaller number is probably in MHz
 
 // constants for calculating Modified Julian Date
 #define DaysPer400Years   (365L*400 + 97)
@@ -60,7 +60,7 @@ static const short DaysMarch1ToBeginingOfMonth[12] = {
   31 + 30 + 31 + 30 + 31 + 31 + 30 + 31 + 30 + 31 + 31 };
 
 namespace gr {
-  namespace radio_astro {
+  namespace rail {
 
     class detect_impl : public detect
     {
@@ -78,10 +78,11 @@ namespace gr {
       double peak = 0;        // peak, rms and date/time of detected event
       double rms = 0;         // rms of values in circular buffer
       double mjd = 0;         // modified Julian Date of event
-      gr_complex circular[MAX_BUFF];
-      float circular2[MAX_BUFF];   // circular buffer for input samples**2
+      long buffsize = std::max(MIN_BUFF, 2L*d_vec_length); // room for two vectors
+      std::vector<gr_complex> circular = std::vector<gr_complex>(buffsize);
+      std::vector<float> circular2 = std::vector<float>(buffsize); // input samples**2
       long inext = 0;         // next place for a sample in buffer
-      long inext2 = MAX_BUFF/2;  // place to check for new peak
+      long inext2 = vlen2 + 1;   // place to check for new peak
       long imax2 = 0;         // index to last maximum
       double max2 = 0;        // max value squared so far
       double sum2 = 0;        // sum of values squared
@@ -91,10 +92,9 @@ namespace gr {
       double oneovern = 1./double(nmaxcount);
       bool bufferfull = false;// assume buffer is not full 
       double nsigma_rms = 0;  // comparision value for event detection
-      gr_complex samples[MAX_VLEN];  // output event buffer 
+      std::vector<gr_complex> samples = std::vector<gr_complex>(d_vec_length); // output event buffer
       bool initialized = 0;   // flag initializing output
       long printcount = 0;    // limit print messages
-      double bufferdelay = float(MAX_VLEN/2)*1.E-6/d_bw;
       unsigned long vcount = 0; // count of vectors processed
       unsigned long logvcount = 0; // count of last logged mjd
       long eventoffset = 0;     // index of event in block
@@ -145,8 +145,12 @@ namespace gr {
       double get_utc();
 
       double get_mjdutc( double * utc); // returns long MJD
+
+      void split_time( double utc, double * day, double * fraction);
+
+      void tag( long i, const char * key, const pmt::pmt_t &value);
     }; 
-  } // namespace radio_astro
+  } // namespace rail
 } // namespace gr
 
-#endif /* INCLUDED_RADIO_ASTRO_DETECT_IMPL_H */
+#endif /* INCLUDED_RAIL_DETECT_IMPL_H */

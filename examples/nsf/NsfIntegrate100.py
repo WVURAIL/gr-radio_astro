@@ -36,7 +36,7 @@ import sys
 import signal
 from argparse import ArgumentParser
 from gnuradio.eng_arg import eng_float, intx
-from gnuradio import radio_astro
+from gnuradio import rail
 import configparser
 import osmosdr
 import time
@@ -159,18 +159,13 @@ class NsfIntegrate100(gr.top_block, Qt.QWidget):
         self.xunits = xunits = [ "MHz", "km.sec", "Channel"]
         self.xsteps = xsteps = [Bandwidth*1.E-6/fftsize, -Bandwidth*3.E5/(H1*fftsize), 1]
         self.xmins = xmins = [numin*1E-6, (H1 - numin)*(3E5/H1), 0, 0. ]
-        self._xaxis_save_0_config = configparser.ConfigParser()
-        self._xaxis_save_0_config.read(ConfigFile)
-        try: xaxis_save_0 = self._xaxis_save_0_config.getint('main', 'Xaxis')
-        except: xaxis_save_0 = 0
-        self.xaxis_save_0 = xaxis_save_0
         self.units = units = 0
         self.obstype = obstype = 0
         self.observer = observer = observers_save
         self.nAve = nAve = nAves
         self.Xaxis = Xaxis = xaxis_save
         self.Telescope = Telescope = telescope_save
-        self.Record = Record = 1
+        self.Record = Record = 0
         self.Gain3 = Gain3 = Gain3s
         self.Gain2 = Gain2 = Gain2s
         self.Gain1 = Gain1 = Gain1s
@@ -292,6 +287,17 @@ class NsfIntegrate100(gr.top_block, Qt.QWidget):
             self.top_grid_layout.setRowStretch(r, 1)
         for c in range(4, 7):
             self.top_grid_layout.setColumnStretch(c, 1)
+        self._Telescope_tool_bar = Qt.QToolBar(self)
+        self._Telescope_tool_bar.addWidget(Qt.QLabel("Tel" + ": "))
+        self._Telescope_line_edit = Qt.QLineEdit(str(self.Telescope))
+        self._Telescope_tool_bar.addWidget(self._Telescope_line_edit)
+        self._Telescope_line_edit.returnPressed.connect(
+            lambda: self.set_Telescope(str(str(self._Telescope_line_edit.text()))))
+        self.top_grid_layout.addWidget(self._Telescope_tool_bar, 1, 0, 1, 2)
+        for r in range(1, 2):
+            self.top_grid_layout.setRowStretch(r, 1)
+        for c in range(0, 2):
+            self.top_grid_layout.setColumnStretch(c, 1)
         # Create the options list
         self._Record_options = [0, 1, 2]
         # Create the labels list
@@ -412,7 +418,6 @@ class NsfIntegrate100(gr.top_block, Qt.QWidget):
         self.rtlsdr_source_0 = osmosdr.source(
             args="numchan=" + str(1) + " " + Device
         )
-        self.rtlsdr_source_0.set_time_unknown_pps(osmosdr.time_spec_t())
         self.rtlsdr_source_0.set_sample_rate(Bandwidth)
         self.rtlsdr_source_0.set_center_freq(Frequency, 0)
         self.rtlsdr_source_0.set_freq_corr(0, 0)
@@ -424,14 +429,13 @@ class NsfIntegrate100(gr.top_block, Qt.QWidget):
         self.rtlsdr_source_0.set_bb_gain(float(Gain3), 0)
         self.rtlsdr_source_0.set_antenna('', 0)
         self.rtlsdr_source_0.set_bandwidth(Bandwidth, 0)
-        self.rtlsdr_source_0.set_processor_affinity([3])
-        self.radio_astro_vmedian_0_2_0 = radio_astro.vmedian(fftsize, 4)
-        self.radio_astro_vmedian_0_2 = radio_astro.vmedian(fftsize, 4)
-        self.radio_astro_vmedian_0_1 = radio_astro.vmedian(fftsize, 4)
-        self.radio_astro_vmedian_0_0 = radio_astro.vmedian(fftsize, 4)
-        self.radio_astro_vmedian_0 = radio_astro.vmedian(fftsize, 4)
-        self.radio_astro_ra_integrate_1 = radio_astro.ra_integrate(ObsName+".not", observers_save, fftsize, Frequencys, Bandwidths, Azimuth, Elevation, Record, obstype, int(4**5), units, 295., 10.)
-        self.radio_astro_ra_ascii_sink_0 = radio_astro.ra_ascii_sink(ObsName+".not", observer, fftsize, Frequencys, Bandwidths, Azimuth, Elevation, Record, obstype, 4**5, nAve, telescope_save, device_save, Gain1, float(Gain2), float(Gain3))
+        self.rail_vmedian_0_2_0 = rail.vmedian(fftsize, 4)
+        self.rail_vmedian_0_2 = rail.vmedian(fftsize, 4)
+        self.rail_vmedian_0_1 = rail.vmedian(fftsize, 4)
+        self.rail_vmedian_0_0 = rail.vmedian(fftsize, 4)
+        self.rail_vmedian_0 = rail.vmedian(fftsize, 4)
+        self.rail_calibrated_integration_1 = rail.calibrated_integration(ObsName+".not", observer, fftsize, Frequency, Bandwidth, Azimuth, Elevation, Record, obstype, int(4**5), units, 295., 10.)
+        self.rail_ascii_sink_0 = rail.ascii_sink(ObsName+".not", observer, fftsize, Frequency, Bandwidth, Azimuth, Elevation, Record, obstype, 4**5, nAve, Telescope, Device, Gain1, float(Gain2), float(Gain3))
         self.qtgui_vector_sink_f_0_0 = qtgui.vector_sink_f(
             fftsize,
             xmins[Xaxis],
@@ -562,39 +566,28 @@ class NsfIntegrate100(gr.top_block, Qt.QWidget):
         self.blocks_stream_to_vector_0_0 = blocks.stream_to_vector(gr.sizeof_gr_complex*1, fftsize)
         self.blocks_complex_to_mag_squared_0 = blocks.complex_to_mag_squared(fftsize)
         self.blocks_complex_to_float_0 = blocks.complex_to_float(1)
-        self._Telescope_tool_bar = Qt.QToolBar(self)
-        self._Telescope_tool_bar.addWidget(Qt.QLabel("Tel" + ": "))
-        self._Telescope_line_edit = Qt.QLineEdit(str(self.Telescope))
-        self._Telescope_tool_bar.addWidget(self._Telescope_line_edit)
-        self._Telescope_line_edit.returnPressed.connect(
-            lambda: self.set_Telescope(str(str(self._Telescope_line_edit.text()))))
-        self.top_grid_layout.addWidget(self._Telescope_tool_bar, 1, 0, 1, 2)
-        for r in range(1, 2):
-            self.top_grid_layout.setRowStretch(r, 1)
-        for c in range(0, 2):
-            self.top_grid_layout.setColumnStretch(c, 1)
 
 
         ##################################################
         # Connections
         ##################################################
-        self.connect((self.blocks_complex_to_float_0, 1), (self.qtgui_histogram_sink_x_0, 1))
         self.connect((self.blocks_complex_to_float_0, 0), (self.qtgui_histogram_sink_x_0, 0))
-        self.connect((self.blocks_complex_to_mag_squared_0, 0), (self.radio_astro_vmedian_0_2, 0))
+        self.connect((self.blocks_complex_to_float_0, 1), (self.qtgui_histogram_sink_x_0, 1))
+        self.connect((self.blocks_complex_to_mag_squared_0, 0), (self.rail_vmedian_0_2, 0))
         self.connect((self.blocks_stream_to_vector_0_0, 0), (self.fft_vxx_0, 0))
         self.connect((self.fft_vxx_0, 0), (self.blocks_complex_to_mag_squared_0, 0))
-        self.connect((self.radio_astro_ra_ascii_sink_0, 0), (self.qtgui_number_sink_0, 0))
-        self.connect((self.radio_astro_ra_integrate_1, 2), (self.qtgui_vector_sink_f_0_0, 2))
-        self.connect((self.radio_astro_ra_integrate_1, 4), (self.qtgui_vector_sink_f_0_0, 4))
-        self.connect((self.radio_astro_ra_integrate_1, 0), (self.qtgui_vector_sink_f_0_0, 0))
-        self.connect((self.radio_astro_ra_integrate_1, 1), (self.qtgui_vector_sink_f_0_0, 1))
-        self.connect((self.radio_astro_ra_integrate_1, 3), (self.qtgui_vector_sink_f_0_0, 3))
-        self.connect((self.radio_astro_vmedian_0, 0), (self.radio_astro_vmedian_0_1, 0))
-        self.connect((self.radio_astro_vmedian_0_0, 0), (self.radio_astro_vmedian_0, 0))
-        self.connect((self.radio_astro_vmedian_0_1, 0), (self.radio_astro_ra_ascii_sink_0, 0))
-        self.connect((self.radio_astro_vmedian_0_1, 0), (self.radio_astro_ra_integrate_1, 0))
-        self.connect((self.radio_astro_vmedian_0_2, 0), (self.radio_astro_vmedian_0_2_0, 0))
-        self.connect((self.radio_astro_vmedian_0_2_0, 0), (self.radio_astro_vmedian_0_0, 0))
+        self.connect((self.rail_ascii_sink_0, 0), (self.qtgui_number_sink_0, 0))
+        self.connect((self.rail_calibrated_integration_1, 3), (self.qtgui_vector_sink_f_0_0, 3))
+        self.connect((self.rail_calibrated_integration_1, 0), (self.qtgui_vector_sink_f_0_0, 0))
+        self.connect((self.rail_calibrated_integration_1, 4), (self.qtgui_vector_sink_f_0_0, 4))
+        self.connect((self.rail_calibrated_integration_1, 2), (self.qtgui_vector_sink_f_0_0, 2))
+        self.connect((self.rail_calibrated_integration_1, 1), (self.qtgui_vector_sink_f_0_0, 1))
+        self.connect((self.rail_vmedian_0, 0), (self.rail_vmedian_0_1, 0))
+        self.connect((self.rail_vmedian_0_0, 0), (self.rail_vmedian_0, 0))
+        self.connect((self.rail_vmedian_0_1, 0), (self.rail_ascii_sink_0, 0))
+        self.connect((self.rail_vmedian_0_1, 0), (self.rail_calibrated_integration_1, 0))
+        self.connect((self.rail_vmedian_0_2, 0), (self.rail_vmedian_0_2_0, 0))
+        self.connect((self.rail_vmedian_0_2_0, 0), (self.rail_vmedian_0_0, 0))
         self.connect((self.rtlsdr_source_0, 0), (self.blocks_complex_to_float_0, 0))
         self.connect((self.rtlsdr_source_0, 0), (self.blocks_stream_to_vector_0_0, 0))
 
@@ -613,8 +606,8 @@ class NsfIntegrate100(gr.top_block, Qt.QWidget):
     def set_ObsName(self, ObsName):
         self.ObsName = ObsName
         self.set_ConfigFile(self.ObsName+".conf")
-        self.radio_astro_ra_ascii_sink_0.set_setup(self.ObsName+".not")
-        self.radio_astro_ra_integrate_1.set_setup(self.ObsName+".not")
+        self.rail_ascii_sink_0.set_setup(self.ObsName+".not")
+        self.rail_calibrated_integration_1.set_setup(self.ObsName+".not")
 
     def get_ConfigFile(self):
         return self.ConfigFile
@@ -667,7 +660,7 @@ class NsfIntegrate100(gr.top_block, Qt.QWidget):
         self._device_save_config.read(self.ConfigFile)
         if not self._device_save_config.has_section('main'):
         	self._device_save_config.add_section('main')
-        self._device_save_config.set('main', 'device', str(self.Device))
+        self._device_save_config.set('main', 'device', str((self.Device).replace("%", "%%")))
         self._device_save_config.write(open(self.ConfigFile, 'w'))
         self._fftsize_save_config = configparser.ConfigParser()
         self._fftsize_save_config.read(self.ConfigFile)
@@ -685,13 +678,13 @@ class NsfIntegrate100(gr.top_block, Qt.QWidget):
         self._observers_save_config.read(self.ConfigFile)
         if not self._observers_save_config.has_section('main'):
         	self._observers_save_config.add_section('main')
-        self._observers_save_config.set('main', 'observers', str(self.observer))
+        self._observers_save_config.set('main', 'observers', str((self.observer).replace("%", "%%")))
         self._observers_save_config.write(open(self.ConfigFile, 'w'))
         self._telescope_save_config = configparser.ConfigParser()
         self._telescope_save_config.read(self.ConfigFile)
         if not self._telescope_save_config.has_section('main'):
         	self._telescope_save_config.add_section('main')
-        self._telescope_save_config.set('main', 'telescope', str(self.Telescope))
+        self._telescope_save_config.set('main', 'telescope', str((self.Telescope).replace("%", "%%")))
         self._telescope_save_config.write(open(self.ConfigFile, 'w'))
         self._xaxis_save_config = configparser.ConfigParser()
         self._xaxis_save_config.read(self.ConfigFile)
@@ -699,12 +692,6 @@ class NsfIntegrate100(gr.top_block, Qt.QWidget):
         	self._xaxis_save_config.add_section('main')
         self._xaxis_save_config.set('main', 'Xaxis', str(self.Xaxis))
         self._xaxis_save_config.write(open(self.ConfigFile, 'w'))
-        self._xaxis_save_0_config = configparser.ConfigParser()
-        self._xaxis_save_0_config.read(self.ConfigFile)
-        if not self._xaxis_save_0_config.has_section('main'):
-        	self._xaxis_save_0_config.add_section('main')
-        self._xaxis_save_0_config.set('main', 'Xaxis', str(self.Xaxis))
-        self._xaxis_save_0_config.write(open(self.ConfigFile, 'w'))
 
     def get_Frequencys(self):
         return self.Frequencys
@@ -712,8 +699,6 @@ class NsfIntegrate100(gr.top_block, Qt.QWidget):
     def set_Frequencys(self, Frequencys):
         self.Frequencys = Frequencys
         self.set_Frequency(self.Frequencys)
-        self.radio_astro_ra_ascii_sink_0.set_frequency(self.Frequencys)
-        self.radio_astro_ra_integrate_1.set_frequency(self.Frequencys)
 
     def get_Bandwidths(self):
         return self.Bandwidths
@@ -721,8 +706,6 @@ class NsfIntegrate100(gr.top_block, Qt.QWidget):
     def set_Bandwidths(self, Bandwidths):
         self.Bandwidths = Bandwidths
         self.set_Bandwidth(self.Bandwidths)
-        self.radio_astro_ra_ascii_sink_0.set_bandwidth(self.Bandwidths)
-        self.radio_astro_ra_integrate_1.set_bandwidth(self.Bandwidths)
 
     def get_fftsize_save(self):
         return self.fftsize_save
@@ -744,6 +727,8 @@ class NsfIntegrate100(gr.top_block, Qt.QWidget):
         self._Frequencys_config.set('main', 'Frequency', str(self.Frequency))
         self._Frequencys_config.write(open(self.ConfigFile, 'w'))
         self.set_numin((self.Frequency - (self.Bandwidth/2.)))
+        self.rail_ascii_sink_0.set_frequency(self.Frequency)
+        self.rail_calibrated_integration_1.set_frequency(self.Frequency)
         self.rtlsdr_source_0.set_center_freq(self.Frequency, 0)
 
     def get_Bandwidth(self):
@@ -760,6 +745,8 @@ class NsfIntegrate100(gr.top_block, Qt.QWidget):
         self._Bandwidths_config.write(open(self.ConfigFile, 'w'))
         self.set_numin((self.Frequency - (self.Bandwidth/2.)))
         self.set_xsteps([self.Bandwidth*1.E-6/self.fftsize, -self.Bandwidth*3.E5/(self.H1*self.fftsize), 1])
+        self.rail_ascii_sink_0.set_bandwidth(self.Bandwidth)
+        self.rail_calibrated_integration_1.set_bandwidth(self.Bandwidth)
         self.rtlsdr_source_0.set_sample_rate(self.Bandwidth)
         self.rtlsdr_source_0.set_bandwidth(self.Bandwidth, 0)
 
@@ -776,7 +763,6 @@ class NsfIntegrate100(gr.top_block, Qt.QWidget):
     def set_telescope_save(self, telescope_save):
         self.telescope_save = telescope_save
         self.set_Telescope(self.telescope_save)
-        self.radio_astro_ra_ascii_sink_0.set_site(self.telescope_save)
 
     def get_observers_save(self):
         return self.observers_save
@@ -784,7 +770,6 @@ class NsfIntegrate100(gr.top_block, Qt.QWidget):
     def set_observers_save(self, observers_save):
         self.observers_save = observers_save
         self.set_observer(self.observers_save)
-        self.radio_astro_ra_integrate_1.set_observers(self.observers_save)
 
     def get_numin(self):
         return self.numin
@@ -813,11 +798,11 @@ class NsfIntegrate100(gr.top_block, Qt.QWidget):
         self._fftsize_save_config.set('main', 'fftsize', str(self.fftsize))
         self._fftsize_save_config.write(open(self.ConfigFile, 'w'))
         self.set_xsteps([self.Bandwidth*1.E-6/self.fftsize, -self.Bandwidth*3.E5/(self.H1*self.fftsize), 1])
-        self.radio_astro_vmedian_0.set_vlen(self.fftsize)
-        self.radio_astro_vmedian_0_0.set_vlen(self.fftsize)
-        self.radio_astro_vmedian_0_1.set_vlen(self.fftsize)
-        self.radio_astro_vmedian_0_2.set_vlen(self.fftsize)
-        self.radio_astro_vmedian_0_2_0.set_vlen(self.fftsize)
+        self.rail_vmedian_0.set_vlen(self.fftsize)
+        self.rail_vmedian_0_0.set_vlen(self.fftsize)
+        self.rail_vmedian_0_1.set_vlen(self.fftsize)
+        self.rail_vmedian_0_2.set_vlen(self.fftsize)
+        self.rail_vmedian_0_2_0.set_vlen(self.fftsize)
 
     def get_device_save(self):
         return self.device_save
@@ -825,7 +810,6 @@ class NsfIntegrate100(gr.top_block, Qt.QWidget):
     def set_device_save(self, device_save):
         self.device_save = device_save
         self.set_Device(self.device_save)
-        self.radio_astro_ra_ascii_sink_0.set_device(self.device_save)
 
     def get_H1(self):
         return self.H1
@@ -914,12 +898,6 @@ class NsfIntegrate100(gr.top_block, Qt.QWidget):
         self.xmins = xmins
         self.qtgui_vector_sink_f_0_0.set_x_axis(self.xmins[self.Xaxis], self.xsteps[self.Xaxis])
 
-    def get_xaxis_save_0(self):
-        return self.xaxis_save_0
-
-    def set_xaxis_save_0(self, xaxis_save_0):
-        self.xaxis_save_0 = xaxis_save_0
-
     def get_units(self):
         return self.units
 
@@ -929,7 +907,7 @@ class NsfIntegrate100(gr.top_block, Qt.QWidget):
         self.qtgui_vector_sink_f_0_0.set_y_axis(self.ymins[self.units], self.ymaxs[self.units])
         self.qtgui_vector_sink_f_0_0.set_ref_level(0.5*(self.ymins[self.units] + self.ymaxs[self.units]))
         self.qtgui_vector_sink_f_0_0.set_y_axis_units(self.yunits[self.units])
-        self.radio_astro_ra_integrate_1.set_units(self.units)
+        self.rail_calibrated_integration_1.set_units(self.units)
 
     def get_obstype(self):
         return self.obstype
@@ -937,8 +915,8 @@ class NsfIntegrate100(gr.top_block, Qt.QWidget):
     def set_obstype(self, obstype):
         self.obstype = obstype
         self._obstype_callback(self.obstype)
-        self.radio_astro_ra_ascii_sink_0.set_obstype(self.obstype)
-        self.radio_astro_ra_integrate_1.set_obstype(self.obstype)
+        self.rail_ascii_sink_0.set_obstype(self.obstype)
+        self.rail_calibrated_integration_1.set_obstype(self.obstype)
 
     def get_observer(self):
         return self.observer
@@ -950,9 +928,10 @@ class NsfIntegrate100(gr.top_block, Qt.QWidget):
         self._observers_save_config.read(self.ConfigFile)
         if not self._observers_save_config.has_section('main'):
         	self._observers_save_config.add_section('main')
-        self._observers_save_config.set('main', 'observers', str(self.observer))
+        self._observers_save_config.set('main', 'observers', str((self.observer).replace("%", "%%")))
         self._observers_save_config.write(open(self.ConfigFile, 'w'))
-        self.radio_astro_ra_ascii_sink_0.set_observers(self.observer)
+        self.rail_ascii_sink_0.set_observers(self.observer)
+        self.rail_calibrated_integration_1.set_observers(self.observer)
 
     def get_nAve(self):
         return self.nAve
@@ -966,7 +945,7 @@ class NsfIntegrate100(gr.top_block, Qt.QWidget):
         	self._nAves_config.add_section('main')
         self._nAves_config.set('main', 'nave', str(self.nAve))
         self._nAves_config.write(open(self.ConfigFile, 'w'))
-        self.radio_astro_ra_ascii_sink_0.set_nave(self.nAve)
+        self.rail_ascii_sink_0.set_nave(self.nAve)
 
     def get_Xaxis(self):
         return self.Xaxis
@@ -980,12 +959,6 @@ class NsfIntegrate100(gr.top_block, Qt.QWidget):
         	self._xaxis_save_config.add_section('main')
         self._xaxis_save_config.set('main', 'Xaxis', str(self.Xaxis))
         self._xaxis_save_config.write(open(self.ConfigFile, 'w'))
-        self._xaxis_save_0_config = configparser.ConfigParser()
-        self._xaxis_save_0_config.read(self.ConfigFile)
-        if not self._xaxis_save_0_config.has_section('main'):
-        	self._xaxis_save_0_config.add_section('main')
-        self._xaxis_save_0_config.set('main', 'Xaxis', str(self.Xaxis))
-        self._xaxis_save_0_config.write(open(self.ConfigFile, 'w'))
         self.qtgui_vector_sink_f_0_0.set_x_axis(self.xmins[self.Xaxis], self.xsteps[self.Xaxis])
         self.qtgui_vector_sink_f_0_0.set_x_axis_units(self.xunits[self.Xaxis])
 
@@ -999,8 +972,9 @@ class NsfIntegrate100(gr.top_block, Qt.QWidget):
         self._telescope_save_config.read(self.ConfigFile)
         if not self._telescope_save_config.has_section('main'):
         	self._telescope_save_config.add_section('main')
-        self._telescope_save_config.set('main', 'telescope', str(self.Telescope))
+        self._telescope_save_config.set('main', 'telescope', str((self.Telescope).replace("%", "%%")))
         self._telescope_save_config.write(open(self.ConfigFile, 'w'))
+        self.rail_ascii_sink_0.set_site(self.Telescope)
 
     def get_Record(self):
         return self.Record
@@ -1008,8 +982,8 @@ class NsfIntegrate100(gr.top_block, Qt.QWidget):
     def set_Record(self, Record):
         self.Record = Record
         self._Record_callback(self.Record)
-        self.radio_astro_ra_ascii_sink_0.set_record(self.Record)
-        self.radio_astro_ra_integrate_1.set_inttype(self.Record)
+        self.rail_ascii_sink_0.set_record(self.Record)
+        self.rail_calibrated_integration_1.set_inttype(self.Record)
 
     def get_Gain3(self):
         return self.Gain3
@@ -1023,7 +997,7 @@ class NsfIntegrate100(gr.top_block, Qt.QWidget):
         	self._Gain3s_config.add_section('main')
         self._Gain3s_config.set('main', 'gain3', str(self.Gain3))
         self._Gain3s_config.write(open(self.ConfigFile, 'w'))
-        self.radio_astro_ra_ascii_sink_0.set_gain3(float(self.Gain3))
+        self.rail_ascii_sink_0.set_gain3(float(self.Gain3))
         self.rtlsdr_source_0.set_bb_gain(float(self.Gain3), 0)
 
     def get_Gain2(self):
@@ -1038,7 +1012,7 @@ class NsfIntegrate100(gr.top_block, Qt.QWidget):
         	self._Gain2s_config.add_section('main')
         self._Gain2s_config.set('main', 'gain2', str(self.Gain2))
         self._Gain2s_config.write(open(self.ConfigFile, 'w'))
-        self.radio_astro_ra_ascii_sink_0.set_gain2(float(self.Gain2))
+        self.rail_ascii_sink_0.set_gain2(float(self.Gain2))
         self.rtlsdr_source_0.set_if_gain(float(self.Gain2), 0)
 
     def get_Gain1(self):
@@ -1053,7 +1027,7 @@ class NsfIntegrate100(gr.top_block, Qt.QWidget):
         	self._Gain1s_config.add_section('main')
         self._Gain1s_config.set('main', 'gain1', str(self.Gain1))
         self._Gain1s_config.write(open(self.ConfigFile, 'w'))
-        self.radio_astro_ra_ascii_sink_0.set_gain1(self.Gain1)
+        self.rail_ascii_sink_0.set_gain1(self.Gain1)
         self.rtlsdr_source_0.set_gain(float(self.Gain1), 0)
 
     def get_Elevation(self):
@@ -1068,8 +1042,8 @@ class NsfIntegrate100(gr.top_block, Qt.QWidget):
         	self._Elevation_save_config.add_section('main')
         self._Elevation_save_config.set('main', 'elevation', str(self.Elevation))
         self._Elevation_save_config.write(open(self.ConfigFile, 'w'))
-        self.radio_astro_ra_ascii_sink_0.set_elevation(self.Elevation)
-        self.radio_astro_ra_integrate_1.set_elevation(self.Elevation)
+        self.rail_ascii_sink_0.set_elevation(self.Elevation)
+        self.rail_calibrated_integration_1.set_elevation(self.Elevation)
 
     def get_Device(self):
         return self.Device
@@ -1081,8 +1055,9 @@ class NsfIntegrate100(gr.top_block, Qt.QWidget):
         self._device_save_config.read(self.ConfigFile)
         if not self._device_save_config.has_section('main'):
         	self._device_save_config.add_section('main')
-        self._device_save_config.set('main', 'device', str(self.Device))
+        self._device_save_config.set('main', 'device', str((self.Device).replace("%", "%%")))
         self._device_save_config.write(open(self.ConfigFile, 'w'))
+        self.rail_ascii_sink_0.set_device(self.Device)
 
     def get_Azimuth(self):
         return self.Azimuth
@@ -1096,8 +1071,8 @@ class NsfIntegrate100(gr.top_block, Qt.QWidget):
         	self._Azimuth_save_config.add_section('main')
         self._Azimuth_save_config.set('main', 'azimuth', str(self.Azimuth))
         self._Azimuth_save_config.write(open(self.ConfigFile, 'w'))
-        self.radio_astro_ra_ascii_sink_0.set_azimuth(self.Azimuth)
-        self.radio_astro_ra_integrate_1.set_azimuth(self.Azimuth)
+        self.rail_ascii_sink_0.set_azimuth(self.Azimuth)
+        self.rail_calibrated_integration_1.set_azimuth(self.Azimuth)
 
 
 

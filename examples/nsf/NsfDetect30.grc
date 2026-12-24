@@ -394,7 +394,7 @@ blocks:
     section: main
     type: string
     value: airspy,bias=1,pack=1
-    writeback: Device
+    writeback: (Device).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -481,7 +481,7 @@ blocks:
     section: main
     type: string
     value: Science Aficionado
-    writeback: Observer
+    writeback: (Observer).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -498,7 +498,7 @@ blocks:
     section: main
     type: string
     value: My Horn
-    writeback: Telescope
+    writeback: (Telescope).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -898,7 +898,7 @@ blocks:
     nchan: '1'
     num_mboards: '1'
     sample_rate: Bandwidth
-    sync: sync
+    sync: none
     time_source0: ''
     time_source1: ''
     time_source2: ''
@@ -1099,8 +1099,8 @@ blocks:
     coordinate: [912, 4.0]
     rotation: 0
     state: enabled
-- name: radio_astro_detect_0
-  id: radio_astro_detect
+- name: rail_detect_0
+  id: rail_detect
   parameters:
     affinity: ''
     alias: ''
@@ -1120,12 +1120,12 @@ blocks:
     coordinate: [472, 92.0]
     rotation: 0
     state: enabled
-- name: radio_astro_ra_event_log_0
-  id: radio_astro_ra_event_log
+- name: rail_event_log_0
+  id: rail_event_log
   parameters:
     affinity: ''
     alias: ''
-    bandwidth: Bandwidth*1.E-6
+    bandwidth: Bandwidth
     comment: ''
     logname: ''
     note: Event Detection
@@ -1137,8 +1137,8 @@ blocks:
     coordinate: [680, 344]
     rotation: 0
     state: enabled
-- name: radio_astro_ra_event_sink_0
-  id: radio_astro_ra_event_sink
+- name: rail_event_sink_0
+  id: rail_event_sink
   parameters:
     affinity: ''
     alias: ''
@@ -1148,7 +1148,9 @@ blocks:
     device: Device
     elevation: Elevation
     frequency: Frequency
-    gain1: float(Gain2)
+    gain1: float(Gain1)
+    gain2: float(Gain2)
+    gain3: float(Gain3)
     note: Event Detection
     observer: Observer
     record: EventMode
@@ -1166,13 +1168,13 @@ blocks:
 connections:
 - [blocks_complex_to_float_0, '0', qtgui_histogram_sink_x_0, '0']
 - [blocks_complex_to_float_0, '1', qtgui_histogram_sink_x_0, '1']
-- [blocks_stream_to_vector_0, '0', radio_astro_detect_0, '0']
+- [blocks_stream_to_vector_0, '0', rail_detect_0, '0']
 - [blocks_vector_to_stream_0, '0', qtgui_time_sink_x_0_0, '0']
 - [osmosdr_source_0, '0', blocks_complex_to_float_0, '0']
 - [osmosdr_source_0, '0', blocks_stream_to_vector_0, '0']
-- [radio_astro_detect_0, '0', blocks_vector_to_stream_0, '0']
-- [radio_astro_detect_0, '0', radio_astro_ra_event_log_0, '0']
-- [radio_astro_detect_0, '0', radio_astro_ra_event_sink_0, '0']
+- [rail_detect_0, '0', blocks_vector_to_stream_0, '0']
+- [rail_detect_0, '0', rail_event_log_0, '0']
+- [rail_detect_0, '0', rail_event_sink_0, '0']
 
 metadata:
   file_format: 1

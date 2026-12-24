@@ -1,0 +1,32 @@
+name: Radio check
+# Runs the telescope programs with a simulated receiver, for a push to the branch radio-check.
+# .github/radio-check/README.md says how to use it.
+on:
+  push:
+    branches: [radio-check]
+permissions:
+  contents: read
+jobs:
+  programs:
+    name: Programs on Ubuntu ${{ matrix.ubuntu }}
+    strategy:
+      fail-fast: false
+      matrix:
+        ubuntu: ["22.04", "24.04", "26.04"]
+    runs-on: ubuntu-24.04
+    container: ubuntu:${{ matrix.ubuntu }}
+    timeout-minutes: 60
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - run: apt-get update && apt-get install -y git ca-certificates
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install gr-rail
+        run: |
+          apt-get install -y $(sed -n 's/^sudo apt-get install //p' docs/installation.md) libsoapysdr-dev xvfb
+          cmake -S . -B build -DPYTHON_EXECUTABLE=/usr/bin/python3
+          cmake --build build
+          cmake --install build
+          ldconfig
+      - name: Run the programs
+        run: xvfb-run -a python3 -u .github/radio-check/run_programs.py --jobs 1

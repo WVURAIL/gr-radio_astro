@@ -1,0 +1,103 @@
+id: radio_astro_ra_ascii_sink
+label: ra_ascii_sink (old name)
+category: '[RAIL]/Deprecated'
+flags: [ python, deprecated ]
+
+templates:
+  imports: from gnuradio import rail
+  make: rail.ascii_sink(${setup}, ${observers}, ${vlen}, ${frequency}, ${bandwidth}, ${azimuth}, ${elevation}, ${record}, ${obstype}, ${nmedian}, ${nave}, ${site}, ${device}, ${gain1}, ${gain2}, ${gain3})
+  callbacks:
+    - set_setup(${setup})
+    - set_observers(${observers})
+    - set_site(${site})
+    - set_device(${device})
+    - set_frequency(${frequency})
+    - set_bandwidth(${bandwidth})
+    - set_azimuth(${azimuth})
+    - set_elevation(${elevation})
+    - set_record(${record})
+    - set_obstype(${obstype})
+    - set_nmedian(${nmedian})
+    - set_nave(${nave})
+    - set_gain1(${gain1})
+    - set_gain2(${gain2})
+    - set_gain3(${gain3})
+parameters:
+- id: setup
+  label: Setup File
+  dtype: string
+  default: 'Watch.not'
+- id: observers
+  label: Observers
+  dtype: string
+  default: "Science Aficionados"
+- id: site
+  label: Telescope
+  dtype: string
+  default: "Moumau House"
+- id: device
+  label: Device
+  dtype: string
+  default: "trlsdr,bias=1"
+- id: frequency
+  label: Frequency (Hz)
+  dtype: float
+  default: '1420.4E6'
+- id: bandwidth
+  label: Bandwidth (Hz)
+  dtype: float
+  default: '3.0E6'
+- id: azimuth
+  label: Azimuth (d)
+  dtype: float
+  default: '180.0'
+- id: elevation
+  label: Elevation (d)
+  dtype: float
+  default: '90.0'
+- id: record
+  label: Record
+  dtype: int
+  default: '1'
+- id: obstype
+  label: Obstype
+  dtype: int
+  default: '1'
+- id: nmedian
+  label: nmedian
+  dtype: int
+  default: '4096'
+- id: nave
+  label: nave
+  dtype: int
+  default: '10'
+- id: gain1
+  label: Gain1
+  dtype: float
+  default: '14.0'
+- id: gain2
+  label: Gain2
+  dtype: float
+  default: '11'
+- id: gain3
+  label: Gain3
+  dtype: float
+  default: '11'
+- id: vlen
+  label: Vec Length
+  dtype: int
+  default: 'fftsize'
+
+inputs:
+- label: in
+  domain: stream
+  dtype: float
+  vlen: ${vlen}
+
+outputs:
+- label: Time_Remaining
+  domain: stream
+  dtype: float
+  vlen: 1
+
+file_format: 1

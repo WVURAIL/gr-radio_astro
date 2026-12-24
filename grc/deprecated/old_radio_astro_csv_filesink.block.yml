@@ -1,0 +1,70 @@
+id: radio_astro_csv_filesink
+label: csv_filesink (old name)
+category: '[RAIL]/Deprecated'
+flags: [ python, deprecated ]
+
+templates:
+  imports: from gnuradio import rail
+  make: rail.csv_filesink(${vec_length}, ${samp_rate}, ${freq}, ${prefix}, ${save_toggle}, ${integration_select}, ${short_long_time_scale}, ${az}, ${elev}, ${location})
+  callbacks:
+    - set_freq(${freq})
+    - set_samp_rate(${samp_rate})
+    - set_save_toggle(${save_toggle})
+    - set_integration_select(${integration_select})
+    - set_az(${az})
+    - set_elev(${elev})
+    - set_location(${location})
+
+parameters:
+- id: vec_length
+  label: Vector Length
+  dtype: int
+  default: '1024'
+- id: samp_rate
+  label: Sample Rate (Hz)
+  dtype: float
+  default: '2.0e6'
+- id: freq
+  label: Center Frequency (Hz)
+  dtype: float
+  default: '1420.4e6'
+- id: prefix
+  label: File Name Prefix
+  dtype: string
+  default: ''
+- id: save_toggle
+  label: Save
+  dtype: string
+  default: 'False'
+  options: ['True', 'False']
+  option_labels: ['Yes', 'No']
+- id: integration_select
+  label: Integration
+  dtype: int
+  default: '0'
+  options: ['0', '1']
+  option_labels: ['0: Short', '1: Long']
+- id: short_long_time_scale
+  label: Short Integrations in a Long One
+  dtype: int
+  default: '10'
+- id: az
+  label: Azimuth
+  dtype: string
+  default: '180'
+- id: elev
+  label: Elevation
+  dtype: string
+  default: '90'
+- id: location
+  label: Location
+  dtype: string
+  default: 'home'
+
+inputs:
+- label: in
+  domain: stream
+  dtype: float
+  vlen: ${vec_length}
+
+file_format: 1

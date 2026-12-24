@@ -1,0 +1,87 @@
+id: radio_astro_systemp_calibration
+label: systemp_calibration (old name)
+category: '[RAIL]/Deprecated'
+flags: [ python, deprecated ]
+
+templates:
+  imports: from gnuradio import rail
+  make: rail.systemp_calibration(${vec_length}, ${collect}, ${samp_rate}, ${freq}, ${prefix}, ${spectrumcapture_toggle}, ${clip_toggle}, ${az}, ${elev}, ${location})
+  callbacks:
+    - set_freq(${freq})
+    - set_samp_rate(${samp_rate})
+    - set_collect(${collect})
+    - set_spectrumcapture_toggle(${spectrumcapture_toggle})
+    - set_clip_toggle(${clip_toggle})
+    - set_az(${az})
+    - set_elev(${elev})
+    - set_location(${location})
+
+parameters:
+- id: vec_length
+  label: Vector Length
+  dtype: int
+  default: '1024'
+- id: collect
+  label: Collect
+  dtype: string
+  default: 'nocal'
+  options: ['nocal', 'nocal_nofilter', 'hot', 'cold', 'cal']
+  option_labels: ['Smoothed', 'As received', 'Hot reference', 'Cold reference', 'Calibrated']
+- id: samp_rate
+  label: Sample Rate (Hz)
+  dtype: float
+  default: '2.0e6'
+- id: freq
+  label: Center Frequency (Hz)
+  dtype: float
+  default: '1420.4e6'
+- id: prefix
+  label: File Name Prefix
+  dtype: string
+  default: ''
+- id: spectrumcapture_toggle
+  label: Save Spectrum
+  dtype: string
+  default: 'False'
+  options: ['True', 'False']
+  option_labels: ['Yes', 'No']
+- id: clip_toggle
+  label: Clip Edges
+  dtype: string
+  default: 'False'
+  options: ['True', 'False']
+  option_labels: ['Yes', 'No']
+- id: az
+  label: Azimuth
+  dtype: string
+  default: '180'
+- id: elev
+  label: Elevation
+  dtype: string
+  default: '90'
+- id: location
+  label: Location
+  dtype: string
+  default: 'home'
+
+inputs:
+- label: in
+  domain: stream
+  dtype: float
+  vlen: ${vec_length}
+
+outputs:
+- label: spectrum
+  domain: stream
+  dtype: float
+  vlen: ${vec_length}
+- label: gain
+  domain: stream
+  dtype: float
+  vlen: ${vec_length}
+- label: tsys
+  domain: stream
+  dtype: float
+  vlen: ${vec_length}
+
+file_format: 1

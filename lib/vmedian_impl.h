@@ -18,16 +18,15 @@
  * Boston, MA 02110-1301, USA.
  */
 
-#ifndef INCLUDED_RADIO_ASTRO_VMEDIAN_IMPL_H
-#define INCLUDED_RADIO_ASTRO_VMEDIAN_IMPL_H
+#ifndef INCLUDED_RAIL_VMEDIAN_IMPL_H
+#define INCLUDED_RAIL_VMEDIAN_IMPL_H
 
-#include <gnuradio/radio_astro/vmedian.h>
+#include <gnuradio/rail/vmedian.h>
 
 #define MAX_VLEN (16384)
-#define MAX_DECIMATE (14)
 
 namespace gr {
-  namespace radio_astro {
+  namespace rail {
 
     class vmedian_impl : public vmedian
     {
@@ -39,7 +38,8 @@ namespace gr {
       int d_n2 = d_n-2;
       int count = 0;          // count of vectors so far processed
       int vlen = d_vec_length;
-      float vsum[MAX_VLEN];   // vector sum of samples in channel
+      double vsum[MAX_VLEN];  // vector sum of samples in channel. A float loses the
+                              // small values when a strong spike is added
       float vmin[MAX_VLEN];   // vector of minimum values in channel
       float vmax[MAX_VLEN];   // vector of maximum values in channel
       float oneovern2 = 1./float(d_n2);  // Normally median 4 values, so exclude min,max (2)
@@ -63,7 +63,7 @@ namespace gr {
            gr_vector_void_star &output_items);
 
     }; 
-  } // namespace radio_astro
+  } // namespace rail
 } // namespace gr
 
-#endif /* INCLUDED_RADIO_ASTRO_VMEDIAN_IMPL_H */
+#endif /* INCLUDED_RAIL_VMEDIAN_IMPL_H */

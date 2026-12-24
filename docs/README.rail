@@ -1,0 +1,9 @@
+gr-rail: GNU Radio blocks for radio astronomy, from the WVU Radio Astronomy
+Instrumentation Laboratory. To use the blocks in Python:
+
+    from gnuradio import rail
+
+docs/blocks.md lists the blocks. GNU Radio Companion shows their documentation,
+under RAIL. For a block written in Python, you can also use help, for example:
+
+    help(rail.integration)

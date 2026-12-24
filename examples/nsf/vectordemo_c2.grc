@@ -372,8 +372,8 @@ blocks:
     coordinate: [920, 380.0]
     rotation: 0
     state: enabled
-- name: radio_astro_vmedian_0
-  id: radio_astro_vmedian
+- name: rail_vmedian_0
+  id: rail_vmedian
   parameters:
     affinity: ''
     alias: ''
@@ -389,8 +389,8 @@ blocks:
     coordinate: [368, 460.0]
     rotation: 0
     state: enabled
-- name: radio_astro_vmedian_0_0
-  id: radio_astro_vmedian
+- name: rail_vmedian_0_0
+  id: rail_vmedian
   parameters:
     affinity: ''
     alias: ''
@@ -419,10 +419,10 @@ connections:
 - [blocks_keep_one_in_n_0_0, '0', blocks_add_const_vxx_0_1, '0']
 - [blocks_stream_to_vector_0, '0', fft_vxx_0, '0']
 - [blocks_throttle_0, '0', blocks_keep_one_in_n_0, '0']
-- [blocks_throttle_0, '0', radio_astro_vmedian_0, '0']
+- [blocks_throttle_0, '0', rail_vmedian_0, '0']
 - [fft_vxx_0, '0', blocks_complex_to_mag_0, '0']
-- [radio_astro_vmedian_0, '0', radio_astro_vmedian_0_0, '0']
-- [radio_astro_vmedian_0_0, '0', blocks_add_const_vxx_0_0, '0']
+- [rail_vmedian_0, '0', rail_vmedian_0_0, '0']
+- [rail_vmedian_0_0, '0', blocks_add_const_vxx_0_0, '0']
 
 metadata:
   file_format: 1

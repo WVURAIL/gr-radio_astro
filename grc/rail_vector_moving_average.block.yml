@@ -1,0 +1,57 @@
+id: rail_vector_moving_average
+label: Vector Moving Average
+category: '[RAIL]/Averaging'
+
+templates:
+  imports: from gnuradio import rail
+  make: rail.vector_moving_average(${intype}, ${vec_length}, ${averaging_length}, ${reset_integration})
+  callbacks:
+    - set_reset_integration(${reset_integration})
+
+parameters:
+- id: intype
+  label: IO Type
+  dtype: enum
+  default: 'complex'
+  options: ['complex', 'float', 'int']
+  option_labels: ['Complex', 'Float', 'Int']
+  option_attributes:
+    type: [complex, float, int]
+- id: vec_length
+  label: Vector Length
+  dtype: int
+  default: '1024'
+- id: averaging_length
+  label: Number of Averages
+  dtype: int
+  default: '10'
+- id: reset_integration
+  label: Reset Integration
+  dtype: int
+  default: '0'
+
+inputs:
+- label: in
+  domain: stream
+  dtype: ${intype}
+  vlen: ${vec_length}
+
+outputs:
+- label: out
+  domain: stream
+  dtype: ${intype}
+  vlen: ${vec_length}
+
+asserts:
+- ${ averaging_length >= 1 }
+
+documentation: |-
+  Average of the latest vectors, for each element of the vector.
+
+  Input: vectors, such as spectra.
+  Output: one average for each input vector. At the start, and after a reset, it uses the vectors received since then.
+
+  Number of Averages: how many of the latest vectors are used.
+  Reset Integration: each change starts a new average. Use a QT GUI Push Button.
+
+file_format: 1

@@ -8,9 +8,9 @@
 # Title: Vector median comparison
 # Author: Glen Langston
 # Description: This GRC demo compares the outputs of average and median with straght vector plotting
-# GNU Radio version: 3.10.0.0-rc1
+# GNU Radio version: 3.10.1.1
 
-from distutils.version import StrictVersion
+from packaging.version import Version as StrictVersion
 
 if __name__ == '__main__':
     import ctypes
@@ -36,7 +36,7 @@ import sys
 import signal
 from argparse import ArgumentParser
 from gnuradio.eng_arg import eng_float, intx
-from gnuradio import radio_astro
+from gnuradio import rail
 
 
 
@@ -96,8 +96,8 @@ class vectordemo_c2(gr.top_block, Qt.QWidget):
             self.top_grid_layout.setRowStretch(r, 1)
         for c in range(0, 2):
             self.top_grid_layout.setColumnStretch(c, 1)
-        self.radio_astro_vmedian_0_0 = radio_astro.vmedian(fftsize, decimate)
-        self.radio_astro_vmedian_0 = radio_astro.vmedian(fftsize, decimate)
+        self.rail_vmedian_0_0 = rail.vmedian(fftsize, decimate)
+        self.rail_vmedian_0 = rail.vmedian(fftsize, decimate)
         self.qtgui_vector_sink_f_0 = qtgui.vector_sink_f(
             fftsize,
             0,
@@ -150,7 +150,6 @@ class vectordemo_c2(gr.top_block, Qt.QWidget):
         self.analog_noise_source_x_0 = analog.noise_source_c(analog.GR_GAUSSIAN, 1, 0)
 
 
-
         ##################################################
         # Connections
         ##################################################
@@ -165,10 +164,10 @@ class vectordemo_c2(gr.top_block, Qt.QWidget):
         self.connect((self.blocks_keep_one_in_n_0_0, 0), (self.blocks_add_const_vxx_0_1, 0))
         self.connect((self.blocks_stream_to_vector_0, 0), (self.fft_vxx_0, 0))
         self.connect((self.blocks_throttle_0, 0), (self.blocks_keep_one_in_n_0, 0))
-        self.connect((self.blocks_throttle_0, 0), (self.radio_astro_vmedian_0, 0))
+        self.connect((self.blocks_throttle_0, 0), (self.rail_vmedian_0, 0))
         self.connect((self.fft_vxx_0, 0), (self.blocks_complex_to_mag_0, 0))
-        self.connect((self.radio_astro_vmedian_0, 0), (self.radio_astro_vmedian_0_0, 0))
-        self.connect((self.radio_astro_vmedian_0_0, 0), (self.blocks_add_const_vxx_0_0, 0))
+        self.connect((self.rail_vmedian_0, 0), (self.rail_vmedian_0_0, 0))
+        self.connect((self.rail_vmedian_0_0, 0), (self.blocks_add_const_vxx_0_0, 0))
 
 
     def closeEvent(self, event):
@@ -195,8 +194,8 @@ class vectordemo_c2(gr.top_block, Qt.QWidget):
         self.fftsize = fftsize
         self.blocks_add_const_vxx_0_0.set_k([0.]*self.fftsize)
         self.blocks_add_const_vxx_0_1.set_k([50.]*self.fftsize)
-        self.radio_astro_vmedian_0.set_vlen(self.fftsize)
-        self.radio_astro_vmedian_0_0.set_vlen(self.fftsize)
+        self.rail_vmedian_0.set_vlen(self.fftsize)
+        self.rail_vmedian_0_0.set_vlen(self.fftsize)
 
     def get_decimate(self):
         return self.decimate
@@ -206,8 +205,8 @@ class vectordemo_c2(gr.top_block, Qt.QWidget):
         Qt.QMetaObject.invokeMethod(self._decimate_line_edit, "setText", Qt.Q_ARG("QString", str(self.decimate)))
         self.blocks_keep_one_in_n_0.set_n(min(self.decimate,15))
         self.blocks_keep_one_in_n_0_0.set_n(min(self.decimate,15))
-        self.radio_astro_vmedian_0.set_mode(self.decimate)
-        self.radio_astro_vmedian_0_0.set_mode(self.decimate)
+        self.rail_vmedian_0.set_mode(self.decimate)
+        self.rail_vmedian_0_0.set_mode(self.decimate)
 
 
 

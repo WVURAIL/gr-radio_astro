@@ -1,0 +1,58 @@
+id: rail_pulse_detection
+label: Pulse Detection
+category: '[RAIL]/Pulsars'
+
+templates:
+  imports: from gnuradio import rail
+  make: rail.pulse_detection(${nt}, ${n_dms}, ${width}, ${sigma}, ${threshold})
+
+parameters:
+- id: nt
+  label: Spectra in a Frame
+  dtype: int
+  default: '750'
+- id: n_dms
+  label: Number of DMs
+  dtype: int
+  default: '5'
+- id: width
+  label: Filter Length (samples)
+  dtype: int
+  default: '25'
+- id: sigma
+  label: Pulse Width, Sigma (samples)
+  dtype: float
+  default: '2.0'
+- id: threshold
+  label: Threshold (signal to noise)
+  dtype: float
+  default: '10.0'
+
+inputs:
+- label: signal
+  domain: stream
+  dtype: float
+  vlen: ${nt}
+- label: noise
+  domain: stream
+  dtype: float
+  vlen: ${nt}
+
+outputs:
+- label: out
+  domain: stream
+  dtype: float
+  vlen: ${nt}
+
+documentation: |-
+  Searches the output of Dedispersion Search for pulses.
+
+  signal: the dedispersed signal, one vector for each dispersion measure (DM).
+  noise: noise without pulses, processed in the same way.
+  Output: one vector for each frame. If the pulses are above the threshold for two or more DMs, it is the signal vector with the highest signal-to-noise ratio, and the block prints PULSAR DETECTED. Otherwise it is zeros, and the block prints NO PULSAR DETECTED.
+
+  Number of DMs: the same as in Dedispersion Search, for example len(dms). It must be 2 or more.
+  Filter Length: length of the Gaussian matched filter. Use about one pulse period.
+  Pulse Width: standard deviation of a pulse. One sample is the time of one spectrum.
+
+file_format: 1

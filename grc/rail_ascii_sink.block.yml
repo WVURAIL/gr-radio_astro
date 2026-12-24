@@ -1,0 +1,126 @@
+id: rail_ascii_sink
+label: ASCII Spectrum Sink
+category: '[RAIL]/Recording'
+
+templates:
+  imports: from gnuradio import rail
+  make: rail.ascii_sink(${setup}, ${observers}, ${vlen}, ${frequency}, ${bandwidth}, ${azimuth}, ${elevation}, ${record}, ${obstype}, ${nmedian}, ${nave}, ${site}, ${device}, ${gain1}, ${gain2}, ${gain3})
+  callbacks:
+    - set_setup(${setup})
+    - set_observers(${observers})
+    - set_site(${site})
+    - set_device(${device})
+    - set_frequency(${frequency})
+    - set_bandwidth(${bandwidth})
+    - set_azimuth(${azimuth})
+    - set_elevation(${elevation})
+    - set_record(${record})
+    - set_obstype(${obstype})
+    - set_nmedian(${nmedian})
+    - set_nave(${nave})
+    - set_gain1(${gain1})
+    - set_gain2(${gain2})
+    - set_gain3(${gain3})
+
+parameters:
+- id: setup
+  label: Notes File
+  dtype: string
+  default: 'Watch.not'
+- id: observers
+  label: Observers
+  dtype: string
+  default: 'Science Aficionados'
+- id: site
+  label: Telescope
+  dtype: string
+  default: 'My Horn'
+- id: device
+  label: Device
+  dtype: string
+  default: 'rtlsdr,bias=1'
+- id: frequency
+  label: Center Frequency (Hz)
+  dtype: float
+  default: '1420.4e6'
+- id: bandwidth
+  label: Bandwidth (Hz)
+  dtype: float
+  default: '2.0e6'
+- id: azimuth
+  label: Azimuth (deg)
+  dtype: float
+  default: '180.0'
+- id: elevation
+  label: Elevation (deg)
+  dtype: float
+  default: '90.0'
+- id: record
+  label: Record
+  dtype: int
+  default: '0'
+  options: ['0', '1']
+  option_labels: ['0: Wait', '1: Write']
+- id: obstype
+  label: Obstype
+  dtype: int
+  default: '0'
+  options: ['0', '1', '2', '3']
+  option_labels: ['0: Survey', '1: Hot', '2: Cold', '3: Reference']
+- id: nmedian
+  label: N Median
+  dtype: int
+  default: '1024'
+- id: nave
+  label: N Average
+  dtype: int
+  default: '10'
+- id: gain1
+  label: Gain 1 (dB)
+  dtype: float
+  default: '14.0'
+- id: gain2
+  label: Gain 2 (dB)
+  dtype: float
+  default: '11.0'
+- id: gain3
+  label: Gain 3 (dB)
+  dtype: float
+  default: '11.0'
+- id: vlen
+  label: Vector Length
+  dtype: int
+  default: '1024'
+
+inputs:
+- label: in
+  domain: stream
+  dtype: float
+  vlen: ${vlen}
+
+outputs:
+- label: Time_Remaining
+  domain: stream
+  dtype: float
+  vlen: 1
+
+documentation: |-
+  Averages spectra and saves each average as a text file, with the observer, telescope and pointing.
+
+  Input: spectra, for example from Vector Median.
+  Output: seconds left until the average is complete.
+
+  Files go to the data folder named in the notes file, usually ../data. Their names are the UTC date and time.
+  They end in .ast, or in .hot when the elevation is 0 or less, with the horn pointed at the ground.
+  A second file from the same second gets a number, as in name_2.ast.
+  Keep the flowgraph in a folder of its own, because ../data is next to that folder. If ../data cannot be made, as for a flowgraph in the home folder, the files go to ./data.
+
+  Notes File: text file with the location of the telescope. The block keeps the other settings in it up to date. A new one starts as a copy of Watch.not.
+  Record: 0 = wait, 1 = write files.
+  Obstype: 0 = survey, 1 = hot load, 2 = cold sky, 3 = reference. It does not change the files.
+  N Median: how many spectra were combined into each input spectrum. It is used for the times.
+  N Average: how many input spectra go into one file, 1 or more.
+
+  A new frequency, bandwidth, azimuth, elevation or gain starts a new average. The first two spectra after it are left out, because they can still have older data.
+
+file_format: 1

@@ -2,7 +2,7 @@
 # NOTEA     = Event Detection
 # NOTEB     = Event Detection
 # OBSERVER  = Science Aficionado
-# DEVICE    = Device
+# DEVICE    = uri=ip:pluto.local
 # DATADIR   = ../events/
 # SITE      = South Horn+GPIO+PlutoSDR
 # CITY      = Green Bank

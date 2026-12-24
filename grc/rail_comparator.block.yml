@@ -1,0 +1,35 @@
+id: rail_comparator
+label: Comparator
+category: '[RAIL]/Detection'
+
+templates:
+  imports: from gnuradio import rail
+  make: rail.comparator(${level})
+  callbacks:
+    - set_level(${level})
+
+parameters:
+- id: level
+  label: Level
+  dtype: float
+  default: '1000'
+
+inputs:
+- label: in
+  domain: stream
+  dtype: float
+
+outputs:
+- label: out
+  domain: stream
+  dtype: int
+
+documentation: |-
+  Compares each sample with a level.
+
+  Input: a signal.
+  Output: 1 where the signal is above the level, 0 elsewhere. It can be the trigger of Triggered Save CSV.
+
+  Level: in the units of the input.
+
+file_format: 1

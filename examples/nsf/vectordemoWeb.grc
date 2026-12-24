@@ -359,7 +359,7 @@ blocks:
     width7: '1'
     width8: '1'
     width9: '1'
-    x_values: '[1,fftsize]'
+    x_values: list(range(fftsize))
     xlabel: Samples
     xunit: '""'
     ylabel: Intensity
@@ -394,16 +394,16 @@ blocks:
     coordinate: [575, 173]
     rotation: 0
     state: enabled
-- name: radio_astro_ra_vave_0
-  id: radio_astro_ra_vave
+- name: rail_integration_0
+  id: rail_integration
   parameters:
     affinity: ''
     alias: ''
     comment: ''
-    decimate: '4'
+    n_integrations: '4'
     maxoutbuf: '0'
     minoutbuf: '0'
-    vlen: fftsize
+    vec_length: fftsize
   states:
     bus_sink: false
     bus_source: false
@@ -411,16 +411,16 @@ blocks:
     coordinate: [296, 512]
     rotation: 0
     state: enabled
-- name: radio_astro_ra_vave_0_0
-  id: radio_astro_ra_vave
+- name: rail_integration_0_0
+  id: rail_integration
   parameters:
     affinity: ''
     alias: ''
     comment: ''
-    decimate: '4'
+    n_integrations: '4'
     maxoutbuf: '0'
     minoutbuf: '0'
-    vlen: fftsize
+    vec_length: fftsize
   states:
     bus_sink: false
     bus_source: false
@@ -428,16 +428,16 @@ blocks:
     coordinate: [472, 512]
     rotation: 0
     state: enabled
-- name: radio_astro_ra_vmedian_0
-  id: radio_astro_ra_vmedian
+- name: rail_vmedian_0
+  id: rail_vmedian
   parameters:
     affinity: ''
     alias: ''
     comment: ''
-    decimate: '4'
+    n: '4'
     maxoutbuf: '0'
     minoutbuf: '0'
-    vlen: fftsize
+    vec_length: fftsize
   states:
     bus_sink: false
     bus_source: false
@@ -445,16 +445,16 @@ blocks:
     coordinate: [296, 592]
     rotation: 0
     state: enabled
-- name: radio_astro_ra_vmedian_0_0
-  id: radio_astro_ra_vmedian
+- name: rail_vmedian_0_0
+  id: rail_vmedian
   parameters:
     affinity: ''
     alias: ''
     comment: ''
-    decimate: '4'
+    n: '4'
     maxoutbuf: '0'
     minoutbuf: '0'
-    vlen: fftsize
+    vec_length: fftsize
   states:
     bus_sink: false
     bus_source: false
@@ -476,13 +476,13 @@ connections:
 - [blocks_keep_one_in_n_0_0, '0', blocks_add_const_vxx_0_1, '0']
 - [blocks_stream_to_vector_0, '0', fft_vxx_0, '0']
 - [blocks_throttle_0, '0', blocks_keep_one_in_n_0, '0']
-- [blocks_throttle_0, '0', radio_astro_ra_vave_0, '0']
-- [blocks_throttle_0, '0', radio_astro_ra_vmedian_0, '0']
+- [blocks_throttle_0, '0', rail_integration_0, '0']
+- [blocks_throttle_0, '0', rail_vmedian_0, '0']
 - [fft_vxx_0, '0', blocks_complex_to_mag_0, '0']
-- [radio_astro_ra_vave_0, '0', radio_astro_ra_vave_0_0, '0']
-- [radio_astro_ra_vave_0_0, '0', blocks_add_const_vxx_0, '0']
-- [radio_astro_ra_vmedian_0, '0', radio_astro_ra_vmedian_0_0, '0']
-- [radio_astro_ra_vmedian_0_0, '0', blocks_add_const_vxx_0_0, '0']
+- [rail_integration_0, '0', rail_integration_0_0, '0']
+- [rail_integration_0_0, '0', blocks_add_const_vxx_0, '0']
+- [rail_vmedian_0, '0', rail_vmedian_0_0, '0']
+- [rail_vmedian_0_0, '0', blocks_add_const_vxx_0_0, '0']
 
 metadata:
   file_format: 1

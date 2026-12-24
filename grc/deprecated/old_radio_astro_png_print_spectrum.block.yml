@@ -1,0 +1,49 @@
+id: radio_astro_png_print_spectrum
+label: png_print_spectrum (old name)
+category: '[RAIL]/Deprecated'
+flags: [ python, deprecated ]
+
+templates:
+  imports: from gnuradio import rail
+  make: rail.png_print_spectrum(${vec_length}, ${samp_rate}, ${freq}, ${prefix}, ${graphprint_toggle}, ${graphinfo})
+  callbacks:
+    - set_freq(${freq})
+    - set_samp_rate(${samp_rate})
+    - set_graphprint_toggle(${graphprint_toggle})
+    - set_graphinfo(${graphinfo})
+
+parameters:
+- id: vec_length
+  label: Vector Length
+  dtype: int
+  default: '1024'
+- id: samp_rate
+  label: Sample Rate (Hz)
+  dtype: float
+  default: '2.0e6'
+- id: freq
+  label: Center Frequency (Hz)
+  dtype: float
+  default: '1420.4e6'
+- id: prefix
+  label: File Name Prefix
+  dtype: string
+  default: ''
+- id: graphprint_toggle
+  label: Save Plot
+  dtype: string
+  default: 'False'
+  options: ['True', 'False']
+  option_labels: ['Yes', 'No']
+- id: graphinfo
+  label: Text for File Name
+  dtype: string
+  default: ''
+
+inputs:
+- label: in
+  domain: stream
+  dtype: float
+  vlen: ${vec_length}
+
+file_format: 1

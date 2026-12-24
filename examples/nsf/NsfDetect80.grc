@@ -550,8 +550,8 @@ blocks:
     option: device
     section: main
     type: string
-    value: airspy,bias=1,pack=1
-    writeback: Device
+    value: SDRPlay RSP1A
+    writeback: (Device).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -697,7 +697,7 @@ blocks:
     section: main
     type: string
     value: Science Aficionado
-    writeback: observer
+    writeback: (observer).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -726,7 +726,7 @@ blocks:
     section: main
     type: string
     value: Bubble Wrap Horn
-    writeback: Telescope
+    writeback: (Telescope).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -970,8 +970,8 @@ blocks:
     coordinate: [1080, 320]
     rotation: 0
     state: enabled
-- name: radio_astro_detect_0
-  id: radio_astro_detect
+- name: rail_detect_0
+  id: rail_detect
   parameters:
     affinity: ''
     alias: ''
@@ -991,8 +991,8 @@ blocks:
     coordinate: [624, 160]
     rotation: 0
     state: enabled
-- name: radio_astro_ra_event_log_0
-  id: radio_astro_ra_event_log
+- name: rail_event_log_0
+  id: rail_event_log
   parameters:
     affinity: ''
     alias: ''
@@ -1008,8 +1008,8 @@ blocks:
     coordinate: [896, 232]
     rotation: 0
     state: enabled
-- name: radio_astro_ra_event_sink_0
-  id: radio_astro_ra_event_sink
+- name: rail_event_sink_0
+  id: rail_event_sink
   parameters:
     affinity: ''
     alias: ''
@@ -1019,9 +1019,11 @@ blocks:
     device: Device
     elevation: Elevation
     frequency: Frequency
-    gain1: float(IF_attn)
+    gain1: float(Gain1)
+    gain2: float(IF_attn)
+    gain3: float(IF_attn)
     note: Event Detection
-    observer: Observer
+    observer: observer
     record: EventMode
     setup: ObsName+"Event.not"
     telescope: Telescope
@@ -1070,11 +1072,11 @@ blocks:
 connections:
 - [blocks_complex_to_float_0, '0', qtgui_histogram_sink_x_0, '0']
 - [blocks_complex_to_float_0, '1', qtgui_histogram_sink_x_0, '1']
-- [blocks_stream_to_vector_0_0_0, '0', radio_astro_detect_0, '0']
+- [blocks_stream_to_vector_0_0_0, '0', rail_detect_0, '0']
 - [blocks_vector_to_stream_0, '0', qtgui_time_sink_x_0_0, '0']
-- [radio_astro_detect_0, '0', blocks_vector_to_stream_0, '0']
-- [radio_astro_detect_0, '0', radio_astro_ra_event_log_0, '0']
-- [radio_astro_detect_0, '0', radio_astro_ra_event_sink_0, '0']
+- [rail_detect_0, '0', blocks_vector_to_stream_0, '0']
+- [rail_detect_0, '0', rail_event_log_0, '0']
+- [rail_detect_0, '0', rail_event_sink_0, '0']
 - [sdrplay3_rsp1a_0, '0', blocks_complex_to_float_0, '0']
 - [sdrplay3_rsp1a_0, '0', blocks_stream_to_vector_0_0_0, '0']
 

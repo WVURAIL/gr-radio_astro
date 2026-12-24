@@ -1,0 +1,36 @@
+id: radio_astro_triggered_save_csv
+label: triggered_save_csv (old name)
+category: '[RAIL]/Deprecated'
+flags: [ python, deprecated ]
+
+templates:
+  imports: from gnuradio import rail
+  make: rail.triggered_save_csv(${save_length}, ${vec_length}, ${notes})
+
+parameters:
+- id: save_length
+  label: Vectors to Save
+  dtype: float
+  default: '20'
+- id: vec_length
+  label: Vector Length
+  dtype: int
+  default: '4096'
+- id: notes
+  label: Text for File Name
+  dtype: string
+  default: '_'
+
+inputs:
+- label: in0
+  domain: stream
+  dtype: int
+- label: in1
+  domain: stream
+  dtype: complex
+  vlen: ${vec_length}
+
+asserts:
+- ${ save_length >= 1 }
+
+file_format: 1

@@ -1,0 +1,79 @@
+id: rail_csv_filesink
+label: CSV File Sink
+category: '[RAIL]/Recording'
+
+templates:
+  imports: from gnuradio import rail
+  make: rail.csv_filesink(${vec_length}, ${samp_rate}, ${freq}, ${prefix}, ${save_toggle}, ${integration_select}, ${short_long_time_scale}, ${az}, ${elev}, ${location})
+  callbacks:
+    - set_freq(${freq})
+    - set_samp_rate(${samp_rate})
+    - set_save_toggle(${save_toggle})
+    - set_integration_select(${integration_select})
+    - set_az(${az})
+    - set_elev(${elev})
+    - set_location(${location})
+
+parameters:
+- id: vec_length
+  label: Vector Length
+  dtype: int
+  default: '1024'
+- id: samp_rate
+  label: Sample Rate (Hz)
+  dtype: float
+  default: '2.0e6'
+- id: freq
+  label: Center Frequency (Hz)
+  dtype: float
+  default: '1420.4e6'
+- id: prefix
+  label: File Name Prefix
+  dtype: string
+  default: ''
+- id: save_toggle
+  label: Save
+  dtype: string
+  default: 'False'
+  options: ['True', 'False']
+  option_labels: ['Yes', 'No']
+- id: integration_select
+  label: Integration
+  dtype: int
+  default: '0'
+  options: ['0', '1']
+  option_labels: ['0: Short', '1: Long']
+- id: short_long_time_scale
+  label: Short Integrations in a Long One
+  dtype: int
+  default: '10'
+- id: az
+  label: Azimuth
+  dtype: string
+  default: '180'
+- id: elev
+  label: Elevation
+  dtype: string
+  default: '90'
+- id: location
+  label: Location
+  dtype: string
+  default: 'home'
+
+inputs:
+- label: in
+  domain: stream
+  dtype: float
+  vlen: ${vec_length}
+
+documentation: |-
+  Saves spectra as CSV files, each in a file of its own. The columns are the frequency in MHz and the signal.
+
+  Input: spectra with the lowest frequency first.
+
+  File Name Prefix: folder and start of the file names. The date, time, location, azimuth, elevation and _spectrum.csv are added.
+  Save: True = save, False = pause.
+  Integration: 0 = save every spectrum. 1 = save only the last one of each long integration, for example after Vector Moving Average.
+  Azimuth, Elevation, Location: only used in the file names.
+
+file_format: 1

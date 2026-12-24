@@ -20,7 +20,7 @@ import sys
 import signal
 from argparse import ArgumentParser
 from gnuradio.eng_arg import eng_float, intx
-from gnuradio import radio_astro
+from gnuradio import rail
 from gnuradio import sdrplay3
 import configparser
 
@@ -76,7 +76,7 @@ class NsfDetect80Web(gr.top_block):
         self._device_save_config = configparser.ConfigParser()
         self._device_save_config.read(ConfigFile)
         try: device_save = self._device_save_config.get('main', 'device')
-        except: device_save = 'airspy,bias=1,pack=1'
+        except: device_save = 'SDRPlay RSP1A'
         self.device_save = device_save
         self._IQMode_save_config = configparser.ConfigParser()
         self._IQMode_save_config.read(ConfigFile)
@@ -146,7 +146,7 @@ class NsfDetect80Web(gr.top_block):
         self.Gain2 = Gain2 = IF_attn
         self.Gain1 = Gain1 = Gain1s
         self.Frequency_val = Frequency = float(Frequencys)
-        self.EventMode = EventMode = True
+        self.EventMode = EventMode = False
         self.Elevation = Elevation = float(Elevation_save)
         self.Device = Device = device_save
         self.Detect = Detect = 1
@@ -168,9 +168,9 @@ class NsfDetect80Web(gr.top_block):
         self.Frequency = bokehgui.label(self.widget_lst, str(Frequency), 'Frequency' +": ")
         _EventMode_choices = {"[0]": True, "[]": False}
         _EventMode_choices_inv = dict((_EventMode_choices[k],[0] if k == "[0]" else []) for k in _EventMode_choices.keys())
-        self.EventMode_checkbox = bokehgui.checkbox(self.widget_lst, _EventMode_choices_inv[True], 'Event Write' + ": ", inline = True)
+        self.EventMode_checkbox = bokehgui.checkbox(self.widget_lst, _EventMode_choices_inv[False], 'Event Write' + ": ", inline = True)
         self.EventMode_checkbox.add_callback(
-          lambda new: self.set_EventMode(bool(_EventMode_choices[str(new)])))
+          lambda attr, old, new: self.set_EventMode(bool(_EventMode_choices[str(new)])))
         self.Elevation_textbox = bokehgui.textbox(self.widget_lst, str(float(Elevation_save)), 'Elevation' +": ")
         self.Elevation_textbox.add_callback(
           lambda attr, old, new: self.set_Elevation(eng_notation.str_to_num(new)))
@@ -179,7 +179,7 @@ class NsfDetect80Web(gr.top_block):
 
         self.Detect_radiobutton = bokehgui.radiobutton(self.widget_lst, None, self._Detect_labels, inline = True)
         self.Detect_radiobutton.add_callback(
-                  lambda new: self.set_Detect(int(self._Detect_options[new])))
+                  lambda attr, old, new: self.set_Detect(int(self._Detect_options[new])))
         self.Bandwidth = bokehgui.label(self.widget_lst, str(Bandwidth), 'Bandwidth' +": ")
         self.Azimuth_textbox = bokehgui.textbox(self.widget_lst, str(float( Azimuth_save)), 'Azimuth' +": ")
         self.Azimuth_textbox.add_callback(
@@ -191,12 +191,12 @@ class NsfDetect80Web(gr.top_block):
                 channels_size=1
             ),
         )
-        self.sdrplay3_rsp1a_0.set_sample_rate(samp_rate)
-        self.sdrplay3_rsp1a_0.set_center_freq(Frequency)
+        self.sdrplay3_rsp1a_0.set_sample_rate(samp_rate, False)
+        self.sdrplay3_rsp1a_0.set_center_freq(Frequency, False)
         self.sdrplay3_rsp1a_0.set_bandwidth(8000e3)
         self.sdrplay3_rsp1a_0.set_gain_mode(False)
-        self.sdrplay3_rsp1a_0.set_gain(-Gain2, 'IF')
-        self.sdrplay3_rsp1a_0.set_gain(-Gain1, 'RF')
+        self.sdrplay3_rsp1a_0.set_gain(-(Gain2), 'IF', False)
+        self.sdrplay3_rsp1a_0.set_gain(-(Gain1), 'RF', False)
         self.sdrplay3_rsp1a_0.set_freq_corr(0)
         self.sdrplay3_rsp1a_0.set_dc_offset_mode(bool(DcOffsetMode))
         self.sdrplay3_rsp1a_0.set_iq_balance_mode(bool(IQMode))
@@ -204,11 +204,12 @@ class NsfDetect80Web(gr.top_block):
         self.sdrplay3_rsp1a_0.set_rf_notch_filter(bool(BroadcastNotch))
         self.sdrplay3_rsp1a_0.set_dab_notch_filter(bool(DabNotch))
         self.sdrplay3_rsp1a_0.set_biasT(bool(BiasOn))
+        self.sdrplay3_rsp1a_0.set_stream_tags(False)
         self.sdrplay3_rsp1a_0.set_debug_mode(bool(DebugOn))
         self.sdrplay3_rsp1a_0.set_sample_sequence_gaps_check(False)
         self.sdrplay3_rsp1a_0.set_show_gain_changes(True)
-        self.radio_astro_ra_event_sink_0 = radio_astro.ra_event_sink(ObsName+"Event.not", fftsize, Frequency, Bandwidth, EventMode, 'Event Detection', Observer, Telescope, Device, float(IF_attn), Azimuth, Elevation)
-        self.radio_astro_detect_0 = radio_astro.detect(fftsize, nsigma, Frequency, Bandwidth, fftsize/Bandwidth, Detect)
+        self.rail_event_sink_0 = rail.event_sink(ObsName+"Event.not", fftsize, Frequency, Bandwidth, EventMode, 'Event Detection', Observer, Telescope, Device, float(Gain1), Azimuth, Elevation, float(IF_attn), float(IF_attn))
+        self.rail_detect_0 = rail.detect(fftsize, nsigma, Frequency, Bandwidth, fftsize/Bandwidth, Detect)
         self.bokehgui_vector_sink_x_0 = bokehgui.vec_sink_c_proc(fftsize,
                              "",                     1                    )
 
@@ -228,10 +229,10 @@ class NsfDetect80Web(gr.top_block):
         self.bokehgui_vector_sink_x_0_plot = bokehgui.vec_sink_c(self.plot_lst, self.bokehgui_vector_sink_x_0, update_time = 1000, legend_list = legend_list, is_message =False)
 
         self.bokehgui_vector_sink_x_0_plot.set_y_axis([-.9, .9])
-        self.bokehgui_vector_sink_x_0_plot.set_y_label('Inensity' + '(' +'Counts'+')')
+        self.bokehgui_vector_sink_x_0_plot.set_y_label('Intensity' + '(' +'Counts'+')')
         self.bokehgui_vector_sink_x_0_plot.set_x_label('Time' + '(' +"Microseconds"+')')
 
-        self.bokehgui_vector_sink_x_0_plot.set_x_values((0,1))
+        self.bokehgui_vector_sink_x_0_plot.set_x_values([i*1.e6/Bandwidth for i in range(fftsize)])
         self.bokehgui_vector_sink_x_0_plot.enable_grid(False)
         self.bokehgui_vector_sink_x_0_plot.enable_axis_labels(True)
         self.bokehgui_vector_sink_x_0_plot.enable_legend(True)
@@ -256,9 +257,9 @@ class NsfDetect80Web(gr.top_block):
         ##################################################
         # Connections
         ##################################################
-        self.connect((self.blocks_stream_to_vector_0_0, 0), (self.radio_astro_detect_0, 0))
-        self.connect((self.radio_astro_detect_0, 0), (self.bokehgui_vector_sink_x_0, 0))
-        self.connect((self.radio_astro_detect_0, 0), (self.radio_astro_ra_event_sink_0, 0))
+        self.connect((self.blocks_stream_to_vector_0_0, 0), (self.rail_detect_0, 0))
+        self.connect((self.rail_detect_0, 0), (self.bokehgui_vector_sink_x_0, 0))
+        self.connect((self.rail_detect_0, 0), (self.rail_event_sink_0, 0))
         self.connect((self.sdrplay3_rsp1a_0, 0), (self.blocks_stream_to_vector_0_0, 0))
 
 
@@ -268,7 +269,7 @@ class NsfDetect80Web(gr.top_block):
     def set_ObsName(self, ObsName):
         self.ObsName = ObsName
         self.set_ConfigFile(self.ObsName+".conf")
-        self.radio_astro_ra_event_sink_0.set_setup(self.ObsName+"Event.not")
+        self.rail_event_sink_0.set_setup(self.ObsName+"Event.not")
 
     def get_ConfigFile(self):
         return self.ConfigFile
@@ -351,7 +352,7 @@ class NsfDetect80Web(gr.top_block):
         self._device_save_config.read(self.ConfigFile)
         if not self._device_save_config.has_section('main'):
         	self._device_save_config.add_section('main')
-        self._device_save_config.set('main', 'device', str(self.Device))
+        self._device_save_config.set('main', 'device', str((self.Device).replace("%", "%%")))
         self._device_save_config.write(open(self.ConfigFile, 'w'))
         self._fftsize_save_config = configparser.ConfigParser()
         self._fftsize_save_config.read(self.ConfigFile)
@@ -375,13 +376,13 @@ class NsfDetect80Web(gr.top_block):
         self._observers_save_config.read(self.ConfigFile)
         if not self._observers_save_config.has_section('main'):
         	self._observers_save_config.add_section('main')
-        self._observers_save_config.set('main', 'observers', str(self.observer))
+        self._observers_save_config.set('main', 'observers', str((self.observer).replace("%", "%%")))
         self._observers_save_config.write(open(self.ConfigFile, 'w'))
         self._telescope_save_config = configparser.ConfigParser()
         self._telescope_save_config.read(self.ConfigFile)
         if not self._telescope_save_config.has_section('main'):
         	self._telescope_save_config.add_section('main')
-        self._telescope_save_config.set('main', 'telescope', str(self.Telescope))
+        self._telescope_save_config.set('main', 'telescope', str((self.Telescope).replace("%", "%%")))
         self._telescope_save_config.write(open(self.ConfigFile, 'w'))
 
     def get_IF_attn_save(self):
@@ -463,7 +464,8 @@ class NsfDetect80Web(gr.top_block):
         	self._IF_attn_save_config.add_section('main')
         self._IF_attn_save_config.set('main', 'ifattn', str(self.IF_attn))
         self._IF_attn_save_config.write(open(self.ConfigFile, 'w'))
-        self.radio_astro_ra_event_sink_0.set_gain1(float(self.IF_attn))
+        self.rail_event_sink_0.set_gain2(float(self.IF_attn))
+        self.rail_event_sink_0.set_gain3(float(self.IF_attn))
 
     def get_Gain1s(self):
         return self.Gain1s
@@ -535,8 +537,8 @@ class NsfDetect80Web(gr.top_block):
         self._Bandwidths_config.set('main', 'bandwidth', str(self.Bandwidth))
         self._Bandwidths_config.write(open(self.ConfigFile, 'w'))
         self.set_samp_rate(self.Bandwidth)
-        self.radio_astro_detect_0.set_bw(self.Bandwidth)
-        self.radio_astro_ra_event_sink_0.set_sample_rate(self.Bandwidth)
+        self.rail_detect_0.set_bw(self.Bandwidth)
+        self.rail_event_sink_0.set_sample_rate(self.Bandwidth)
 
     def get_Azimuth_save(self):
         return self.Azimuth_save
@@ -563,7 +565,7 @@ class NsfDetect80Web(gr.top_block):
 
     def set_samp_rate(self, samp_rate):
         self.samp_rate = samp_rate
-        self.sdrplay3_rsp1a_0.set_sample_rate(self.samp_rate)
+        self.sdrplay3_rsp1a_0.set_sample_rate(self.samp_rate, False)
 
     def get_observer(self):
         return self.observer
@@ -574,7 +576,7 @@ class NsfDetect80Web(gr.top_block):
         self._observers_save_config.read(self.ConfigFile)
         if not self._observers_save_config.has_section('main'):
         	self._observers_save_config.add_section('main')
-        self._observers_save_config.set('main', 'observers', str(self.observer))
+        self._observers_save_config.set('main', 'observers', str((self.observer).replace("%", "%%")))
         self._observers_save_config.write(open(self.ConfigFile, 'w'))
 
     def get_nsigma(self):
@@ -588,7 +590,7 @@ class NsfDetect80Web(gr.top_block):
         	self._nsigmas_config.add_section('main')
         self._nsigmas_config.set('main', 'nsigma', str(self.nsigma))
         self._nsigmas_config.write(open(self.ConfigFile, 'w'))
-        self.radio_astro_detect_0.set_dms(self.nsigma)
+        self.rail_detect_0.set_dms(self.nsigma)
 
     def get_nAve(self):
         return self.nAve
@@ -613,8 +615,8 @@ class NsfDetect80Web(gr.top_block):
         	self._fftsize_save_config.add_section('main')
         self._fftsize_save_config.set('main', 'fftsize', str(self.fftsize))
         self._fftsize_save_config.write(open(self.ConfigFile, 'w'))
-        self.radio_astro_detect_0.set_vlen(self.fftsize)
-        self.radio_astro_ra_event_sink_0.set_vlen(self.fftsize)
+        self.rail_detect_0.set_vlen(self.fftsize)
+        self.rail_event_sink_0.set_vlen(self.fftsize)
 
     def get_Telescope(self):
         return self.Telescope
@@ -626,9 +628,9 @@ class NsfDetect80Web(gr.top_block):
         self._telescope_save_config.read(self.ConfigFile)
         if not self._telescope_save_config.has_section('main'):
         	self._telescope_save_config.add_section('main')
-        self._telescope_save_config.set('main', 'telescope', str(self.Telescope))
+        self._telescope_save_config.set('main', 'telescope', str((self.Telescope).replace("%", "%%")))
         self._telescope_save_config.write(open(self.ConfigFile, 'w'))
-        self.radio_astro_ra_event_sink_0.set_telescope(self.Telescope)
+        self.rail_event_sink_0.set_telescope(self.Telescope)
 
     def get_Samples(self):
         return self.Samples
@@ -643,7 +645,7 @@ class NsfDetect80Web(gr.top_block):
     def set_Observer(self, Observer):
         self.Observer = Observer
         self.Observer.set_value(self.observers_save)
-        self.radio_astro_ra_event_sink_0.set_observer(self.Observer)
+        self.rail_event_sink_0.set_observer(self.Observer)
 
     def get_IQMode(self):
         return self.IQMode
@@ -675,7 +677,7 @@ class NsfDetect80Web(gr.top_block):
 
     def set_Gain2(self, Gain2):
         self.Gain2 = Gain2
-        self.sdrplay3_rsp1a_0.set_gain(-self.Gain2, 'IF')
+        self.sdrplay3_rsp1a_0.set_gain(-(self.Gain2), 'IF', False)
 
     def get_Gain1(self):
         return self.Gain1
@@ -688,7 +690,8 @@ class NsfDetect80Web(gr.top_block):
         	self._Gain1s_config.add_section('main')
         self._Gain1s_config.set('main', 'gain1', str(self.Gain1))
         self._Gain1s_config.write(open(self.ConfigFile, 'w'))
-        self.sdrplay3_rsp1a_0.set_gain(-self.Gain1, 'RF')
+        self.rail_event_sink_0.set_gain1(float(self.Gain1))
+        self.sdrplay3_rsp1a_0.set_gain(-(self.Gain1), 'RF', False)
 
     def get_Frequency(self):
         return self.Frequency
@@ -702,17 +705,17 @@ class NsfDetect80Web(gr.top_block):
         	self._Frequencys_config.add_section('main')
         self._Frequencys_config.set('main', 'Frequency', str(self.Frequency))
         self._Frequencys_config.write(open(self.ConfigFile, 'w'))
-        self.radio_astro_detect_0.set_freq(self.Frequency)
-        self.radio_astro_ra_event_sink_0.set_frequency(self.Frequency)
-        self.radio_astro_ra_event_sink_0.set_frequency(self.Frequency)
-        self.sdrplay3_rsp1a_0.set_center_freq(self.Frequency)
+        self.rail_detect_0.set_freq(self.Frequency)
+        self.rail_event_sink_0.set_frequency(self.Frequency)
+        self.rail_event_sink_0.set_frequency(self.Frequency)
+        self.sdrplay3_rsp1a_0.set_center_freq(self.Frequency, False)
 
     def get_EventMode(self):
         return self.EventMode
 
     def set_EventMode(self, EventMode):
         self.EventMode = EventMode
-        self.radio_astro_ra_event_sink_0.set_record(self.EventMode)
+        self.rail_event_sink_0.set_record(self.EventMode)
 
     def get_Elevation(self):
         return self.Elevation
@@ -725,7 +728,7 @@ class NsfDetect80Web(gr.top_block):
         	self._Elevation_save_config.add_section('main')
         self._Elevation_save_config.set('main', 'elevation', str(self.Elevation))
         self._Elevation_save_config.write(open(self.ConfigFile, 'w'))
-        self.radio_astro_ra_event_sink_0.set_telel(self.Elevation)
+        self.rail_event_sink_0.set_telel(self.Elevation)
 
     def get_Device(self):
         return self.Device
@@ -736,16 +739,16 @@ class NsfDetect80Web(gr.top_block):
         self._device_save_config.read(self.ConfigFile)
         if not self._device_save_config.has_section('main'):
         	self._device_save_config.add_section('main')
-        self._device_save_config.set('main', 'device', str(self.Device))
+        self._device_save_config.set('main', 'device', str((self.Device).replace("%", "%%")))
         self._device_save_config.write(open(self.ConfigFile, 'w'))
-        self.radio_astro_ra_event_sink_0.set_device(self.Device)
+        self.rail_event_sink_0.set_device(self.Device)
 
     def get_Detect(self):
         return self.Detect
 
     def set_Detect(self, Detect):
         self.Detect = Detect
-        self.radio_astro_detect_0.set_mode(self.Detect)
+        self.rail_detect_0.set_mode(self.Detect)
 
     def get_DebugOn(self):
         return self.DebugOn
@@ -823,7 +826,7 @@ class NsfDetect80Web(gr.top_block):
         	self._Azimuth_save_config.add_section('main')
         self._Azimuth_save_config.set('main', 'azimuth', str(self.Azimuth))
         self._Azimuth_save_config.write(open(self.ConfigFile, 'w'))
-        self.radio_astro_ra_event_sink_0.set_telaz(self.Azimuth)
+        self.rail_event_sink_0.set_telaz(self.Azimuth)
 
 
 

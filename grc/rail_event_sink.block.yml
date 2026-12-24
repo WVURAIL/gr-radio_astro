@@ -1,0 +1,104 @@
+id: rail_event_sink
+label: Event Sink
+category: '[RAIL]/Recording'
+
+templates:
+  imports: from gnuradio import rail
+  make: rail.event_sink(${setup}, ${vlen}, ${frequency}, ${bandwidth}, ${record}, ${note}, ${observer}, ${telescope}, ${device}, ${gain1}, ${azimuth}, ${elevation}, ${gain2}, ${gain3})
+  callbacks:
+    - set_setup(${setup})
+    - set_vlen(${vlen})
+    - set_sample_rate(${bandwidth})
+    - set_record(${record})
+    - set_frequency(${frequency})
+    - set_note(${note})
+    - set_observer(${observer})
+    - set_telescope(${telescope})
+    - set_device(${device})
+    - set_frequency(${frequency})
+    - set_gain1(${gain1})
+    - set_gain2(${gain2})
+    - set_gain3(${gain3})
+    - set_telaz(${azimuth})
+    - set_telel(${elevation})
+
+parameters:
+- id: setup
+  label: Notes File
+  dtype: string
+  default: 'WatchDetect.not'
+- id: note
+  label: Note
+  dtype: string
+  default: 'Event Detection'
+- id: observer
+  label: Observers
+  dtype: string
+  default: 'Science Aficionados'
+- id: telescope
+  label: Telescope
+  dtype: string
+  default: 'My Horn'
+- id: device
+  label: Device
+  dtype: string
+  default: 'rtlsdr,bias=1'
+- id: gain1
+  label: Gain 1 (dB)
+  dtype: float
+  default: '14.0'
+- id: gain2
+  label: Gain 2 (dB)
+  dtype: float
+  default: '11.0'
+- id: gain3
+  label: Gain 3 (dB)
+  dtype: float
+  default: '11.0'
+- id: azimuth
+  label: Azimuth (deg)
+  dtype: float
+  default: '180.0'
+- id: elevation
+  label: Elevation (deg)
+  dtype: float
+  default: '90.0'
+- id: record
+  label: Record
+  dtype: int
+  default: '0'
+  options: ['0', '1']
+  option_labels: ['0: Wait', '1: Write']
+- id: frequency
+  label: Center Frequency (Hz)
+  dtype: float
+  default: '1420.4e6'
+- id: bandwidth
+  label: Bandwidth (Hz)
+  dtype: float
+  default: '2.0e6'
+- id: vlen
+  label: Vector Length
+  dtype: int
+  default: '1024'
+
+inputs:
+- label: in
+  domain: stream
+  dtype: complex
+  vlen: ${vlen}
+  optional: 0
+
+documentation: |-
+  Saves each event as a text file with its samples, time, peak and noise level (RMS), and the observer, telescope and pointing.
+
+  Input: vectors of samples from Event Detect. Vectors without the tags of an event are not saved.
+
+  Files go to ../events. Their names are the UTC date and time of the event, and end in .eve.
+  Keep the flowgraph in a folder of its own, because ../events is next to that folder. If it cannot be made, as for a flowgraph in the home folder, the files go to ./events.
+
+  Notes File: text file with the location of the telescope. The block keeps the other settings in it up to date. A new one starts as a copy of Watch.not.
+  Record: 0 = wait, 1 = write files.
+  Bandwidth: sample rate of the receiver, 1000 Hz or more.
+
+file_format: 1

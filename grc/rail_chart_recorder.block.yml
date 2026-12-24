@@ -1,0 +1,59 @@
+id: rail_chart_recorder
+label: Chart Recorder
+category: '[RAIL]/Recording'
+
+templates:
+  imports: from gnuradio import rail
+  make: rail.chart_recorder(${scan_length}, ${chart_run}, ${save_to_file}, ${prefix}, ${integration_time})
+  callbacks:
+    - save_file(${save_to_file})
+    - start_run(${chart_run})
+
+parameters:
+- id: scan_length
+  label: Samples on Chart
+  dtype: float
+  default: '1024'
+- id: chart_run
+  label: Run
+  dtype: int
+  default: '1'
+  options: ['1', '0']
+  option_labels: ['1: Run', '0: Hold']
+- id: save_to_file
+  label: Save to File
+  dtype: int
+  default: '0'
+  options: ['0', '1']
+  option_labels: ['0: No', '1: Save']
+- id: prefix
+  label: File Name Prefix
+  dtype: string
+  default: ''
+- id: integration_time
+  label: Time per Sample (s)
+  dtype: float
+  default: '1.0'
+
+inputs:
+- label: in
+  domain: stream
+  dtype: float
+
+outputs:
+- label: out
+  domain: stream
+  dtype: float
+  vlen: ${scan_length}
+
+documentation: |-
+  Draws a signal on a chart from left to right, like a paper chart recorder. At the end the pen returns to the left and writes over the oldest samples.
+
+  Input: one value at a time, such as the total power.
+  Output: the whole chart as one vector, for a QT GUI Vector Sink.
+
+  Run: 1 = draw, 0 = hold the chart as it is.
+  Save to File: 1 = save the chart once as a CSV file with the time in seconds and the signal. Use a QT GUI Push Button that gives 1 when pressed and 0 when released.
+  File Name Prefix: folder and start of the file name. The date, the time and _continuum.csv are added.
+
+file_format: 1

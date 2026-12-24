@@ -1,0 +1,44 @@
+id: rail_vmedian
+label: Vector Median
+category: '[RAIL]/Averaging'
+
+templates:
+  imports: from gnuradio import rail
+  make: rail.vmedian(${vec_length}, ${n})
+  callbacks:
+    - set_mode(${n})
+    - set_vlen(${vec_length})
+
+parameters:
+- id: n
+  label: N Median
+  dtype: int
+  default: '4'
+- id: vec_length
+  label: Vector Length
+  dtype: int
+  default: '1024'
+
+inputs:
+- label: in
+  domain: stream
+  dtype: float
+  vlen: ${vec_length}
+  optional: 0
+
+outputs:
+- label: out
+  domain: stream
+  dtype: float
+  vlen: ${vec_length}
+
+documentation: |-
+  Combines each group of N vectors into one and removes short interference.
+
+  Input: vectors, usually power spectra.
+  Output: one vector for each N input vectors. In every channel the lowest and the highest value are left out and the others are averaged. For 3 or 4 vectors this is the median.
+
+  N Median: number of vectors in a group, 3 or more. Smaller numbers count as 3.
+  Vector Length: 32 to 16384 channels.
+
+file_format: 1

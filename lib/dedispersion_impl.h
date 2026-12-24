@@ -18,18 +18,17 @@
  * Boston, MA 02110-1301, USA.
  */
 
-#ifndef INCLUDED_RADIO_ASTRO_DEDISPERSION_IMPL_H
-#define INCLUDED_RADIO_ASTRO_DEDISPERSION_IMPL_H
+#ifndef INCLUDED_RAIL_DEDISPERSION_IMPL_H
+#define INCLUDED_RAIL_DEDISPERSION_IMPL_H
 
-#include <gnuradio/radio_astro/dedispersion.h>
+#include <gnuradio/rail/dedispersion.h>
 
 namespace gr {
-  namespace radio_astro {
+  namespace rail {
 
     class dedispersion_impl : public dedispersion
     {
      private:
-      // Nothing to declare in this block.
       int d_vec_length;
       float d_dms;
       float d_f_obs;
@@ -52,8 +51,8 @@ namespace gr {
            gr_vector_void_star &output_items);
     };
 
-  } // namespace radio_astro
+  } // namespace rail
 } // namespace gr
 
-#endif /* INCLUDED_RADIO_ASTRO_DEDISPERSION_IMPL_H */
+#endif /* INCLUDED_RAIL_DEDISPERSION_IMPL_H */
 

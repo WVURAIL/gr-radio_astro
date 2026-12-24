@@ -1,0 +1,50 @@
+id: rail_event_log
+label: Event Log
+category: '[RAIL]/Recording'
+
+templates:
+  imports: from gnuradio import rail
+  make: rail.event_log(${logname}, ${note}, ${vlen}, ${bandwidth})
+  callbacks:
+    - set_logname(${logname})
+    - set_note(${note})
+    - set_vlen(${vlen})
+    - set_sample_rate(${bandwidth})
+
+parameters:
+- id: logname
+  label: Log File Name
+  dtype: string
+  default: ''
+- id: note
+  label: Note
+  dtype: string
+  default: 'Event Detection'
+- id: bandwidth
+  label: Bandwidth (Hz)
+  dtype: float
+  default: '2.0e6'
+- id: vlen
+  label: Vector Length
+  dtype: int
+  default: '1024'
+
+inputs:
+- label: in
+  domain: stream
+  dtype: complex
+  vlen: ${vlen}
+
+documentation: |-
+  Writes one line for each event to a text file in ../eventlog, with its time, peak and noise level (RMS).
+
+  Input: vectors of samples from Event Detect. The values come from their tags.
+
+  Log File Name: leave it empty for one file each day, such as Event-26-12-22.log.
+  Note: text for the first lines of the file.
+
+  Keep the flowgraph in a folder of its own, because ../eventlog is next to that folder. If it cannot be made, as for a flowgraph in the home folder, the file goes to ./eventlog.
+
+  Lines with fewer columns give the time of a vector without an event.
+
+file_format: 1

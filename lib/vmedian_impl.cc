@@ -19,6 +19,10 @@
  */
 
 /* HISTORY
+** 26Dec22 DJG Sum in double precision. A spike 50 dB above the others changed the median
+** 26Dec22 DJG Take the vectors as they arrive; n long ones do not fit in a buffer
+** 26Dec22 DJG No upper limit for n, because of that. Use 3 for smaller numbers
+** 26Dec22 DJG Do not change n while vectors are added up
 ** 21Dec04 GIL Limit decimate to Gnuradio max vector queue
 */
 
@@ -32,9 +36,10 @@
 #include "vmedian_impl.h"
 #include <iostream>
 #include <chrono>
+#include <stdexcept>
 
 namespace gr {
-  namespace radio_astro {
+  namespace rail {
 
     vmedian::sptr
     vmedian::make(int vec_length, int n)
@@ -52,7 +57,9 @@ namespace gr {
 		  gr::io_signature::make(1, 1, sizeof(float)*vec_length)),
         d_vec_length(vec_length),
         d_n(n)
-    { set_vlen( vec_length);  /* initialize all imput values */
+    { if (vec_length < 32 || vec_length > MAX_VLEN)
+        throw std::invalid_argument("vmedian: vec_length must be 32 to 16384 channels");
+      set_vlen( vec_length);  /* initialize all imput values */
       set_mode( n);
     }
 
@@ -66,28 +73,24 @@ namespace gr {
     void
     vmedian_impl::forecast (int noutput_items, gr_vector_int &ninput_items_required)
     {
-      /* <+forecast+> e.g. ninput_items_required[0] = noutput_items */
       unsigned ninputs = ninput_items_required.size();
-      /* for each output vector, d_n input vectors are needed */
+      /* the vectors are added up one at a time, so one is enough to continue */
       for(unsigned int i = 0; i < ninputs; i++)
-       	    ninput_items_required[i] = d_n*noutput_items;
+       	    ninput_items_required[i] = 1;
     }
 
     void 
     vmedian_impl::set_mode ( int n)
-    { char * errmsg = NULL;
-      
+    { gr::thread::scoped_lock guard(d_setlock);
+
       if (n < 3) {
 	fprintf( stderr, "Decimation requires at least 3 vectors\n");
-        n = 4;
-      }
-      else if (n > MAX_DECIMATE) {
-	fprintf(stderr, "GnuRadio Max vector Limit: %d\n", MAX_DECIMATE);
-        n = MAX_DECIMATE;
+        n = 3;
       }
 
       fprintf(stderr, "Medianing %d vectors\n", n);
       d_n = n;
+      count = 0;    // start a new group
       d_n1 = d_n - 1;
       d_n2 = d_n - 2;
       oneovern2 = 1./float(d_n2);  // Normally median 4 values, so exclude min,max (2)
@@ -95,16 +98,10 @@ namespace gr {
       
     void 
     vmedian_impl::set_vlen ( int invlen)
-    { vlen = invlen;
-      if (vlen < 32) 
-	{ vlen = 32;
-	  printf("Vector Length too short, using %5d\n", vlen);
-	}
-      else if (vlen > MAX_VLEN) 
-	{ vlen = MAX_VLEN;
-	  printf("Vector Length too large, using %5d\n", vlen);
-	}
-      d_vec_length = vlen;
+    { // GNU Radio fixes the length of the vectors when the program starts
+      if (invlen != d_vec_length)
+	printf("Restart the program to change the vector length from %d to %d\n",
+	       d_vec_length, invlen);
     } // end of set_vlen()
       
     int
@@ -113,24 +110,19 @@ namespace gr {
                        gr_vector_const_void_star &input_items,
                        gr_vector_void_star &output_items)
     {
-      const float *in = (const float *) input_items[0], * onein;
-      float *out = (float *) output_items[0], * oneout;
-      unsigned ninputs = ninput_items.size();
-      int success, nout = 0;
+      const float *in = (const float *) input_items[0];
+      float *out = (float *) output_items[0];
+      int nused = 0, nout = 0;
+      gr::thread::scoped_lock guard(d_setlock);
 
-      // for all input vectors
-      for (unsigned j = 0; j < ninputs; j++) 
-	{ // process one vector at a time
-	  onein = &in[j];
-	  // write 0 or 1 output vectors
-	  oneout = &out[nout];
-	  success = vmedian( onein, oneout);
-	  // every n vectors, one more output is written 
-	  nout += success;
+      // add up all waiting vectors, until the output is full
+      while (nused < ninput_items[0] && nout < noutput_items)
+	{ // every n vectors, one more output is written
+	  nout += vmedian( in + nused*d_vec_length, out + nout*d_vec_length);
+	  nused++;
 	}
-      // Tell runtime system how many input items we consumed on
-      // each input stream.
-      consume_each (ninputs);
+      // Tell runtime system how many input items we consumed
+      consume_each (nused);
 
       // Tell runtime system how many output items we produced.
       return nout;
@@ -145,14 +137,14 @@ namespace gr {
       int nout = 0;
 
       if ( count == 0) 
-	{ for(unsigned int j=0; j < vlen; j++)
+	{ for(int j=0; j < vlen; j++)
 	    { vsum[j] = vmin[j] = vmax[j] = input[j];
 	    }	  
 	  count = 1;
 	}
       else if (count < d_n1) 
 	{ 
-	  for(unsigned int j=0; j < vlen; j++)
+	  for(int j=0; j < vlen; j++)
 	    { vsum[j] += input[j];
 	      if (input[j] > vmax[j])
 		vmax[j] = input[j];
@@ -162,18 +154,18 @@ namespace gr {
 	  count += 1;
 	}
       else {  /* if here, count is full, time to complete the median */
-	  for(unsigned int j=0; j < vlen; j++)
+	  for(int j=0; j < vlen; j++)
 	    { if (input[j] > vmax[j])
 		output[j] = vsum[j] - vmin[j];
 	      else if (input[j] < vmin[j])
 		output[j] = vsum[j] - vmax[j];
 	      else { /* else neither min nor max, must add to sum */
 		vsum[j] += input[j];
-		output[j] = vsum[j] - (vmax[j] + vmin[j]);
+		output[j] = vsum[j] - vmax[j] - vmin[j];
 	      } /* end else neither min nor max */
 	    } /* end for all channels */
 	  // finally scale by number of vectors averaged
-	  for(unsigned int j=0; j < vlen; j++)
+	  for(int j=0; j < vlen; j++)
 	     output[j] *= oneovern2;
 	  nout = 1;
 	  count = 0;
@@ -182,6 +174,6 @@ namespace gr {
       return nout;
     } // end of vmedian_impl::vmedian()
 
-  } /* namespace radio_astro */
+  } /* namespace rail */
 } /* namespace gr */
 

@@ -539,8 +539,8 @@ blocks:
     option: device
     section: main
     type: string
-    value: airspy,bias=1,pack=1
-    writeback: Device
+    value: SDRPlay RSP1A
+    writeback: (Device).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -658,7 +658,7 @@ blocks:
     section: main
     type: string
     value: Science Aficionado
-    writeback: observer
+    writeback: (observer).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -687,7 +687,7 @@ blocks:
     section: main
     type: string
     value: Bubble Wrap Horn
-    writeback: Telescope
+    writeback: (Telescope).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -823,10 +823,10 @@ blocks:
     width7: '1'
     width8: '1'
     width9: '1'
-    x_values: (0,1)
+    x_values: '[i*1.e6/Bandwidth for i in range(fftsize)]'
     xlabel: Time
     xunit: '"Microseconds"'
-    ylabel: Inensity
+    ylabel: Intensity
     ymax: '.9'
     ymin: -.9
     yunit: Counts
@@ -871,8 +871,8 @@ blocks:
     coordinate: [0, 188]
     rotation: 0
     state: enabled
-- name: radio_astro_detect_0
-  id: radio_astro_detect
+- name: rail_detect_0
+  id: rail_detect
   parameters:
     affinity: ''
     alias: ''
@@ -892,39 +892,8 @@ blocks:
     coordinate: [704, 4.0]
     rotation: 0
     state: enabled
-- name: radio_astro_ra_ascii_sink_0
-  id: radio_astro_ra_ascii_sink
-  parameters:
-    affinity: ''
-    alias: ''
-    azimuth: Azimuth
-    bandwidth: Bandwidth
-    comment: ''
-    device: device_save
-    elevation: Elevation
-    frequency: Frequency
-    gain1: float(IF_attn)
-    gain2: float(Gain2)
-    gain3: float(Gain1)
-    maxoutbuf: '0'
-    minoutbuf: '0'
-    nave: nAve
-    nmedian: 4**5
-    observers: observer
-    obstype: '0'
-    record: Record
-    setup: ObsName+".not"
-    site: telescope_save
-    vlen: fftsize
-  states:
-    bus_sink: false
-    bus_source: false
-    bus_structure: null
-    coordinate: [792, 1124.0]
-    rotation: 0
-    state: enabled
-- name: radio_astro_ra_event_sink_0
-  id: radio_astro_ra_event_sink
+- name: rail_ascii_sink_0
+  id: rail_ascii_sink
   parameters:
     affinity: ''
     alias: ''
@@ -934,7 +903,40 @@ blocks:
     device: Device
     elevation: Elevation
     frequency: Frequency
-    gain1: float(IF_attn)
+    gain1: float(Gain1)
+    gain2: float(IF_attn)
+    gain3: float(IF_attn)
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    nave: nAve
+    nmedian: 4**5
+    observers: observer
+    obstype: '0'
+    record: Record
+    setup: ObsName+".not"
+    site: Telescope
+    vlen: fftsize
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [792, 1124.0]
+    rotation: 0
+    state: enabled
+- name: rail_event_sink_0
+  id: rail_event_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    azimuth: Azimuth
+    bandwidth: Bandwidth
+    comment: ''
+    device: Device
+    elevation: Elevation
+    frequency: Frequency
+    gain1: float(Gain1)
+    gain2: float(IF_attn)
+    gain3: float(IF_attn)
     note: Event Detection
     observer: Observer
     record: 'True'
@@ -948,8 +950,8 @@ blocks:
     coordinate: [912, 4.0]
     rotation: 0
     state: enabled
-- name: radio_astro_vmedian_0
-  id: radio_astro_vmedian
+- name: rail_vmedian_0
+  id: rail_vmedian
   parameters:
     affinity: ''
     alias: ''
@@ -965,8 +967,8 @@ blocks:
     coordinate: [528, 1300.0]
     rotation: 0
     state: enabled
-- name: radio_astro_vmedian_0_0
-  id: radio_astro_vmedian
+- name: rail_vmedian_0_0
+  id: rail_vmedian
   parameters:
     affinity: ''
     alias: ''
@@ -982,8 +984,8 @@ blocks:
     coordinate: [344, 1300.0]
     rotation: 0
     state: enabled
-- name: radio_astro_vmedian_0_0_0
-  id: radio_astro_vmedian
+- name: rail_vmedian_0_0_0
+  id: rail_vmedian
   parameters:
     affinity: ''
     alias: ''
@@ -999,8 +1001,8 @@ blocks:
     coordinate: [160, 1300.0]
     rotation: 0
     state: enabled
-- name: radio_astro_vmedian_0_0_1
-  id: radio_astro_vmedian
+- name: rail_vmedian_0_0_1
+  id: rail_vmedian
   parameters:
     affinity: ''
     alias: ''
@@ -1016,8 +1018,8 @@ blocks:
     coordinate: [344, 1220.0]
     rotation: 180
     state: enabled
-- name: radio_astro_vmedian_0_0_1_0
-  id: radio_astro_vmedian
+- name: rail_vmedian_0_0_1_0
+  id: rail_vmedian
   parameters:
     affinity: ''
     alias: ''
@@ -1094,18 +1096,18 @@ blocks:
     state: true
 
 connections:
-- [blocks_complex_to_mag_squared_0, '0', radio_astro_vmedian_0_0_1, '0']
-- [blocks_stream_to_vector_0_0, '0', radio_astro_detect_0, '0']
+- [blocks_complex_to_mag_squared_0, '0', rail_vmedian_0_0_1, '0']
+- [blocks_stream_to_vector_0_0, '0', rail_detect_0, '0']
 - [blocks_stream_to_vector_0_0, '0', virtual_sink_0, '0']
 - [fft_vxx_0_0, '0', blocks_complex_to_mag_squared_0, '0']
-- [radio_astro_detect_0, '0', bokehgui_vector_sink_x_0, '0']
-- [radio_astro_detect_0, '0', radio_astro_ra_event_sink_0, '0']
-- [radio_astro_ra_ascii_sink_0, '0', blocks_null_sink_0, '0']
-- [radio_astro_vmedian_0, '0', radio_astro_ra_ascii_sink_0, '0']
-- [radio_astro_vmedian_0_0, '0', radio_astro_vmedian_0, '0']
-- [radio_astro_vmedian_0_0_0, '0', radio_astro_vmedian_0_0, '0']
-- [radio_astro_vmedian_0_0_1, '0', radio_astro_vmedian_0_0_1_0, '0']
-- [radio_astro_vmedian_0_0_1_0, '0', radio_astro_vmedian_0_0_0, '0']
+- [rail_detect_0, '0', bokehgui_vector_sink_x_0, '0']
+- [rail_detect_0, '0', rail_event_sink_0, '0']
+- [rail_ascii_sink_0, '0', blocks_null_sink_0, '0']
+- [rail_vmedian_0, '0', rail_ascii_sink_0, '0']
+- [rail_vmedian_0_0, '0', rail_vmedian_0, '0']
+- [rail_vmedian_0_0_0, '0', rail_vmedian_0_0, '0']
+- [rail_vmedian_0_0_1, '0', rail_vmedian_0_0_1_0, '0']
+- [rail_vmedian_0_0_1_0, '0', rail_vmedian_0_0_0, '0']
 - [sdrplay3_rsp1a_0, '0', blocks_stream_to_vector_0_0, '0']
 - [virtual_source_0, '0', fft_vxx_0_0, '0']
 
