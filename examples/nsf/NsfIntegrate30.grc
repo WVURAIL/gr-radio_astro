@@ -87,7 +87,7 @@ blocks:
     option: Bandwidth
     section: main
     type: real
-    value: 6.0e6
+    value: 3.e6
     writeback: Bandwidth
   states:
     bus_sink: false
@@ -391,7 +391,7 @@ blocks:
     section: main
     type: string
     value: airspy,bias=1,pack=1
-    writeback: Device
+    writeback: (Device).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -499,7 +499,7 @@ blocks:
     section: main
     type: string
     value: Science Aficionado
-    writeback: observer
+    writeback: (observer).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -546,7 +546,7 @@ blocks:
     section: main
     type: string
     value: Bubble Wrap Horn
-    writeback: Telescope
+    writeback: (Telescope).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -968,8 +968,8 @@ blocks:
     coordinate: [1168, 240]
     rotation: 0
     state: enabled
-- name: radio_astro_ra_ascii_sink_0
-  id: radio_astro_ra_ascii_sink
+- name: radio_astro_ascii_sink_0
+  id: radio_astro_ascii_sink
   parameters:
     affinity: ''
     alias: ''
@@ -981,7 +981,7 @@ blocks:
     frequency: Frequency
     gain1: float(Gain1)
     gain2: float(Gain2)
-    gain3: float(Gain2)
+    gain3: float(Gain3)
     maxoutbuf: '0'
     minoutbuf: '0'
     nave: nAve
@@ -999,8 +999,8 @@ blocks:
     coordinate: [48, 280]
     rotation: 0
     state: enabled
-- name: radio_astro_ra_integrate_1
-  id: radio_astro_ra_integrate
+- name: radio_astro_calibrated_integration_1
+  id: radio_astro_calibrated_integration
   parameters:
     affinity: ''
     alias: ''
@@ -1115,9 +1115,9 @@ blocks:
 - name: rtlsdr_source_0
   id: rtlsdr_source
   parameters:
-    affinity: '3'
+    affinity: ''
     alias: ''
-    ant0: '1'
+    ant0: ''
     ant1: ''
     ant10: ''
     ant11: ''
@@ -1452,7 +1452,7 @@ blocks:
     nchan: '1'
     num_mboards: '1'
     sample_rate: Bandwidth
-    sync: sync
+    sync: none
     time_source0: ''
     time_source1: ''
     time_source2: ''
@@ -1476,18 +1476,18 @@ connections:
 - [blocks_complex_to_mag_squared_0, '0', radio_astro_vmedian_0_0_0, '0']
 - [blocks_stream_to_vector_0_0, '0', fft_vxx_0, '0']
 - [fft_vxx_0, '0', blocks_complex_to_mag_squared_0, '0']
-- [radio_astro_ra_ascii_sink_0, '0', qtgui_number_sink_0, '0']
-- [radio_astro_ra_integrate_1, '0', qtgui_vector_sink_f_0_0, '0']
-- [radio_astro_ra_integrate_1, '1', qtgui_vector_sink_f_0_0, '1']
-- [radio_astro_ra_integrate_1, '2', qtgui_vector_sink_f_0_0, '2']
-- [radio_astro_ra_integrate_1, '3', qtgui_vector_sink_f_0_0, '3']
-- [radio_astro_ra_integrate_1, '4', qtgui_vector_sink_f_0_0, '4']
+- [radio_astro_ascii_sink_0, '0', qtgui_number_sink_0, '0']
+- [radio_astro_calibrated_integration_1, '0', qtgui_vector_sink_f_0_0, '0']
+- [radio_astro_calibrated_integration_1, '1', qtgui_vector_sink_f_0_0, '1']
+- [radio_astro_calibrated_integration_1, '2', qtgui_vector_sink_f_0_0, '2']
+- [radio_astro_calibrated_integration_1, '3', qtgui_vector_sink_f_0_0, '3']
+- [radio_astro_calibrated_integration_1, '4', qtgui_vector_sink_f_0_0, '4']
 - [radio_astro_vmedian_0, '0', radio_astro_vmedian_0_1, '0']
 - [radio_astro_vmedian_0_0, '0', radio_astro_vmedian_0, '0']
 - [radio_astro_vmedian_0_0_0, '0', radio_astro_vmedian_0_0_0_0, '0']
 - [radio_astro_vmedian_0_0_0_0, '0', radio_astro_vmedian_0_0, '0']
-- [radio_astro_vmedian_0_1, '0', radio_astro_ra_ascii_sink_0, '0']
-- [radio_astro_vmedian_0_1, '0', radio_astro_ra_integrate_1, '0']
+- [radio_astro_vmedian_0_1, '0', radio_astro_ascii_sink_0, '0']
+- [radio_astro_vmedian_0_1, '0', radio_astro_calibrated_integration_1, '0']
 - [rtlsdr_source_0, '0', blocks_complex_to_float_0, '0']
 - [rtlsdr_source_0, '0', blocks_stream_to_vector_0_0, '0']
 

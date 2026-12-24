@@ -374,8 +374,8 @@ blocks:
     option: device
     section: main
     type: string
-    value: rtlsdr=0,bias=1
-    writeback: Device
+    value: rtl=0,bias=1
+    writeback: (Device).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -427,13 +427,30 @@ blocks:
     start: '0.'
     step: '.1'
     stop: '10.'
-    value: '5.0'
+    value: nsigmas
     widget: counter
   states:
     bus_sink: false
     bus_source: false
     bus_structure: null
     coordinate: [32, 540]
+    rotation: 0
+    state: enabled
+- name: nsigmas
+  id: variable_config
+  parameters:
+    comment: ''
+    config_file: ConfigFile
+    option: nsigma
+    section: main
+    type: real
+    value: '5.0'
+    writeback: nsigma
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [32, 888]
     rotation: 0
     state: enabled
 - name: observer_save
@@ -445,7 +462,7 @@ blocks:
     section: main
     type: string
     value: Science Aficionado
-    writeback: Observer
+    writeback: (Observer).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -462,7 +479,7 @@ blocks:
     section: main
     type: string
     value: My Horn
-    writeback: Telescope
+    writeback: (Telescope).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -727,12 +744,12 @@ blocks:
     coordinate: [512, 92.0]
     rotation: 0
     state: enabled
-- name: radio_astro_ra_event_log_0
-  id: radio_astro_ra_event_log
+- name: radio_astro_event_log_0
+  id: radio_astro_event_log
   parameters:
     affinity: ''
     alias: ''
-    bandwidth: Bandwidth*1.E-6
+    bandwidth: Bandwidth
     comment: ''
     logname: ''
     note: Event Detection
@@ -744,8 +761,8 @@ blocks:
     coordinate: [784, 352]
     rotation: 0
     state: enabled
-- name: radio_astro_ra_event_sink_0
-  id: radio_astro_ra_event_sink
+- name: radio_astro_event_sink_0
+  id: radio_astro_event_sink
   parameters:
     affinity: ''
     alias: ''
@@ -756,6 +773,8 @@ blocks:
     elevation: Elevation
     frequency: Frequency
     gain1: float(Gain1)
+    gain2: float(Gain2)
+    gain3: float(Gain3)
     note: Event Detection
     observer: Observer
     record: EventMode
@@ -772,7 +791,7 @@ blocks:
 - name: rtlsdr_source_0
   id: rtlsdr_source
   parameters:
-    affinity: '3'
+    affinity: ''
     alias: ''
     ant0: ''
     ant1: ''
@@ -839,7 +858,7 @@ blocks:
     bb_gain7: '20'
     bb_gain8: '20'
     bb_gain9: '20'
-    bw0: float(Bandwidth*1e6)
+    bw0: float(Bandwidth)
     bw1: '0'
     bw10: '0'
     bw11: '0'
@@ -1109,7 +1128,7 @@ blocks:
     nchan: '1'
     num_mboards: '1'
     sample_rate: float(Bandwidth)
-    sync: sync
+    sync: none
     time_source0: ''
     time_source1: ''
     time_source2: ''
@@ -1133,8 +1152,8 @@ connections:
 - [blocks_stream_to_vector_0, '0', radio_astro_detect_0, '0']
 - [blocks_vector_to_stream_0, '0', qtgui_time_sink_x_0_0, '0']
 - [radio_astro_detect_0, '0', blocks_vector_to_stream_0, '0']
-- [radio_astro_detect_0, '0', radio_astro_ra_event_log_0, '0']
-- [radio_astro_detect_0, '0', radio_astro_ra_event_sink_0, '0']
+- [radio_astro_detect_0, '0', radio_astro_event_log_0, '0']
+- [radio_astro_detect_0, '0', radio_astro_event_sink_0, '0']
 - [rtlsdr_source_0, '0', blocks_complex_to_float_0, '0']
 - [rtlsdr_source_0, '0', blocks_stream_to_vector_0, '0']
 

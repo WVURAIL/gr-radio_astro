@@ -739,8 +739,8 @@ def phmsdms(hmsdms):
             else:
                 raise ValueError("Only one number can be negative.")
 
-    if sign is None:  # None of these are negative.
-        sign = 1
+    if sign is None:  # None of these are negative, but -00:30:00 is
+        sign = -1 if str(hmsdms).strip().startswith('-') else 1
 
     vals = [abs(i) if i is not None else 0.0 for i in parts]
 
@@ -759,7 +759,7 @@ def str2deci( hmsdms, todeg=False):
     mm = values[1]
     ss = values[2]
     units = angleparts['units']
-    todeg = False  # assume input is already in degrees
+    # 26Dec22 DJG keep todeg=True, without it the LST of a file was read as degrees
     # if this happens to be input in hours
     if units == "hours":
         todeg = True
@@ -835,7 +835,8 @@ def pposition(hd, details=False):
     """
     # :TODO: split two angles based on user entered separator and process each part separately.
     # Split at any character other than a digit, ".", "-", and "+".
-    p = re.split(r"[^\d\-+.]*", hd)
+    # 26Dec22 DJG + in place of *, since Python 3.7 * also splits between digits
+    p = re.split(r"[^\d\-+.]+", hd)
     if len(p) not in [2, 6]:
         raise ValueError("Input must contain either 2 or 6 numbers.")
 

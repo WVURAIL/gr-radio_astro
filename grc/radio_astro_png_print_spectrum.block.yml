@@ -1,47 +1,43 @@
 id: radio_astro_png_print_spectrum
-label: png_print_spectrum
-category: '[radio_astro]'
+label: PNG Print Spectrum
+category: '[radio_astro]/Recording'
 
 templates:
   imports: from gnuradio import radio_astro
   make: radio_astro.png_print_spectrum(${vec_length}, ${samp_rate}, ${freq}, ${prefix}, ${graphprint_toggle}, ${graphinfo})
   callbacks:
+    - set_freq(${freq})
+    - set_samp_rate(${samp_rate})
     - set_graphprint_toggle(${graphprint_toggle})
     - set_graphinfo(${graphinfo})
 
-#  Make one 'parameters' list entry for every parameter you want settable from the GUI.
-#     Keys include:
-#     * id (makes the value accessible as \$keyname, e.g. in the make entry)
-#     * label (label shown in the GUI)
-#     * dtype (e.g. int, float, complex, byte, short, xxx_vector, ...)
-
 parameters:
 - id: vec_length
-  label: vec_length
+  label: Vector Length
   dtype: int
+  default: '1024'
 - id: samp_rate
-  label: samp_rate
+  label: Sample Rate (Hz)
   dtype: float
+  default: '2.0e6'
 - id: freq
-  label: freq
+  label: Center Frequency (Hz)
   dtype: float
+  default: '1420.4e6'
 - id: prefix
-  label: prefix
+  label: File Name Prefix
   dtype: string
+  default: ''
 - id: graphprint_toggle
-  label: graphprint_toggle
+  label: Save Plot
   dtype: string
+  default: 'False'
+  options: ['True', 'False']
+  option_labels: ['Yes', 'No']
 - id: graphinfo
-  label: graphinfo
-  dtype: string  
-
-#  Make one 'inputs' list entry per input and one 'outputs' list entry per output.
-#  Keys include:
-#      * label (an identifier for the GUI)
-#      * domain (optional - stream or message. Default is stream)
-#      * dtype (e.g. int, float, complex, byte, short, xxx_vector, ...)
-#      * vlen (optional - data stream vector length. Default is 1)
-#      * optional (optional - set to 1 for optional inputs. Default is 0)
+  label: Text for File Name
+  dtype: string
+  default: ''
 
 inputs:
 - label: in
@@ -49,7 +45,12 @@ inputs:
   dtype: float
   vlen: ${vec_length}
 
-#  'file_format' specifies the version of the GRC yml format used in the file
-#  and should usually not be changed.
-file_format: 1
+documentation: |-
+  Saves a plot of a spectrum as a PNG picture. The plot shows 1419.5 to 1421.5 MHz, around the hydrogen line, or the whole spectrum if it does not reach that band.
 
+  Input: spectra with the lowest frequency first.
+
+  File Name Prefix: folder and start of the file name. The word spectrum, the date, the time and the text are added.
+  Save Plot: True = save the next spectrum once. Use a QT GUI Push Button that gives "True" when pressed and "False" when released.
+
+file_format: 1

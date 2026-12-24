@@ -1,22 +1,16 @@
 id: radio_astro_running_norm_std
-label: running_norm_std
-category: '[radio_astro]'
+label: Running Standard Deviation
+category: '[radio_astro]/Averaging'
 
 templates:
   imports: from gnuradio import radio_astro
-  make: radio_astro.running_norm_std(${intype},${vec_length}, ${running_length})
+  make: radio_astro.running_norm_std(${intype}, ${vec_length}, ${running_length})
 
-#  Make one 'parameters' list entry for every parameter you want settable from the GUI.
-#     Keys include:
-#     * id (makes the value accessible as keyname, e.g. in the make entry)
-#     * label (label shown in the GUI)
-#     * dtype (e.g. int, float, complex, byte, short, xxx_vector, ...)
-#     * default
 parameters:
 - id: intype
   label: IO Type
   dtype: enum
-  default: 'Complex'
+  default: 'complex'
   options: ['complex', 'float', 'int']
   option_labels: ['Complex', 'Float', 'Int']
   option_attributes:
@@ -24,17 +18,12 @@ parameters:
 - id: vec_length
   label: Vector Length
   dtype: int
+  default: '1024'
 - id: running_length
-  label: Number of previous samples to use in running std
+  label: Number of Vectors
   dtype: int
+  default: '40'
 
-#  Make one 'inputs' list entry per input and one 'outputs' list entry per output.
-#  Keys include:
-#      * label (an identifier for the GUI)
-#      * domain (optional - stream or message. Default is stream)
-#      * dtype (e.g. int, float, complex, byte, short, xxx_vector, ...)
-#      * vlen (optional - data stream vector length. Default is 1)
-#      * optional (optional - set to 1 for optional inputs. Default is 0)
 inputs:
 - label: in
   domain: stream
@@ -47,6 +36,15 @@ outputs:
   dtype: ${intype}
   vlen: ${vec_length}
 
-#  'file_format' specifies the version of the GRC yml format used in the file
-#  and should usually not be changed.
+asserts:
+- ${ running_length >= 1 }
+
+documentation: |-
+  Standard deviation of the latest vectors, for each element of the vector.
+
+  Input: vectors, or single samples with a vector length of 1.
+  Output: one result for each input vector. At the start it uses the vectors received so far, so the first result is 0.
+
+  Number of Vectors: how many of the latest vectors are used.
+
 file_format: 1

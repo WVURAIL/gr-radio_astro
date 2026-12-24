@@ -1,59 +1,44 @@
 id: radio_astro_triggered_save_csv
-label: triggered_save_csv
-category: '[radio_astro]'
+label: Triggered Save CSV
+category: '[radio_astro]/Recording'
 
 templates:
   imports: from gnuradio import radio_astro
   make: radio_astro.triggered_save_csv(${save_length}, ${vec_length}, ${notes})
 
-#  Make one 'parameters' list entry for every parameter you want settable from the GUI.
-#     Keys include:
-#     * id (makes the value accessible as keyname, e.g. in the make entry)
-#     * label (label shown in the GUI)
-#     * dtype (e.g. int, float, complex, byte, short, xxx_vector, ...)
-#     * default
 parameters:
 - id: save_length
-  label: Save Length
+  label: Vectors to Save
   dtype: float
-  default: 20
+  default: '20'
 - id: vec_length
-  label: vec_length
+  label: Vector Length
   dtype: int
-  default: 4096
-
+  default: '4096'
 - id: notes
-  label: notes
+  label: Text for File Name
   dtype: string
-  default: "_"
-#- id: ...
-#  label: ...
-#  dtype: ...
+  default: '_'
 
-#  Make one 'inputs' list entry per input and one 'outputs' list entry per output.
-#  Keys include:
-#      * label (an identifier for the GUI)
-#      * domain (optional - stream or message. Default is stream)
-#      * dtype (e.g. int, float, complex, byte, short, xxx_vector, ...)
-#      * vlen (optional - data stream vector length. Default is 1)
-#      * optional (optional - set to 1 for optional inputs. Default is 0)
 inputs:
 - label: in0
   domain: stream
   dtype: int
-  vlen: 1
 - label: in1
   domain: stream
   dtype: complex
   vlen: ${vec_length}
-#  optional: ...
 
-#- label: ...
-#  domain: ...
-#  dtype: ...
-#  vlen: ...
-#  optional: ...
+asserts:
+- ${ save_length >= 1 }
 
-#  'file_format' specifies the version of the GRC yml format used in the file
-#  and should usually not be changed.
+documentation: |-
+  Saves a stretch of samples as a CSV file when a trigger arrives.
+
+  in0: the trigger, one value for each vector. 1 starts a recording.
+  in1: vectors of samples. The recording starts with the vector that comes with the trigger. A Delay block before this input saves samples from before the trigger as well.
+
+  The file goes to the folder of the program, with the date, the time and the text in its name. It has one complex sample on each line.
+  Triggers during a recording are ignored.
+
 file_format: 1

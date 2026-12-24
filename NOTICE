@@ -1,0 +1,74 @@
+gr-radio_astro is the work of the WVU Radio Astronomy Instrumentation Laboratory and its
+collaborators. This version continues the original on the branch main and keeps its history.
+
+Who wrote what
+--------------
+Kevin Bandura started gr-radio_astro in 2017. Kevin also wrote the dedispersion block and
+the lightning detectors.
+Glen Langston wrote the programs in examples/nsf and their blocks: detect, vmedian,
+ascii_sink, calibrated_integration, event_sink and event_log, with the modules
+radioastronomy and filters.
+Kevin Bandura and John Makous wrote the classroom blocks. The classroom flowgraphs are by
+Pranav Sanghavi, Kevin Bandura, John Makous and others in the DSPIRA course.
+Andrew Dyck wrote the pulsar search in 2019: the flowgraphs and data in examples/transient
+and the blocks dedisperse_search, pulse_detection, pulse_snr, periodic_detection and
+spectral_detection. Pranav Sanghavi set up that project. Its history is in
+https://github.com/WVURAIL/transient-search/tree/5312c5d.
+Franco Venturi and EJ Kreinar brought the package to newer versions of GNU Radio.
+Dylan Gormley brought the parts together in 2026, corrected and tested them.
+
+License
+-------
+The package is free software under the GNU General Public License, version 3 (LICENSE.txt).
+Most files allow version 3 or any later version, and some only version 3. The notices in
+the files stay valid. The build files were made with GNU Radio's gr_modtool.
+
+These parts have other licenses, which allow their use here:
+
+1. python/radio_astro/angles.py is version 2.0 of https://github.com/phn/angles by Prasanth Nair,
+   with small changes by Glen Langston and Dylan Gormley. BSD license, below.
+2. The laboratory provides these flowgraphs in examples/dspira under the MIT license, below:
+   the folders filters, fourier-analysis, modulation, receivers, sampling and signal-basics,
+   and in spectrometry the four polyphase spectrometers and limesdr-spectrometer-demo.grc.
+   They came from https://github.com/WVURAIL/dspira, which has their history, except
+   fourier-analysis/wave-explorer.grc, from https://github.com/WVURAIL/dspira-lessons.
+
+------------------------------------------------------------------------------------------
+python/radio_astro/angles.py
+
+Copyright (c) 2011, Prasanth Nair
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+------------------------------------------------------------------------------------------
+The flowgraphs named under 2
+
+MIT License
+
+Copyright (c) 2017-2026 WVU Radio Astronomy Instrumentation Lab (WVURAIL)
+Copyright (c) 2020 WVU Radio Astronomy Instrumentation Lab (fourier-analysis/wave-explorer.grc)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

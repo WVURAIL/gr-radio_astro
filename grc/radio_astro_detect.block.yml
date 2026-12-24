@@ -1,6 +1,6 @@
 id: radio_astro_detect
-label: detect
-category: '[radio_astro]'
+label: Event Detect
+category: '[radio_astro]/Detection'
 
 templates:
   imports: from gnuradio import radio_astro
@@ -11,38 +11,36 @@ templates:
     - set_bw(${bw})
     - set_freq(${f_obs})
     - set_mode(${mode})
-#  Make one 'parameters' list entry for every parameter you want settable from the GUI.
-#     Keys include:
-#     * id (makes the value accessible as \$keyname, e.g. in the make entry)
-#     * label (label shown in the GUI)
-#     * dtype (e.g. int, float, complex, byte, short, xxx_vector, ...)
+
 parameters:
 - id: vec_length
-  label: vec_length
+  label: Vector Length
   dtype: int
+  default: '1024'
 - id: dms
   label: N Sigma
   dtype: float
+  default: '5.0'
 - id: f_obs
-  label: f_obs (Hz)
+  label: Center Frequency (Hz)
   dtype: float
+  default: '1420.4e6'
 - id: bw
-  label: bw (Hz)
+  label: Bandwidth (Hz)
   dtype: float
+  default: '2.0e6'
 - id: t_int
-  label: t_int
+  label: Sample Delay (s)
   dtype: float
+  default: '0.0'
+  hide: part
 - id: mode
   label: Mode
   dtype: int
+  default: '2'
+  options: ['0', '2']
+  option_labels: ['0: Monitor', '2: Detect']
 
-#  Make one 'inputs' list entry per input and one 'outputs' list entry per output.
-#  Keys include:
-#      * label (an identifier for the GUI)
-#      * domain (optional - stream or message. Default is stream)
-#      * dtype (e.g. int, float, complex, byte, short, xxx_vector, ...)
-#      * vlen (optional - data stream vector length. Default is 1)
-#      * optional (optional - set to 1 for optional inputs. Default is 0)
 inputs:
 - label: in
   domain: stream
@@ -55,6 +53,16 @@ outputs:
   dtype: complex
   vlen: ${vec_length}
 
-#  'file_format' specifies the version of the GRC yml format used in the file
-#  and should usually not be changed.
+documentation: |-
+  Finds samples that stand out from the noise and sends on the samples around each one.
+
+  Input: vectors of complex samples from the receiver.
+  Output: one vector for each event, with the event in the middle. Its tags have the time (MJD, UTC), PEAK and RMS for Event Sink and Event Log. The first vector is the start of the data, without these tags.
+
+  Vector Length: 32 to 16384 samples.
+  N Sigma: how many times the noise level (RMS) the real or imaginary part of a sample must exceed.
+  Bandwidth: sample rate of the receiver, 1000 Hz or more. The event times depend on it.
+  Mode: 0 = monitor, which passes on the input from the first vector that is not all zeros. 2, or any other number, = detect.
+  Center Frequency and Sample Delay are only printed.
+
 file_format: 1

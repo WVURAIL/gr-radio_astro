@@ -347,7 +347,7 @@ blocks:
     options: '[0, 1, 2]'
     orient: Qt.QHBoxLayout
     type: int
-    value: '1'
+    value: '0'
     widget: radio_buttons
   states:
     bus_sink: false
@@ -418,18 +418,6 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate: [992, 472]
-    rotation: 0
-    state: enabled
-- name: Gain2
-  id: variable
-  parameters:
-    comment: ''
-    value: '12.'
-  states:
-    bus_sink: false
-    bus_source: false
-    bus_structure: null
-    coordinate: [832, 596]
     rotation: 0
     state: enabled
 - name: H1
@@ -543,7 +531,7 @@ blocks:
     options: '[0, 1, 2]'
     orient: Qt.QHBoxLayout
     type: int
-    value: '1'
+    value: '0'
     widget: radio_buttons
   states:
     bus_sink: false
@@ -575,8 +563,8 @@ blocks:
     option: device
     section: main
     type: string
-    value: airspy,bias=1,pack=1
-    writeback: Device
+    value: SDRPlay RSP1A
+    writeback: (Device).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -722,7 +710,7 @@ blocks:
     section: main
     type: string
     value: Science Aficionado
-    writeback: observer
+    writeback: (observer).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -751,7 +739,7 @@ blocks:
     section: main
     type: string
     value: Bubble Wrap Horn
-    writeback: Telescope
+    writeback: (Telescope).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -1014,20 +1002,20 @@ blocks:
     coordinate: [880, 76]
     rotation: 0
     state: enabled
-- name: radio_astro_ra_ascii_sink_0
-  id: radio_astro_ra_ascii_sink
+- name: radio_astro_ascii_sink_0
+  id: radio_astro_ascii_sink
   parameters:
     affinity: ''
     alias: ''
     azimuth: Azimuth
     bandwidth: Bandwidth
     comment: ''
-    device: device_save
+    device: Device
     elevation: Elevation
     frequency: Frequency
-    gain1: float(IF_attn)
-    gain2: float(Gain2)
-    gain3: float(Gain1)
+    gain1: float(Gain1)
+    gain2: float(IF_attn)
+    gain3: float(IF_attn)
     maxoutbuf: '0'
     minoutbuf: '0'
     nave: nAve
@@ -1036,7 +1024,7 @@ blocks:
     obstype: '0'
     record: Record
     setup: ObsName+".not"
-    site: telescope_save
+    site: Telescope
     vlen: fftsize
   states:
     bus_sink: false
@@ -1045,12 +1033,12 @@ blocks:
     coordinate: [48, 316]
     rotation: 0
     state: enabled
-- name: radio_astro_ra_event_log_0
-  id: radio_astro_ra_event_log
+- name: radio_astro_event_log_0
+  id: radio_astro_event_log
   parameters:
     affinity: ''
     alias: ''
-    bandwidth: '1.0'
+    bandwidth: Bandwidth
     comment: ''
     logname: ''
     note: Event Detection
@@ -1062,8 +1050,8 @@ blocks:
     coordinate: [1072, 288]
     rotation: 0
     state: enabled
-- name: radio_astro_ra_event_sink_0
-  id: radio_astro_ra_event_sink
+- name: radio_astro_event_sink_0
+  id: radio_astro_event_sink
   parameters:
     affinity: ''
     alias: ''
@@ -1073,9 +1061,11 @@ blocks:
     device: Device
     elevation: Elevation
     frequency: Frequency
-    gain1: float(IF_attn)
+    gain1: float(Gain1)
+    gain2: float(IF_attn)
+    gain3: float(IF_attn)
     note: Event Detection
-    observer: Observer
+    observer: observer
     record: EventMode
     setup: ObsName+"Event.not"
     telescope: Telescope
@@ -1213,10 +1203,10 @@ connections:
 - [blocks_stream_to_vector_0_0, '0', fft_vxx_0, '0']
 - [blocks_stream_to_vector_0_0, '0', radio_astro_detect_0, '0']
 - [fft_vxx_0, '0', blocks_complex_to_mag_squared_0, '0']
-- [radio_astro_detect_0, '0', radio_astro_ra_event_log_0, '0']
-- [radio_astro_detect_0, '0', radio_astro_ra_event_sink_0, '0']
-- [radio_astro_ra_ascii_sink_0, '0', qtgui_number_sink_0, '0']
-- [radio_astro_vmedian_0, '0', radio_astro_ra_ascii_sink_0, '0']
+- [radio_astro_detect_0, '0', radio_astro_event_log_0, '0']
+- [radio_astro_detect_0, '0', radio_astro_event_sink_0, '0']
+- [radio_astro_ascii_sink_0, '0', qtgui_number_sink_0, '0']
+- [radio_astro_vmedian_0, '0', radio_astro_ascii_sink_0, '0']
 - [radio_astro_vmedian_0_0, '0', radio_astro_vmedian_0, '0']
 - [radio_astro_vmedian_0_0_0, '0', radio_astro_vmedian_0_0, '0']
 - [radio_astro_vmedian_0_0_1, '0', radio_astro_vmedian_0_0_1_0, '0']

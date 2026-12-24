@@ -331,7 +331,7 @@ blocks:
     label: Event Write
     'true': 'True'
     type: bool
-    value: 'True'
+    value: 'False'
   states:
     bus_sink: false
     bus_source: false
@@ -555,8 +555,8 @@ blocks:
     option: device
     section: main
     type: string
-    value: airspy,bias=1,pack=1
-    writeback: Device
+    value: SDRPlay RSP1A
+    writeback: (Device).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -674,7 +674,7 @@ blocks:
     section: main
     type: string
     value: Science Aficionado
-    writeback: observer
+    writeback: (observer).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -703,7 +703,7 @@ blocks:
     section: main
     type: string
     value: Bubble Wrap Horn
-    writeback: Telescope
+    writeback: (Telescope).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -830,10 +830,10 @@ blocks:
     width7: '1'
     width8: '1'
     width9: '1'
-    x_values: (0,1)
+    x_values: '[i*1.e6/Bandwidth for i in range(fftsize)]'
     xlabel: Time
     xunit: '"Microseconds"'
-    ylabel: Inensity
+    ylabel: Intensity
     ymax: '.9'
     ymin: -.9
     yunit: Counts
@@ -878,8 +878,8 @@ blocks:
     coordinate: [648, 4.0]
     rotation: 0
     state: enabled
-- name: radio_astro_ra_event_sink_0
-  id: radio_astro_ra_event_sink
+- name: radio_astro_event_sink_0
+  id: radio_astro_event_sink
   parameters:
     affinity: ''
     alias: ''
@@ -889,7 +889,9 @@ blocks:
     device: Device
     elevation: Elevation
     frequency: Frequency
-    gain1: float(IF_attn)
+    gain1: float(Gain1)
+    gain2: float(IF_attn)
+    gain3: float(IF_attn)
     note: Event Detection
     observer: Observer
     record: EventMode
@@ -940,7 +942,7 @@ blocks:
 connections:
 - [blocks_stream_to_vector_0_0, '0', radio_astro_detect_0, '0']
 - [radio_astro_detect_0, '0', bokehgui_vector_sink_x_0, '0']
-- [radio_astro_detect_0, '0', radio_astro_ra_event_sink_0, '0']
+- [radio_astro_detect_0, '0', radio_astro_event_sink_0, '0']
 - [sdrplay3_rsp1a_0, '0', blocks_stream_to_vector_0_0, '0']
 
 metadata:

@@ -329,7 +329,7 @@ blocks:
     options: '[0, 1, 2]'
     orient: Qt.QHBoxLayout
     type: int
-    value: '1'
+    value: '0'
     widget: radio_buttons
   states:
     bus_sink: false
@@ -392,7 +392,7 @@ blocks:
     section: main
     type: string
     value: airspy,bias=1,pack=1
-    writeback: Device
+    writeback: (Device).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -500,7 +500,7 @@ blocks:
     section: main
     type: string
     value: Science Aficionado
-    writeback: observer
+    writeback: (observer).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -547,7 +547,7 @@ blocks:
     section: main
     type: string
     value: Bubble Wrap Horn
-    writeback: Telescope
+    writeback: (Telescope).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -600,23 +600,6 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate: [984, 684]
-    rotation: 0
-    state: enabled
-- name: xaxis_save_0
-  id: variable_config
-  parameters:
-    comment: ''
-    config_file: ConfigFile
-    option: Xaxis
-    section: main
-    type: int
-    value: '0'
-    writeback: Xaxis
-  states:
-    bus_sink: false
-    bus_source: false
-    bus_structure: null
-    coordinate: [1008, 492.0]
     rotation: 0
     state: enabled
 - name: xmins
@@ -998,17 +981,17 @@ blocks:
     coordinate: [1192, 224]
     rotation: 0
     state: enabled
-- name: radio_astro_ra_ascii_sink_0
-  id: radio_astro_ra_ascii_sink
+- name: radio_astro_ascii_sink_0
+  id: radio_astro_ascii_sink
   parameters:
     affinity: ''
     alias: ''
     azimuth: Azimuth
-    bandwidth: Bandwidths
+    bandwidth: Bandwidth
     comment: ''
-    device: device_save
+    device: Device
     elevation: Elevation
-    frequency: Frequencys
+    frequency: Frequency
     gain1: Gain1
     gain2: float(Gain2)
     gain3: float(Gain3)
@@ -1020,7 +1003,7 @@ blocks:
     obstype: obstype
     record: Record
     setup: ObsName+".not"
-    site: telescope_save
+    site: Telescope
     vlen: fftsize
   states:
     bus_sink: false
@@ -1029,21 +1012,21 @@ blocks:
     coordinate: [48, 280]
     rotation: 0
     state: enabled
-- name: radio_astro_ra_integrate_1
-  id: radio_astro_ra_integrate
+- name: radio_astro_calibrated_integration_1
+  id: radio_astro_calibrated_integration
   parameters:
     affinity: ''
     alias: ''
     azimuth: Azimuth
-    bandwidth: Bandwidths
+    bandwidth: Bandwidth
     comment: ''
     elevation: Elevation
-    frequency: Frequencys
+    frequency: Frequency
     inttype: Record
     maxoutbuf: '0'
     minoutbuf: '0'
     nmedian: int(4**5)
-    observers: observers_save
+    observers: observer
     obstype: obstype
     setup: ObsName+".not"
     tcold: '10.'
@@ -1145,7 +1128,7 @@ blocks:
 - name: rtlsdr_source_0
   id: rtlsdr_source
   parameters:
-    affinity: '3'
+    affinity: ''
     alias: ''
     ant0: ''
     ant1: ''
@@ -1482,7 +1465,7 @@ blocks:
     nchan: '1'
     num_mboards: '1'
     sample_rate: Bandwidth
-    sync: sync
+    sync: none
     time_source0: ''
     time_source1: ''
     time_source2: ''
@@ -1506,16 +1489,16 @@ connections:
 - [blocks_complex_to_mag_squared_0, '0', radio_astro_vmedian_0_2, '0']
 - [blocks_stream_to_vector_0_0, '0', fft_vxx_0, '0']
 - [fft_vxx_0, '0', blocks_complex_to_mag_squared_0, '0']
-- [radio_astro_ra_ascii_sink_0, '0', qtgui_number_sink_0, '0']
-- [radio_astro_ra_integrate_1, '0', qtgui_vector_sink_f_0_0, '0']
-- [radio_astro_ra_integrate_1, '1', qtgui_vector_sink_f_0_0, '1']
-- [radio_astro_ra_integrate_1, '2', qtgui_vector_sink_f_0_0, '2']
-- [radio_astro_ra_integrate_1, '3', qtgui_vector_sink_f_0_0, '3']
-- [radio_astro_ra_integrate_1, '4', qtgui_vector_sink_f_0_0, '4']
+- [radio_astro_ascii_sink_0, '0', qtgui_number_sink_0, '0']
+- [radio_astro_calibrated_integration_1, '0', qtgui_vector_sink_f_0_0, '0']
+- [radio_astro_calibrated_integration_1, '1', qtgui_vector_sink_f_0_0, '1']
+- [radio_astro_calibrated_integration_1, '2', qtgui_vector_sink_f_0_0, '2']
+- [radio_astro_calibrated_integration_1, '3', qtgui_vector_sink_f_0_0, '3']
+- [radio_astro_calibrated_integration_1, '4', qtgui_vector_sink_f_0_0, '4']
 - [radio_astro_vmedian_0, '0', radio_astro_vmedian_0_1, '0']
 - [radio_astro_vmedian_0_0, '0', radio_astro_vmedian_0, '0']
-- [radio_astro_vmedian_0_1, '0', radio_astro_ra_ascii_sink_0, '0']
-- [radio_astro_vmedian_0_1, '0', radio_astro_ra_integrate_1, '0']
+- [radio_astro_vmedian_0_1, '0', radio_astro_ascii_sink_0, '0']
+- [radio_astro_vmedian_0_1, '0', radio_astro_calibrated_integration_1, '0']
 - [radio_astro_vmedian_0_2, '0', radio_astro_vmedian_0_2_0, '0']
 - [radio_astro_vmedian_0_2_0, '0', radio_astro_vmedian_0_0, '0']
 - [rtlsdr_source_0, '0', blocks_complex_to_float_0, '0']

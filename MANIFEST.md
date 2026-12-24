@@ -1,17 +1,27 @@
-title: The RADIO_ASTRO OOT Module
-brief: Short description of gr-radio_astro
-tags: # Tags are arbitrary, but look at CGRAN what other authors are using
+title: gr-radio_astro
+brief: Radio astronomy blocks and programs for horn telescopes and pulsar searches
+tags:
   - sdr
+  - radio astronomy
+  - hydrogen line
+  - education
+  - pulsar
 author:
-  - Author Name <authors@email.address>
+  - Kevin Bandura
+  - Glen Langston
+  - Pranav Sanghavi
+  - John Makous
+  - Andrew Dyck
 copyright_owner:
-  - Copyright Owner 1
-license:
-gr_supported_version: # Put a comma separated list of supported GR versions here
-#repo: # Put the URL of the repository here, or leave blank for default
-#website: <module_website> # If you have a separate project website, put it here
-#icon: <icon_url> # Put a URL to a square image here that will be used as an icon on CGRAN
+  - WVU Radio Astronomy Instrumentation Laboratory
+  - Glen Langston
+  - Quiet Skies LLC
+license: GPLv3
+gr_supported_version: v3.10
+repo: https://github.com/WVURAIL/gr-radio_astro/tree/new-site
+website: https://rail.wvu.edu/
 ---
-A longer, multi-line description of gr-radio_astro.
-You may use some *basic* Markdown here.
-If left empty, it will try to find a README file instead.
+GNU Radio blocks from the WVU Radio Astronomy Instrumentation Laboratory. They
+average, calibrate and record hydrogen spectra, detect short events such as cosmic
+rays, and search for the dispersed pulses of pulsars. The examples include Glen
+Langston's observing programs and the graphs of the DSPIRA teachers' course.

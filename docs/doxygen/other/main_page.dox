@@ -1,10 +1,8 @@
 /*! \mainpage
 
-Welcome to the GNU Radio RADIO_ASTRO Block
+gr-radio_astro holds GNU Radio blocks for radio astronomy, from the WVU Radio Astronomy
+Instrumentation Laboratory. They average, calibrate, record and search radio signals.
 
-This is the intro page for the Doxygen manual generated for the RADIO_ASTRO
-block (docs/doxygen/other/main_page.dox). Edit it to add more detailed
-documentation about the new GNU Radio modules contained in this
-project.
+The list of blocks is at https://github.com/WVURAIL/gr-radio_astro/blob/new-site/docs/blocks.md
 
 */

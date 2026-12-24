@@ -20,41 +20,61 @@
 #
 
 
+import operator
+
 import numpy as np
 from gnuradio import gr
 
-class integration(gr.decim_block):
+
+class integration(gr.basic_block):
     """
-    docstring for block integration
+    Average groups of spectra, channel by channel.
+
+    One mean spectrum comes out for every n_integrations spectra. The groups
+    do not overlap.
+
+    Args:
+        vec_length: number of channels in a spectrum
+        n_integrations: number of spectra in a mean; it can change while the
+            flowgraph runs
     """
+
     def __init__(self, vec_length, n_integrations):
-        gr.decim_block.__init__(self,
+        self.vec_length = int(vec_length)
+        gr.basic_block.__init__(self,
             name="integration",
-            in_sig=[(np.float32, int(vec_length))],
-            out_sig=[(np.float32, int(vec_length))], 
-            decim = n_integrations)
-        self.n_integrations = n_integrations
-        self.vec_length = vec_length
-        self.set_relative_rate(1.0/n_integrations)
-        self.sum = np.zeros(self.vec_length)
-        self.integration_count = 0
+            in_sig=[(np.float32, self.vec_length)],
+            out_sig=[(np.float32, self.vec_length)])
+        self._sum = np.zeros(self.vec_length)
+        self._count = 0
+        self.set_n_integrations(n_integrations)
 
+    def forecast(self, noutput_items, ninputs):
+        # The sum is kept here, so any number of spectra is welcome. A whole group would have to
+        # fit in GNU Radio's buffer, which cannot grow while the flowgraph runs.
+        return [1] * ninputs
 
-    def work(self, input_items, output_items):
-        in0 = input_items[0]
-        out = output_items[0]
-        for inp0 in in0:
-            if self.integration_count < self.n_integrations:
-                self.sum = self.sum + inp0
-                self.integration_count += 1
-            else:
-                out[:] = self.sum[:]/self.n_integrations
-                self.sum = np.zeros(self.vec_length)
-                self.integration_count = 0
-        return len(output_items[0])
+    def general_work(self, input_items, output_items):
+        spectra = input_items[0].reshape(-1, self.vec_length)
+        means = output_items[0].reshape(-1, self.vec_length)
+        n = self.n_integrations
+        used = produced = 0
+        while used < len(spectra) and produced < len(means):
+            part = spectra[used:used + max(n - self._count, 0)]
+            self._sum += part.sum(axis=0, dtype=np.float64)
+            self._count += len(part)
+            used += len(part)
+            if self._count >= n:
+                means[produced] = self._sum / self._count
+                produced += 1
+                self._sum[:] = 0
+                self._count = 0
+        self.consume(0, used)
+        return produced
 
     def set_n_integrations(self, n_integrations):
+        n_integrations = operator.index(n_integrations)
+        if n_integrations < 1:
+            raise ValueError("n_integrations must be positive")
         self.n_integrations = n_integrations
-        self.set_relative_rate(1.0/n_integrations)
-        print("Rate Updated")
-
+        self.set_relative_rate(1, n_integrations)

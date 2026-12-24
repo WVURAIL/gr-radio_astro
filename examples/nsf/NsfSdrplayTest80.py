@@ -8,9 +8,9 @@
 # Title: NsfIntegrate: SDRPlay 8MHz Astronomical Obs.
 # Author: Glen Langston
 # Description: Astronomy with 8.0 MHz SDRPlay RSP 1A
-# GNU Radio version: 3.10.0.0-rc1
+# GNU Radio version: 3.10.1.1
 
-from distutils.version import StrictVersion
+from packaging.version import Version as StrictVersion
 
 if __name__ == '__main__':
     import ctypes
@@ -100,12 +100,12 @@ class NsfSdrplayTest80(gr.top_block, Qt.QWidget):
                 channels_size=1
             ),
         )
-        self.sdrplay3_rsp1a_0.set_sample_rate(samp_rate)
-        self.sdrplay3_rsp1a_0.set_center_freq(Frequency)
+        self.sdrplay3_rsp1a_0.set_sample_rate(samp_rate, False)
+        self.sdrplay3_rsp1a_0.set_center_freq(Frequency, False)
         self.sdrplay3_rsp1a_0.set_bandwidth(0)
         self.sdrplay3_rsp1a_0.set_gain_mode(False)
-        self.sdrplay3_rsp1a_0.set_gain(-IF_attn, 'IF')
-        self.sdrplay3_rsp1a_0.set_gain(-0, 'RF')
+        self.sdrplay3_rsp1a_0.set_gain(-(IF_attn), 'IF', False)
+        self.sdrplay3_rsp1a_0.set_gain(-(0), 'RF', False)
         self.sdrplay3_rsp1a_0.set_freq_corr(0)
         self.sdrplay3_rsp1a_0.set_dc_offset_mode(False)
         self.sdrplay3_rsp1a_0.set_iq_balance_mode(False)
@@ -113,6 +113,7 @@ class NsfSdrplayTest80(gr.top_block, Qt.QWidget):
         self.sdrplay3_rsp1a_0.set_rf_notch_filter(True)
         self.sdrplay3_rsp1a_0.set_dab_notch_filter(True)
         self.sdrplay3_rsp1a_0.set_biasT(False)
+        self.sdrplay3_rsp1a_0.set_stream_tags(False)
         self.sdrplay3_rsp1a_0.set_debug_mode(False)
         self.sdrplay3_rsp1a_0.set_sample_sequence_gaps_check(False)
         self.sdrplay3_rsp1a_0.set_show_gain_changes(False)
@@ -212,12 +213,11 @@ class NsfSdrplayTest80(gr.top_block, Qt.QWidget):
         self.blocks_complex_to_float_0 = blocks.complex_to_float(1)
 
 
-
         ##################################################
         # Connections
         ##################################################
-        self.connect((self.blocks_complex_to_float_0, 1), (self.qtgui_histogram_sink_x_0, 1))
         self.connect((self.blocks_complex_to_float_0, 0), (self.qtgui_histogram_sink_x_0, 0))
+        self.connect((self.blocks_complex_to_float_0, 1), (self.qtgui_histogram_sink_x_0, 1))
         self.connect((self.blocks_complex_to_mag_squared_0, 0), (self.radio_astro_vmedian_0_2, 0))
         self.connect((self.blocks_stream_to_vector_0_0, 0), (self.fft_vxx_0, 0))
         self.connect((self.fft_vxx_0, 0), (self.blocks_complex_to_mag_squared_0, 0))
@@ -244,7 +244,7 @@ class NsfSdrplayTest80(gr.top_block, Qt.QWidget):
     def set_samp_rate(self, samp_rate):
         self.samp_rate = samp_rate
         self.qtgui_vector_sink_f_0_0.set_x_axis(self.Frequency-(self.samp_rate/2.), self.samp_rate/self.fftsize)
-        self.sdrplay3_rsp1a_0.set_sample_rate(self.samp_rate)
+        self.sdrplay3_rsp1a_0.set_sample_rate(self.samp_rate, False)
 
     def get_fftsize(self):
         return self.fftsize
@@ -264,7 +264,7 @@ class NsfSdrplayTest80(gr.top_block, Qt.QWidget):
     def set_IF_attn(self, IF_attn):
         self.IF_attn = IF_attn
         Qt.QMetaObject.invokeMethod(self._IF_attn_line_edit, "setText", Qt.Q_ARG("QString", str(self.IF_attn)))
-        self.sdrplay3_rsp1a_0.set_gain(-self.IF_attn, 'IF')
+        self.sdrplay3_rsp1a_0.set_gain(-(self.IF_attn), 'IF', False)
 
     def get_Frequency(self):
         return self.Frequency
@@ -272,7 +272,7 @@ class NsfSdrplayTest80(gr.top_block, Qt.QWidget):
     def set_Frequency(self, Frequency):
         self.Frequency = Frequency
         self.qtgui_vector_sink_f_0_0.set_x_axis(self.Frequency-(self.samp_rate/2.), self.samp_rate/self.fftsize)
-        self.sdrplay3_rsp1a_0.set_center_freq(self.Frequency)
+        self.sdrplay3_rsp1a_0.set_center_freq(self.Frequency, False)
 
 
 

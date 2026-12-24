@@ -1,0 +1,80 @@
+id: radio_astro_ra_event_sink
+label: ra_event_sink (old name)
+category: '[radio_astro]/Deprecated'
+flags: [ python, deprecated ]
+
+templates:
+  imports: from gnuradio import radio_astro
+  make: radio_astro.event_sink(${setup}, ${vlen}, ${frequency}, ${bandwidth}, ${record}, ${note}, ${observer}, ${telescope}, ${device}, ${gain1}, ${azimuth}, ${elevation})
+  callbacks:
+    - set_setup(${setup})
+    - set_vlen(${vlen})
+    - set_sample_rate(${bandwidth})
+    - set_record(${record})
+    - set_frequency(${frequency})
+    - set_note(${note})
+    - set_observer(${observer})
+    - set_telescope(${telescope})
+    - set_device(${device})
+    - set_frequency(${frequency})
+    - set_gain1(${gain1})
+    - set_telaz(${azimuth})
+    - set_telel(${elevation})
+parameters:
+- id: setup
+  label: Setup File
+  dtype: string
+  default: 'WatchDetect.not'
+- id: note
+  label: Note
+  dtype: string
+  default: 'Event Detection'
+- id: observer
+  label: Observer
+  dtype: string
+  default: "Science Aficionados"
+- id: telescope
+  label: Telescope
+  dtype: string
+  default: "My Horn"
+- id: device
+  label: Device
+  dtype: string
+  default: "rtlsdr,bias=1"
+- id: gain1
+  label: Gain (dB)
+  dtype: float
+  default: '14.0'
+- id: azimuth
+  label: Azimuth (d)
+  dtype: float
+  default: '0.0'
+- id: elevation
+  label: Elevation (d)
+  dtype: float
+  default: '90.0'
+- id: record
+  label: Record
+  dtype: int
+  default: '0'
+- id: frequency
+  label: Frequency (Hz)
+  dtype: float
+  default: '1420.406e6'
+- id: bandwidth
+  label: Bandwidth (Hz)
+  dtype: float
+  default: '2.e6'
+- id: vlen
+  label: Vec Length
+  dtype: int
+  default: 'fftsize'
+
+inputs:
+- label: in
+  domain: stream
+  dtype: complex
+  vlen: ${vlen}
+  optional: 0
+
+file_format: 1

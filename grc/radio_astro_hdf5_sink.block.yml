@@ -1,68 +1,73 @@
 id: radio_astro_hdf5_sink
-label: hdf5_sink
-category: '[radio_astro]'
+label: HDF5 Sink
+category: '[radio_astro]/Recording'
 
 templates:
   imports: from gnuradio import radio_astro
   make: radio_astro.hdf5_sink(${intype}, ${n_inputs}, ${vec_length}, ${save_toggle}, ${fname}, ${pointing}, ${freq_start}, ${freq_step}, ${notes})
   callbacks:
     - set_save_toggle(${save_toggle})
-#  Make one 'parameters' list entry for every parameter you want settable from the GUI.
-#     Keys include:
-#     * id (makes the value accessible as \$keyname, e.g. in the make entry)
-#     * label (label shown in the GUI)
-#     * dtype (e.g. int, float, complex, byte, short, xxx_vector, ...)
+
 parameters:
 - id: intype
   label: IO Type
   dtype: enum
-  default: 'Complex'
+  default: 'complex'
   options: ['complex', 'float', 'int']
   option_labels: ['Complex', 'Float', 'Int']
   option_attributes:
     type: [complex, float, int]
 - id: n_inputs
-  label: n_inputs
+  label: Number of Inputs
   dtype: int
   default: '1'
 - id: vec_length
-  label: vec_length
+  label: Vector Length
   dtype: int
+  default: '1024'
 - id: save_toggle
-  label: save_toggle
+  label: Save
   dtype: string
+  default: 'False'
+  options: ['True', 'False']
+  option_labels: ['Yes', 'No']
 - id: fname
-  label: filename
+  label: File Name
   dtype: string
+  default: 'default.h5'
 - id: pointing
-  label: pointing
+  label: Pointing
   dtype: string
+  default: 'AZ,EL'
 - id: freq_start
-  label: freq_start
+  label: First Channel (Hz)
   dtype: float
+  default: '1419.4e6'
 - id: freq_step
-  label: freq_step
+  label: Channel Width (Hz)
   dtype: float
+  default: '2.0e6/1024'
 - id: notes
-  label: notes
+  label: Notes
   dtype: string
+  default: ''
 
-#  Make one 'inputs' list entry per input and one 'outputs' list entry per output.
-#  Keys include:
-#      * label (an identifier for the GUI)
-#      * domain (optional - stream or message. Default is stream)
-#      * dtype (e.g. int, float, complex, byte, short, xxx_vector, ...)
-#      * vlen (optional - data stream vector length. Default is 1)
-#      * optional (optional - set to 1 for optional inputs. Default is 0)
 inputs:
 - label: in
   domain: stream
   dtype: ${intype}
-  multiplicity: ${n_inputs}
   vlen: ${vec_length}
-  optional: ...
+  multiplicity: ${n_inputs}
 
+documentation: |-
+  Records vectors, such as spectra, in one HDF5 file. It needs h5py (Ubuntu: python3-h5py).
 
-#  'file_format' specifies the version of the GRC yml format used in the file
-#  and should usually not be changed.
+  Inputs: vectors.
+
+  The file has the datasets spectrum (one vector in each row), timestamp (seconds since 1970) and input (which input the row came from). The other settings are saved as attributes.
+
+  Save: True = record, False = pause.
+  File Name: a file with this name is replaced when the flowgraph starts.
+  Pointing: azimuth and elevation in degrees, such as A180E40.
+
 file_format: 1

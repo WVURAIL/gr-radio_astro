@@ -12,7 +12,10 @@ from gnuradio import gr
 
 class comparator(gr.sync_block):
     """
-    docstring for block comparator
+    Compare each sample with a level: 1 if it is above the level, 0 if not.
+
+    Args:
+        level: the level, in the units of the input
     """
     def __init__(self, level=1000):
         gr.sync_block.__init__(self,
@@ -23,12 +26,8 @@ class comparator(gr.sync_block):
 
 
     def work(self, input_items, output_items):
-        in0 = input_items[0]
-        out = output_items[0]
-        #print(in0[0])
-        if in0[0] > self.level:
-            out[:] = 1
-        else:
-            out[:] = 0
-        # Return the number of output items produced
+        output_items[0][:] = input_items[0] > self.level
         return len(output_items[0])
+
+    def set_level(self, level):
+        self.level = level

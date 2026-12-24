@@ -1,68 +1,79 @@
 id: radio_astro_csv_filesink
-label: csv_filesink
-category: '[radio_astro]'
+label: CSV File Sink
+category: '[radio_astro]/Recording'
 
 templates:
   imports: from gnuradio import radio_astro
-  make: radio_astro.csv_filesink( ${vec_length}, ${samp_rate}, ${freq}, ${prefix}, ${save_toggle}, ${integration_select}, ${short_long_time_scale}, ${az}, ${elev}, ${location})
+  make: radio_astro.csv_filesink(${vec_length}, ${samp_rate}, ${freq}, ${prefix}, ${save_toggle}, ${integration_select}, ${short_long_time_scale}, ${az}, ${elev}, ${location})
   callbacks:
+    - set_freq(${freq})
+    - set_samp_rate(${samp_rate})
     - set_save_toggle(${save_toggle})
     - set_integration_select(${integration_select})
     - set_az(${az})
     - set_elev(${elev})
     - set_location(${location})
 
-#  Make one 'parameters' list entry for every parameter you want settable from the GUI.
-#     Keys include:
-#     * id (makes the value accessible as \$keyname, e.g. in the make entry)
-#     * label (label shown in the GUI)
-#     * dtype (e.g. int, float, complex, byte, short, xxx_vector, ...)
 parameters:
 - id: vec_length
-  label: vec_length
+  label: Vector Length
   dtype: int
+  default: '1024'
 - id: samp_rate
-  label: samp_rate
+  label: Sample Rate (Hz)
   dtype: float
+  default: '2.0e6'
 - id: freq
-  label: freq
+  label: Center Frequency (Hz)
   dtype: float
+  default: '1420.4e6'
 - id: prefix
-  label: prefix
+  label: File Name Prefix
   dtype: string
+  default: ''
 - id: save_toggle
-  label: save_toggle
+  label: Save
   dtype: string
+  default: 'False'
+  options: ['True', 'False']
+  option_labels: ['Yes', 'No']
 - id: integration_select
-  label: integration_select
+  label: Integration
   dtype: int
+  default: '0'
+  options: ['0', '1']
+  option_labels: ['0: Short', '1: Long']
 - id: short_long_time_scale
-  label: short_long_time_scale
+  label: Short Integrations in a Long One
   dtype: int
+  default: '10'
 - id: az
-  label: az
+  label: Azimuth
   dtype: string
+  default: '180'
 - id: elev
-  label: elev
+  label: Elevation
   dtype: string
+  default: '90'
 - id: location
-  label: location
+  label: Location
   dtype: string
+  default: 'home'
 
-#  Make one 'inputs' list entry per input and one 'outputs' list entry per output.
-#  Keys include:
-#      * label (an identifier for the GUI)
-#      * domain (optional - stream or message. Default is stream)
-#      * dtype (e.g. int, float, complex, byte, short, xxx_vector, ...)
-#      * vlen (optional - data stream vector length. Default is 1)
-#      * optional (optional - set to 1 for optional inputs. Default is 0)
 inputs:
 - label: in
   domain: stream
   dtype: float
   vlen: ${vec_length}
 
+documentation: |-
+  Saves spectra as CSV files, each in a file of its own. The columns are the frequency in MHz and the signal.
 
-#  'file_format' specifies the version of the GRC yml format used in the file
-#  and should usually not be changed.
+  Input: spectra with the lowest frequency first.
+
+  File Name Prefix: folder and start of the file names. The date, time, location, azimuth, elevation and _spectrum.csv are added.
+  Save: True = save, False = pause.
+  Integration: 0 = save every spectrum. 1 = save only the last one of each long integration, for example after Vector Moving Average.
+  Azimuth, Elevation, Location: only used in the file names.
+
 file_format: 1

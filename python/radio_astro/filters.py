@@ -1,5 +1,7 @@
 """
 filtering utilities for vectors median filter utility
+HISTORY
+26Dec22 DJG filter a copy, include the last channel, center the running average
 """
 
 ##################################################
@@ -28,14 +30,14 @@ def median(mydata, nwidth):
         print(("Data array too small: %d < width (%d)" % (ndata, nwidth)))
         return( mydata)
     # initialize the output array
-    outdata = mydata
+    outdata = np.array(mydata, dtype=float)    # copy, the neighbors must stay as they were
     for iii in range(ndata):
         b = iii - nwidth
         e = iii + nwidth + 1
         if b < 0:
             b = 0
         if e >= ndata:
-            e = ndata-1
+            e = ndata
 #        if iii > ndata-(2*nwidth):
 #            print("%d (%d to %d)" % (iii, b, e))
         outdata[iii] = statistics.median(mydata[b:e]) 
@@ -43,7 +45,7 @@ def median(mydata, nwidth):
 
 def smooth(mydata, nwidth):
     """
-    Compute median filtered version of a vector
+    Compute running average filtered version of a vector
     nwidth is the half width of the filter, in samples.
     """
     ndata = len( mydata)
@@ -51,15 +53,15 @@ def smooth(mydata, nwidth):
         print(("Data array too small: %d < width (%d)" % (ndata, nwidth)))
         return( mydata)
     # initialize the output array
-    outdata = mydata
+    outdata = np.array(mydata, dtype=float)    # copy, the neighbors must stay as they were
     nwidth1 = nwidth + 1
     for iii in range(ndata):
         b = iii - nwidth
-        e = iii + nwidth
+        e = iii + nwidth + 1
         if b < 0:
             b = 0
         if e >= ndata:
-            e = ndata-1
+            e = ndata
 #        if iii > ndata-(2*nwidth):
 #            print("%d (%d to %d)" % (iii, b, e))
         outdata[iii] = np.average(mydata[b:e]) 

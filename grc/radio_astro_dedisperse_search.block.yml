@@ -1,0 +1,58 @@
+id: radio_astro_dedisperse_search
+label: Dedispersion Search
+category: '[radio_astro]/Pulsars'
+
+templates:
+  imports: from gnuradio import radio_astro
+  make: radio_astro.dedisperse_search(${vec_length}, ${dms}, ${f_obs}, ${bw}, ${t_int}, ${nt})
+
+parameters:
+- id: vec_length
+  label: Channels
+  dtype: int
+  default: '400'
+- id: dms
+  label: Dispersion Measures (pc/cm^3)
+  dtype: real_vector
+  default: '[600, 601, 602, 603, 604]'
+- id: f_obs
+  label: Center Frequency (MHz)
+  dtype: float
+  default: '1400.0'
+- id: bw
+  label: Bandwidth (MHz)
+  dtype: float
+  default: '10.0'
+- id: t_int
+  label: Time per Spectrum (ms)
+  dtype: float
+  default: '0.2'
+- id: nt
+  label: Spectra in a Frame
+  dtype: int
+  default: '750'
+
+inputs:
+- label: in
+  domain: stream
+  dtype: float
+  vlen: ${vec_length * nt}
+
+outputs:
+- label: out
+  domain: stream
+  dtype: float
+  vlen: ${nt}
+
+documentation: |-
+  Lines up the channels of a dispersed pulse and adds them, for several dispersion measures (DMs).
+
+  Input: frames of power spectra, one spectrum after the other, with the lowest frequency first.
+  Output: for each frame, one vector for each DM, in the order of the list. It is the sum of all channels at each time. A pulse is highest in the vector whose DM is closest to its own.
+
+  Dispersion Measures: a list, such as [600, 601, 602] or list(range(1, 201)).
+  The other settings are the same as in the Dedispersion block, which is for one DM and is faster.
+  The channels are shifted in a circle: what leaves the frame at the end comes back at the start.
+  Note the units: MHz for frequencies and ms for time.
+
+file_format: 1

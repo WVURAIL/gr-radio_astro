@@ -1,0 +1,66 @@
+id: radio_astro_periodic_detection
+label: Periodic Pulse Detection
+category: '[radio_astro]/Pulsars'
+
+templates:
+  imports: from gnuradio import radio_astro
+  make: radio_astro.periodic_detection(${nt}, ${n_dms}, ${rate}, ${t_int}, ${harmonics}, ${first}, ${threshold})
+
+parameters:
+- id: nt
+  label: Spectra in a Frame
+  dtype: int
+  default: '750'
+- id: n_dms
+  label: Number of DMs
+  dtype: int
+  default: '200'
+- id: rate
+  label: Pulse Rate (Hz)
+  dtype: float
+  default: '200.0'
+- id: t_int
+  label: Time per Spectrum (ms)
+  dtype: float
+  default: '0.2'
+- id: harmonics
+  label: Harmonics to Average
+  dtype: int
+  default: '3'
+- id: first
+  label: Harmonics to Skip
+  dtype: int
+  default: '0'
+- id: threshold
+  label: Threshold (signal to noise)
+  dtype: float
+  default: '10.0'
+
+inputs:
+- label: signal
+  domain: stream
+  dtype: float
+  vlen: ${nt}
+- label: noise
+  domain: stream
+  dtype: float
+  vlen: ${nt}
+
+outputs:
+- label: out
+  domain: stream
+  dtype: float
+  vlen: ${nt}
+
+documentation: |-
+  Searches the output of Dedispersion Search for a pulsar with a known pulse rate.
+
+  signal: the dedispersed signal, one vector for each dispersion measure (DM).
+  noise: noise without pulses, processed in the same way.
+  Output: one vector for each frame. If the pulsar is above the threshold for any DM, it is the magnitude of the Fourier transform with the highest signal-to-noise ratio, and the block prints PULSAR DETECTED. Otherwise it is zeros, and the block prints NO PULSAR DETECTED.
+
+  In the Fourier transform a pulsar has peaks at its pulse rate and the multiples of that, the harmonics. The block averages sections of the transform that end at the first harmonics, and compares the highest value with the noise.
+  Number of DMs: the same as in Dedispersion Search, for example len(dms).
+  Harmonics to Skip: leaves out the lowest harmonics, for example if they have interference.
+
+file_format: 1

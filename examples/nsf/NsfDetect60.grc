@@ -395,7 +395,7 @@ blocks:
     section: main
     type: string
     value: airspy,bias=1,pack=1
-    writeback: Device
+    writeback: (Device).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -482,7 +482,7 @@ blocks:
     section: main
     type: string
     value: Science Aficionado
-    writeback: Observer
+    writeback: (Observer).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -499,7 +499,7 @@ blocks:
     section: main
     type: string
     value: My Horn
-    writeback: Telescope
+    writeback: (Telescope).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -899,7 +899,7 @@ blocks:
     nchan: '1'
     num_mboards: '1'
     sample_rate: Bandwidth
-    sync: sync
+    sync: none
     time_source0: ''
     time_source1: ''
     time_source2: ''
@@ -1121,8 +1121,8 @@ blocks:
     coordinate: [432, 96]
     rotation: 0
     state: enabled
-- name: radio_astro_ra_event_log_0
-  id: radio_astro_ra_event_log
+- name: radio_astro_event_log_0
+  id: radio_astro_event_log
   parameters:
     affinity: ''
     alias: ''
@@ -1138,8 +1138,8 @@ blocks:
     coordinate: [648, 344]
     rotation: 0
     state: enabled
-- name: radio_astro_ra_event_sink_0
-  id: radio_astro_ra_event_sink
+- name: radio_astro_event_sink_0
+  id: radio_astro_event_sink
   parameters:
     affinity: ''
     alias: ''
@@ -1150,6 +1150,8 @@ blocks:
     elevation: Elevation
     frequency: Frequency
     gain1: float(Gain1)
+    gain2: float(Gain2)
+    gain3: float(Gain3)
     note: Event Detection
     observer: Observer
     record: EventMode
@@ -1172,8 +1174,8 @@ connections:
 - [osmosdr_source_0, '0', blocks_complex_to_float_0, '0']
 - [osmosdr_source_0, '0', blocks_stream_to_vector_0, '0']
 - [radio_astro_detect_0, '0', blocks_vector_to_stream_0, '0']
-- [radio_astro_detect_0, '0', radio_astro_ra_event_log_0, '0']
-- [radio_astro_detect_0, '0', radio_astro_ra_event_sink_0, '0']
+- [radio_astro_detect_0, '0', radio_astro_event_log_0, '0']
+- [radio_astro_detect_0, '0', radio_astro_event_sink_0, '0']
 
 metadata:
   file_format: 1

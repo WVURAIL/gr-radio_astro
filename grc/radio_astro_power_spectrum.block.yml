@@ -1,0 +1,33 @@
+id: radio_astro_power_spectrum
+label: Power Spectrum
+category: '[radio_astro]/Math'
+
+templates:
+  imports: from gnuradio import radio_astro
+  make: radio_astro.power_spectrum(${vec_length})
+
+parameters:
+- id: vec_length
+  label: Vector Length
+  dtype: int
+  default: '1024'
+
+inputs:
+- label: in
+  domain: stream
+  dtype: complex
+  vlen: ${vec_length}
+
+outputs:
+- label: output
+  domain: stream
+  dtype: complex
+  vlen: ${vec_length}
+
+documentation: |-
+  Power spectrum of each vector of samples: the squared size of its FFT.
+
+  Input: vectors of samples, for example from Stream to Vector.
+  Output: one spectrum for each vector. It is complex with an imaginary part of zero, so Complex to Real gives the values. The first channel is the center frequency, as the FFT gives it.
+
+file_format: 1

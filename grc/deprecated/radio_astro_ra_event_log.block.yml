@@ -1,0 +1,37 @@
+id: radio_astro_ra_event_log
+label: ra_event_log (old name)
+category: '[radio_astro]/Deprecated'
+flags: [ python, deprecated ]
+
+templates:
+  imports: from gnuradio import radio_astro
+  make: radio_astro.event_log(${logname}, ${note}, ${vlen}, ${bandwidth})
+  callbacks:
+    - set_logname(${logname})
+    - set_note(${note})
+    - set_vlen(${vlen})
+    - set_sample_rate(${bandwidth})
+parameters:
+- id: logname
+  label: Log File Name
+  dtype: string
+- id: note
+  label: Note
+  dtype: string
+  default: 'Event Detection'
+- id: bandwidth
+  label: Bandwidth (Hz)
+  dtype: float
+  default: "1.0"
+- id: vlen
+  label: Vec Length
+  dtype: int
+  default: 'fftsize'
+
+inputs:
+- label: in
+  domain: stream
+  dtype: complex
+  vlen: ${vlen}
+
+file_format: 1

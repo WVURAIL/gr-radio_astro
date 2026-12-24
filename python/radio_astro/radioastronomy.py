@@ -3,6 +3,13 @@
 Class defining a Radio Frequency Spectrum
 Includes reading and writing ascii files
 HISTORY
+26Dec22 DJG save_file() goes on if a file can not be written and does not replace an earlier one
+26Dec22 DJG write 7 digits of each intensity, very weak spectra were all zeros
+26Dec22 DJG notes files can be in another folder and can have more than one dot in their names
+26Dec22 DJG positions need ephem, PyAstronomy does not help
+26Dec22 DJG read all values that are written, such as TELSIZEAM; the notes files lost them
+26Dec22 DJG read LST in degrees, use the angles file of this package
+26Dec22 DJG read files with two spectra, write the channel width of this spectrum as DeltaX
 21Dec21 GIL remove extra print(), fix ephem help
 21Oct26 GIL merge in separating header from the data 
 21Oct02 GIL merge in writing of Velocities
@@ -46,29 +53,27 @@ HISTORY
 import os.path
 import datetime
 import copy
+import functools
 import numpy as np
-# angles is a local file
+# angles is a local file.  Another package with this name can be installed too
 try:
-    import angles
-except:
-    # if angles not found, try local file
     from . import angles
+except ImportError:
+    # this file can also be used outside of the package
+    import angles
     
 # assume ephem can be loaded, then try
 ephemOK = True
 try:
     import ephem
 except ImportError:
-    try:
-        import PyAstronomy
-    except:
-        print('Ephemerous Python Code needed!')
-        print('In Linux type:')
-        print('       sudo apt-get install python3-dev')
-        print('       sudo apt-get install python3-pip')
-        print('       sudo apt-get install python3-ephem')
-        print('')
-        ephemOK = False
+    print('Ephemerous Python Code needed!')
+    print('In Linux type:')
+    print('       sudo apt-get install python3-dev')
+    print('       sudo apt-get install python3-pip')
+    print('       sudo apt-get install python3-ephem')
+    print('')
+    ephemOK = False
 
 MAXCHAN = 4096
 OBSSURVEY = 0
@@ -92,7 +97,7 @@ UNITBASELINE = 3  # kelvin units with baseline subtracted
 UNITJANSKY = 3    # Baslne used to be Janskys; keep from braking old code
 NUNITTYPES = 4
 units = [UNITCOUNTS, UNITDB, UNITKELVIN, UNITBASELINE]
-unitlabels = ['Counts', 'Power (dB)', 'Kelvin', 'Jansky']
+unitlabels = ['Counts', 'Power (dB)', 'Kelvin', 'Kelvin - Fit']
 clight = 299792458. # speed of light in m/sec
 #
 TIMEPARTS = 2   # define time axis of an event; only I and Q 
@@ -184,6 +189,54 @@ def aveutcs( utc1, utc2):
     # compute the average time of obs
     utcout  = utc1 + dt2
     return (utcout, duration)
+
+# When a setting changes, the spectrum on its way still has older data, and so can the next one,
+# because the receiver needs some time to change.  The averages leave out this many spectra
+NSKIP = 2
+
+def one_at_a_time(method):
+    """
+    Mark the methods of a block that must wait for each other with @one_at_a_time.
+    A program can change a setting in its window while GNU Radio averages or saves a spectrum.
+    The spectrum is finished first, so that a file never has the new settings with the old data.
+    The block needs a self.lock = threading.RLock()
+    """
+    @functools.wraps(method)
+    def wait_and_run(self, *args, **kwargs):
+        with self.lock:
+            return method(self, *args, **kwargs)
+    return wait_and_run
+
+def find_notes(noteName):
+    """
+    Return the name of a notes file, with .not at the end.  A new one starts as a copy of Watch.not
+    """
+    #always use .not extension for notes files
+    noteName = os.path.splitext(str(noteName))[0] + '.not'
+    if os.path.isfile(noteName):
+        print('Setup File       : ', noteName)
+    elif os.path.isfile("Watch.not"):
+        try:
+            import shutil
+            shutil.copyfile("Watch.not", noteName)
+            print("Created %s from file: Watch.not" % (noteName))
+        except OSError:
+            print("! Create the Note file %s, and try again !" % (noteName))
+    return noteName
+
+def make_folder(folder):
+    """
+    Make the folder for the saved files and return its name.  For a program in the home folder,
+    ../data is outside of the home folder and can not be made.  Then use ./data
+    """
+    try:
+        os.makedirs(folder, exist_ok=True)
+    except OSError as problem:
+        print("! Can not make the folder %s: %s" % (folder, problem.strerror or problem))
+        folder = "./" + os.path.basename(os.path.normpath(folder))
+        os.makedirs(folder, exist_ok=True)
+        print("! Files go to %s" % (os.path.abspath(folder)))
+    return os.path.join(folder, "")    # with a / at the end
 
 ###
 ### iplatlon() is not a part of the class so that it is not required.
@@ -465,10 +518,9 @@ class Spectrum(object):
 #            print("lst: %s %s %7.3f" % (lst, datestr, self.lst))
 #            self.lst = angles.sexa2deci(aparts['sign'], *aparts['vals'])
         ## Must set the date before calculating ra, dec!!!
-        # compute apparent RA,DEC for date of observations
+        # radec_of() gives the position for the year 2000 already
             ra_a, dec_a = location.radec_of(str(self.telaz), str(self.telel))
-            radec = ephem.Equatorial(ra_a, dec_a, epoch=datestr)
-            radec2000 = ephem.Equatorial(radec, epoch=ephem.J2000)
+            radec2000 = ephem.Equatorial(ra_a, dec_a, epoch=ephem.J2000)
         # Hours
             aparts = angles.phmsdms(str(radec2000.ra))
             self.ra = angles.sexa2deci(aparts['sign'], *aparts['vals'], todeg=True)
@@ -575,6 +627,8 @@ class Spectrum(object):
         outfile.write(outline)
         outline = '# Duration  = '  + str(self.durationSec) + '\n'
         outfile.write(outline)
+        if self.nSpec > 0 and self.nChan > 0:
+            self.deltaFreq = self.bandwidthHz/float(self.nChan)
         outline = '# DeltaX    = '  + str(self.deltaFreq) + '\n'
         outfile.write(outline)
         outline = '# TSYS      = '  + str(self.tSys) + '\n'
@@ -673,8 +727,27 @@ class Spectrum(object):
         # end of write_ascii_header()
         return
 
+    def save_file(self, dirname, outname, replace = True):
+        """
+        Write a file while a program runs.  If that is not possible, for example because the disk
+        is full, print the reason and go on.  Returns True if the file was written.
+        With replace = False an earlier file stays, and this one gets a number, as in name_2.ast
+        """
+        name, extension = os.path.splitext(outname)
+        n = 1
+        while True:
+            try:
+                self.write_ascii_file(dirname, outname, mode='w' if replace else 'x')
+                return True
+            except FileExistsError:
+                n = n + 1
+                outname = "%s_%d%s" % (name, n, extension)
+            except OSError as problem:
+                print("! Can not write %s: %s" % (os.path.join(dirname, outname), problem.strerror or problem))
+                return False
+
     def write_ascii_file(self, dirname, outname, doFreq = True, \
-                         doHeader = True, doComputeX = False):
+                         doHeader = True, doComputeX = False, mode = 'w'):
         """
         Write ascii file containing astronomy data
         Inputs:  
@@ -682,9 +755,10 @@ class Spectrum(object):
         outname    Name of file to write
         doFreq     Flag writting frequency or velocity
         doHeader   Flag writting data header, or only intenisities
+        mode       'w' replaces an earlier file, 'x' does not
         """
-        fullname = dirname + outname
-        outfile = open(fullname, 'w')
+        fullname = os.path.join(dirname, outname)
+        outfile = open(fullname, mode)
 
         # if writing the observation summary header
         if doHeader:
@@ -713,29 +787,21 @@ class Spectrum(object):
             if self.refChan <= 1:
                 print("Unusual Refchan: %d" % (self.refChan))
             x = self.centerFreqHz - (dx * self.refChan)
-            if doComputeX: # if recomputing x values
-                self.xdata = np.zeros(leny)
-
-                # if not computing frequencies then computing velocities
-                if not doFreq:
-                    # else computing velocities                    
-                    dx = - dx * clight / self.refFreqHz   # doppler shift definition
-                    x = self.refFreqHz - x # high freq, going to us -> - Vel. 
-                    x = x * clight / self.refFreqHz
-                # now do the calculation
-                for i in range(leny):
-                    self.xdata[i] = x
-                    x = x + dx
-                # end of recomputing x 
+            if not doFreq:             # velocities in place of frequencies
+                dx = - dx * clight / self.refFreqHz   # doppler shift definition
+                x = self.refFreqHz - x # high freq, going to us -> - Vel. 
+                x = x * clight / self.refFreqHz
+            if doComputeX:             # if recomputing x values
+                self.xdata = x + dx * np.arange(leny)
             # if I/Q spectra
             if self.nSpec > 1:
-                pformat = "%04d %s %.4f %.4f\n"
+                pformat = "%04d %s %.7g %.7g\n"
                 for i in range(min(self.nChan, leny)):
                     outline = pformat % (i, str(int(x)), self.ydataA[i], self.ydataB[i])
                     outfile.write(outline)
                     x = x + dx
             else:
-                pformat = "%04d %s %.4f\n"
+                pformat = "%04d %s %.7g\n"
                 for i in range(min(self.nChan, leny)):
                     outline = pformat % (i, str(int(x)), self.ydataA[i])
                     outline = outline.replace('  ', ' ')
@@ -825,15 +891,10 @@ class Spectrum(object):
         for line in inlines:
             parts = line.split()
             # exit when reaching end of the header
-            if linecount == 0:
+            if linecount == 0 and len(parts) > 1:
                 parts[1] = parts[1].upper()
-                if ((not parts[1] != 'FILE:') and (not parts[1] != "FILE")):
-                    print("")
-                    print("read_spec_ascii input error!")
-                    print("")
-                    print("First Line: %s" % ( parts[1]))
-                    print("Input not an NSF Spectrum file: %s" % (fullname))
-                    exit()
+                if parts[1] not in ('FILE:', 'FILE'):
+                    print("Warning: this may not be an NSF Spectrum file. First line: %s" % (line.strip()))
             linecount = linecount + 1
 # if a very short or blank line
             if len(line) < 3:
@@ -846,10 +907,14 @@ class Spectrum(object):
                 return linecount
 # if a comment or parameter line, decode value
             if line[0] == '#':
+                if len(parts) < 2:         # only the "#"
+                    continue
 # parse keywords as upper case: ie Ra == RA
                 parts[1] = parts[1].upper()
                 if parts[1] == 'UTC':
                     timefmt = "%Y-%m-%d %H:%M:%S.%f"
+                    if '.' not in parts[4]:    # exactly on a second
+                        timefmt = "%Y-%m-%d %H:%M:%S"
                     utc = datetime.datetime.strptime(parts[3] + " " + parts[4], timefmt)
                     self.utc = utc
                 if parts[1] == "SECONDS":
@@ -934,6 +999,11 @@ class Spectrum(object):
                     self.erms = float(parts[3])
                 if parts[1] == 'EMJD':
                     self.emjd = float(parts[3])
+                for key, name in (('TSYS', 'tSys'), ('TRX', 'tRx'), ('TRMS', 'tRms'), ('TINT', 'tint'),
+                                  ('KPERC', 'KperC'), ('GAINFACT', 'gainFactor'),
+                                  ('TELSIZEAM', 'telSizeAm'), ('TELSIZEBM', 'telSizeBm')):
+                    if parts[1] == key:
+                        setattr(self, name, float(parts[3]))
                 # parse  GAIN1 = 10. etc; but ignore GAINS = line
                 apart = parts[1]
                 ifind = apart.find("GAIN")
@@ -1073,7 +1143,7 @@ class Spectrum(object):
         # Read the file.
         try:
             if os.path.isfile(fullname):
-                f2 = open(fullname, 'r')
+                f2 = open(fullname, 'r', encoding='utf-8', errors='replace')
             else:
                 print("Not a valid file name: %s" % (fullname))
                 self.nChan = 0
@@ -1167,7 +1237,7 @@ class Spectrum(object):
             self.xdata[0:nData] = x1       # transfer x axis; channels or time
             if self.nSpec > 1:             # if more than one spectrum
                 y2 = np.array(y2)
-                self.ydata[0:nData] = y2   # transfer it too
+                self.ydataB[0:nData] = y2   # transfer it too
             self.nChan = nData
             self.nSamples = 0
         if self.nTime > 0:
@@ -1312,7 +1382,7 @@ def lines(linelist, lineWidth, x, y):
     """
 
     nline = len(linelist) 
-    nwidth = len(lineWidth)  # use last value if more lines than widths
+    nwidths = len(lineWidth)  # use last value if more lines than widths
 
     nx = len(x)
     nx2 = int(nx/2)
@@ -1329,14 +1399,11 @@ def lines(linelist, lineWidth, x, y):
         
         # find line position
         nu = linelist[jjj]
-        if nwidth == 1:
-            nwidth = lineWidth 
-        else:
-            nwidth = lineWidth[min(jjj, nwidth-1)]
-        nwidth2 = max(1, nwidth/2)
+        nwidth = lineWidth[min(jjj, nwidths-1)]
+        nwidth2 = max(1, nwidth//2)
         iline = 0
 
-        for iii in range(nwidth2, nx-nwidth2+1):
+        for iii in range(nwidth2, nx-nwidth2-1): # stay inside the data
             if increasing: # if x increasing with channel
                 if x[iii] <= nu and nu < x[iii+1]:
                     iline = iii+1

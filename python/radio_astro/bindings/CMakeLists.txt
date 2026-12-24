@@ -22,6 +22,8 @@ GR_PYTHON_CHECK_MODULE_RAW(
     PYGCCXML_FOUND
     )
 
+# GNU Radio's own pybind11, not one from an active Python environment such as conda
+find_package(pybind11 REQUIRED NO_SYSTEM_ENVIRONMENT_PATH)
 include(GrPybind)
 
 ########################################################################
@@ -31,7 +33,8 @@ include(GrPybind)
 list(APPEND radio_astro_python_files
     dedispersion_python.cc
     detect_python.cc
-    vmedian_python.cc python_bindings.cc)
+    vmedian_python.cc
+    python_bindings.cc)
 
 GR_PYBIND_MAKE_OOT(radio_astro
    ../../..

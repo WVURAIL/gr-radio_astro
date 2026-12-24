@@ -379,7 +379,7 @@ blocks:
     section: main
     type: string
     value: airspy,bias=1,pack=1
-    writeback: Device
+    writeback: (Device).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -513,7 +513,7 @@ blocks:
     section: main
     type: string
     value: Science Aficionado
-    writeback: observer
+    writeback: (observer).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -530,7 +530,7 @@ blocks:
     section: main
     type: string
     value: Bubble Wrap Horn
-    writeback: Telescope
+    writeback: (Telescope).replace("%", "%%")
   states:
     bus_sink: false
     bus_source: false
@@ -784,7 +784,7 @@ blocks:
     maxoutbuf: '0'
     minoutbuf: '0'
     mode: '2'
-    t_int: fftsize*1.e-6/Bandwidth
+    t_int: fftsize/Bandwidth
     vec_length: fftsize
   states:
     bus_sink: false
@@ -793,15 +793,15 @@ blocks:
     coordinate: [920, 72]
     rotation: 0
     state: enabled
-- name: radio_astro_ra_ascii_sink_0
-  id: radio_astro_ra_ascii_sink
+- name: radio_astro_ascii_sink_0
+  id: radio_astro_ascii_sink
   parameters:
     affinity: ''
     alias: ''
     azimuth: Azimuth
     bandwidth: Bandwidth
     comment: ''
-    device: device_save
+    device: Device
     elevation: Elevation
     frequency: Frequency
     gain1: float(Gain1)
@@ -815,7 +815,7 @@ blocks:
     obstype: '0'
     record: Record
     setup: ObsName+".not"
-    site: telescope_save
+    site: Telescope
     vlen: fftsize
   states:
     bus_sink: false
@@ -824,8 +824,8 @@ blocks:
     coordinate: [48, 328]
     rotation: 0
     state: enabled
-- name: radio_astro_ra_event_log_0
-  id: radio_astro_ra_event_log
+- name: radio_astro_event_log_0
+  id: radio_astro_event_log
   parameters:
     affinity: ''
     alias: ''
@@ -841,8 +841,8 @@ blocks:
     coordinate: [1160, 284.0]
     rotation: 0
     state: true
-- name: radio_astro_ra_event_sink_0
-  id: radio_astro_ra_event_sink
+- name: radio_astro_event_sink_0
+  id: radio_astro_event_sink
   parameters:
     affinity: ''
     alias: ''
@@ -853,8 +853,10 @@ blocks:
     elevation: Elevation
     frequency: Frequency
     gain1: float(Gain1)
+    gain2: float(Gain2)
+    gain3: float(Gain3)
     note: Event Detection
-    observer: Observer
+    observer: observer
     record: EventMode
     setup: ObsName+"Event.not"
     telescope: Telescope
@@ -954,7 +956,7 @@ blocks:
 - name: rtlsdr_source_0
   id: rtlsdr_source
   parameters:
-    affinity: '3'
+    affinity: ''
     alias: ''
     ant0: ''
     ant1: ''
@@ -989,7 +991,7 @@ blocks:
     ant8: ''
     ant9: ''
     args: Device
-    bb_gain0: float(Gain2)
+    bb_gain0: float(Gain3)
     bb_gain1: '20'
     bb_gain10: '20'
     bb_gain11: '20'
@@ -1291,7 +1293,7 @@ blocks:
     nchan: '1'
     num_mboards: '1'
     sample_rate: Bandwidth
-    sync: pc_clock
+    sync: none
     time_source0: ''
     time_source1: ''
     time_source2: ''
@@ -1316,10 +1318,10 @@ connections:
 - [blocks_stream_to_vector_0_0, '0', fft_vxx_0, '0']
 - [blocks_stream_to_vector_0_0, '0', radio_astro_detect_0, '0']
 - [fft_vxx_0, '0', blocks_complex_to_mag_squared_0, '0']
-- [radio_astro_detect_0, '0', radio_astro_ra_event_log_0, '0']
-- [radio_astro_detect_0, '0', radio_astro_ra_event_sink_0, '0']
-- [radio_astro_ra_ascii_sink_0, '0', qtgui_number_sink_0, '0']
-- [radio_astro_vmedian_0, '0', radio_astro_ra_ascii_sink_0, '0']
+- [radio_astro_detect_0, '0', radio_astro_event_log_0, '0']
+- [radio_astro_detect_0, '0', radio_astro_event_sink_0, '0']
+- [radio_astro_ascii_sink_0, '0', qtgui_number_sink_0, '0']
+- [radio_astro_vmedian_0, '0', radio_astro_ascii_sink_0, '0']
 - [radio_astro_vmedian_0_0, '0', radio_astro_vmedian_0, '0']
 - [radio_astro_vmedian_0_0_0, '0', radio_astro_vmedian_0_0, '0']
 - [radio_astro_vmedian_0_0_1, '0', radio_astro_vmedian_0_0_1_0, '0']

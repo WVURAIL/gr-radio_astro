@@ -22,12 +22,25 @@
 
 import numpy as np
 from gnuradio import gr
-import time
-from datetime import datetime
+from ._spectrum_file import channel_frequencies, write_spectrum
 
 class csv_filesink(gr.sync_block):
     """
-    This block is controlled by the string variable save_toggle: if save_toggle = "True" (a string, not boolean), the data is written to a new .csv file every new integration time. The minimum integration time for the block to work is 0.1 s. 
+    Save spectra as CSV files, each in a file of its own.
+
+    The two columns are the frequency in MHz and the signal. The file name is
+    prefix + date and time + location, azimuth and elevation + "_spectrum.csv".
+
+    Args:
+        vec_length: number of channels in a spectrum
+        samp_rate: sample rate, which is the width of the spectrum, in Hz
+        freq: center frequency in Hz
+        prefix: folder and start of the file name
+        save_toggle: the text "True" to save, "False" to pause
+        integration_select: 0 to save every spectrum, 1 to save the last one of
+            every short_long_time_scale spectra
+        short_long_time_scale: number of short integrations in a long one
+        az, elev, location: text for the file name
     """
     def __init__(self, vec_length, samp_rate, freq, prefix, save_toggle, integration_select, short_long_time_scale, az, elev, location):
         gr.sync_block.__init__(self,
@@ -46,50 +59,37 @@ class csv_filesink(gr.sync_block):
         self.elev = elev
         self.location = location
 
-        self.frequencies = np.arange(freq - samp_rate/2, freq + samp_rate/2, samp_rate/vec_length)[:vec_length]
-        self.data_array = np.zeros((vec_length,2))
+        self.frequencies = channel_frequencies(freq, samp_rate, self.vec_length)
         self.N_long_counter = 0
-        self.spectrum = np.zeros(vec_length)
 
     def work(self, input_items, output_items):
-        # in0 = input_items[0]
-        # self.spectrum[:] = in0
+        for spectrum in input_items[0]:
+            if self.save_toggle != "True":
+                continue
+            if self.integration_select == 0:
+                self._save(spectrum)
+                self.N_long_counter += 1
+            elif self.N_long_counter >= self.short_long_time_scale - 1:
+                self._save(spectrum)
+                self.N_long_counter = 0
+            else:
+                self.N_long_counter += 1
+        return len(input_items[0])
 
-        in0_buffer = input_items[0]
+    def _save(self, spectrum):
+        try:
+            self.textfilename = write_spectrum(
+                self.prefix, self.location, self.az, self.elev, self.frequencies, spectrum)
+        except OSError as problem:      # such as a full disk; the flowgraph goes on
+            print("Spectrum not saved:", problem)
 
-        for in0 in in0_buffer:
+    def set_freq(self, freq):
+        self.freq = freq
+        self.frequencies = channel_frequencies(self.freq, self.samp_rate, self.vec_length)
 
-        # <+signal processing here+>
-
-            if self.save_toggle == "True":     #If true, capture the spectrum to a new .csv text file each integration.
-                if self.integration_select == 0:
-                    current_time = time.time()
-                    self.timenow = datetime.now().strftime("%Y-%m-%d_%H.%M.%S.%f")[:-5]
-                    #write (freq, output) as a column array to a text file, titled e.g. "2018-07-24_15.15.49_spectrum.txt"
-                    # The "prefix", i.e. the file path, is defined in the prefix variable box in the .grc program.
-                    self.textfilename = self.prefix + self.timenow + "_" + self.location + "_" + self.az + "_" + self.elev + "_spectrum.csv"
-                    self.data_array[:,0] = np.round(self.frequencies/1e6, decimals=4)
-                    self.data_array[:,1] = np.round(in0, decimals=4)
-                    np.savetxt(self.textfilename, self.data_array, delimiter=',')
-
-                    self.N_long_counter = self.N_long_counter + 1  #Increase counter for long integration print to .csv
-
-                else:
-                    if self.N_long_counter >= self.short_long_time_scale-1:
-                        current_time = time.time()
-                        self.timenow = datetime.now().strftime("%Y-%m-%d_%H.%M.%S.%f")[:-5]
-                        #write (freq, output) as a column array to a text file, titled e.g. "2018-07-24_15.15.49_spectrum.txt"
-                        # The "prefix", i.e. the file path, is defined in the prefix variable box in the .grc program.
-                        self.textfilename = self.prefix + self.timenow + "_" + self.location + "_" + self.az + "_" + self.elev + "_spectrum.csv"
-                        self.data_array[:,0] = np.round(self.frequencies/1e6, decimals=4)
-                        self.data_array[:,1] = np.round(in0, decimals=4)
-                        np.savetxt(self.textfilename, self.data_array, delimiter=',')
-                        #
-                        self.N_long_counter = 0
-                    else:
-                        self.N_long_counter = self.N_long_counter + 1  #Increase counter for long integration print to .csv
-            
-            return len(input_items[0])
+    def set_samp_rate(self, samp_rate):
+        self.samp_rate = samp_rate
+        self.frequencies = channel_frequencies(self.freq, self.samp_rate, self.vec_length)
 
     def set_save_toggle(self, save_toggle):
         self.save_toggle = save_toggle
@@ -105,5 +105,3 @@ class csv_filesink(gr.sync_block):
 
     def set_location(self, location):
         self.location = location
-
-

@@ -1,0 +1,33 @@
+id: radio_astro_ra_vmedian
+label: ra_vmedian (old name)
+category: '[radio_astro]/Deprecated'
+flags: [ python, deprecated ]
+
+templates:
+  imports: from gnuradio import radio_astro
+  make: radio_astro.vmedian(${vlen}, int(${decimate}))
+  callbacks:
+    - set_mode(int(${decimate}))
+parameters:
+- id: decimate
+  label: Vec Median
+  dtype: int
+  default: '4'
+- id: vlen
+  label: Vec Length
+  dtype: int
+  default: '1024'
+
+inputs:
+- label: in
+  domain: stream
+  dtype: float
+  vlen: ${vlen}
+  optional: 0
+outputs:
+- label: out
+  domain: stream
+  dtype: float
+  vlen: ${vlen}
+
+file_format: 1
