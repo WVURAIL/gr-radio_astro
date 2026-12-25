@@ -102,6 +102,13 @@ class qa_integration(gr_unittest.TestCase):
         # Linear ramp, so the center spectrum equals the mean of each window.
         np.testing.assert_array_equal(self.average(integration(channels, n), spectra), spectra[n // 2::n])
 
+    def test_decimal_number_from_a_slider(self):
+        block = integration(1, 2.0)
+        block.set_n_integrations(11.0)
+        self.assertEqual(block.n_integrations, 11)
+        spectra = np.arange(22).reshape(-1, 1)
+        np.testing.assert_array_equal(self.average(block, spectra), [[5], [16]])
+
     def test_invalid_integration_count(self):
         with self.assertRaises(ValueError):
             integration(2, 0)

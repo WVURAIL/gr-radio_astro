@@ -20,8 +20,6 @@
 #
 
 
-import operator
-
 import numpy as np
 from gnuradio import gr
 
@@ -73,7 +71,8 @@ class integration(gr.basic_block):
         return produced
 
     def set_n_integrations(self, n_integrations):
-        n_integrations = operator.index(n_integrations)
+        # A slider in GNU Radio Companion sends floats, such as 11.0.
+        n_integrations = int(round(n_integrations))
         if n_integrations < 1:
             raise ValueError("n_integrations must be positive")
         self.n_integrations = n_integrations

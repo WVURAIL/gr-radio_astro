@@ -64,7 +64,7 @@ Seven blocks have a new name. Flowgraphs and Python programs with the old names 
 
 Companion shows a block with an old name as "(old name)", in the **Deprecated** group. To change to the new name, replace the block with the new one.
 
-In a Python program, two of the new names need more than the name. The count must be a whole number: `4`, not `4.0`.
+In a Python program, two of the new names need more than the name. In `vmedian`, the count must be a whole number: `4`, not `4.0`.
 `set_decimate` is `set_n_integrations` in `integration` and `set_mode` in `vmedian`, and `vmedian` needs 32 to 16,384 channels.
 
 If your own programs use the helper modules, check these too:
