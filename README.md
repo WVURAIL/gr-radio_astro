@@ -24,6 +24,8 @@ This is the new version of the package, on the branch `new-site`. The original v
 
 All of them use the same blocks, so you install one package.
 
+The [GNU Radio 3.7 archive](archive/gnu-radio-3.7/) has two earlier spectrometer designs for reference.
+
 ## Install
 
 Follow the [installation guide](docs/installation.md). Its `git clone` command names the branch; without the name, Git gives you the original version.

@@ -9,3 +9,5 @@
 
 [Install gr-radio_astro](../docs/installation.md) first. Then open a `.grc` file in GNU Radio Companion and press Run.
 For the programs in `nsf`, make a copy of the folder first, as [its guide](nsf/README.md#run-a-program) says.
+
+Looking for the 2018 spectrometer flowgraphs? See the [GNU Radio 3.7 archive](../archive/gnu-radio-3.7/) for the original block and the two-channel LimeSDR design.
