@@ -24,6 +24,7 @@ The package has GNU Radio's [standard layout](https://wiki.gnuradio.org/index.ph
 | `lib`, `include` | Blocks in C++ |
 | `grc` | Definitions for GNU Radio Companion. `grc/deprecated` has the old names of seven blocks |
 | `examples` | Flowgraphs and programs |
+| `archive` | Two flowgraphs for GNU Radio 3.7, kept for reference. The checks leave them out |
 | `docs` | Guides |
 | `cmake` | Files that GNU Radio's build needs |
 

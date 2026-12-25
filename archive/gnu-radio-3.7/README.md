@@ -1,7 +1,7 @@
 # GNU Radio 3.7 spectrometers
 
 These two designs from the WVU RAIL lab archive show how to form a power spectrum from a stream of complex samples.
-Both were saved on June 14, 2018, in GNU Radio Companion's XML format.
+Both were started on June 14, 2018, and are in GNU Radio Companion's XML format.
 They are here for reference. The repository's GNU Radio 3.10 checks cover the [current examples](../../examples/) only.
 
 ## Which file do I need?
