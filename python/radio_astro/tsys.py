@@ -194,7 +194,7 @@ class Tsys(object):
         """
         Return the system temperature array, based on cashed hot load parameters
         """
-        tsys[:MAXCHAN] = ycounts[:MAXCHAN] * self.gain[:MAXCHAN]
+        tsys = ycounts[:MAXCHAN] * self.gain[:MAXCHAN]
         indicies = tsys > self.tmax
         tsys[indicies] = self.tmax
         return tsys
